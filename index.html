@@ -302,7 +302,7 @@ const OWNER = "mlak73939@gmail.com";
 const SECRETARY = "secretary@artohikmat.com";
 const APPLE_ENABLED = false;   // يتفعل بعد فتح حساب مطوّر آبل
 const PHONE_ENABLED = false;   // يتفعل بعد تفعيل الخطة المدفوعة لرسائل الرمز
-const VERSION = "2.6.1";
+const VERSION = "2.7";
 
 const ICONS = {
   nurse:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2l4 4M17 7l3-3M19 9l-8.7 8.7a2 2 0 0 1-2.8 0l-1.2-1.2a2 2 0 0 1 0-2.8L15 5M9 11l4 4M5 19l-3 3M14 4l6 6"/></svg>',
@@ -547,7 +547,8 @@ onAuthStateChanged(auth, async u=>{
     if(St.me.dept&&!["delivery","other"].includes(St.me.dept)) St.unsub.push(onSnapshot(query(collection(db,"requests"),where("dept","==",St.me.dept)), s=>{ St.deptReqs=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdMs||0)-(a.createdMs||0)); renderTabs(); if(St.view==="deptReqs") render(); }, ()=>{}));
     St.unsub.push(onSnapshot(query(collection(db,"o_asks"),where("driverEmail","==",(u.email||"").toLowerCase())), s=>{ St.deliv=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.ms-a.ms); if(St.view==="myVisits") render(); }, ()=>{}));
     St.unsub.push(onSnapshot(query(collection(db,"attendance"),where("uid","==",u.uid)), s=>{ St.att=s.docs.map(d=>d.data()).sort((a,b)=>b.ms-a.ms); if(St.view==="attend") render(); }, ()=>{}));
-    go("attend"); return; } }catch(e){}
+    try{ const pd=await getDoc(doc(db,"users",u.uid)); St.empProf=pd.exists()?pd.data():{}; }catch(e){ St.empProf={}; }
+    go(St.empProf.phone&&St.empProf.photo&&St.empProf.dob?"attend":"empProfile"); return; } }catch(e){}
   try{ const p=await getDoc(doc(db,"users",u.uid)); St.profile=p.exists()?p.data():null; }catch(e){ St.profile=null; }
   St.unsub.push(onSnapshot(query(collection(db,"requests"),where("uid","==",u.uid)), s=>{ St.mine=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdMs||0)-(a.createdMs||0)); if(St.view==="mine") render(); }, ()=>{}));
   St.unsub.push(onSnapshot(doc(db,"users",u.uid), s=>{ if(!s.exists()) return; St.profile=s.data(); if(St.profile.consent&&!St.profile.refCode) updateDoc(doc(db,"users",u.uid),{refCode:myRefCode()}).catch(()=>{}); if(["account","points"].includes(St.view)) render(); }, ()=>{}));
@@ -561,7 +562,7 @@ onAuthStateChanged(auth, async u=>{
 
 /* ================= router ================= */
 let map=null;
-const ROOTS=["login","home","staff","attend"];
+const ROOTS=["login","home","staff","attend","empProfile"];
 window.addEventListener("popstate",()=>{ if(document.getElementById("callui")?.classList.contains("on")) { history.pushState({},""); return; } if($("sheet")&&!$("sheet").classList.contains("hide")&&typeof closeSheet==="function"){ closeSheet(); try{ history.pushState({},""); }catch(e){} return; } const h=(St.hist||[]).pop(); if(h) go(h.v,h.a,true); });
 function goBack(){ if((St.hist||[]).length) history.back(); else go(St.role==="patient"?"home":St.role==="employee"?"attend":St.role==="guest"?"login":"staff",null,true); }
 function go(v,arg,noPush){ St.hist=St.hist||[]; if(!noPush&&St.view&&St.view!==v&&St.view!=="login"){ if(ROOTS.includes(v)) St.hist=[]; else { St.hist.push({v:St.view,a:St.arg}); if(St.hist.length>40) St.hist.shift(); try{ history.pushState({h:St.hist.length},""); }catch(e){} } } if(St.msgUnsub){ St.msgUnsub(); St.msgUnsub=null; } if(St.trackUnsub){ St.trackUnsub(); St.trackUnsub=null; } if(v!=="settings") St.cfgDraft=null; if(v!=="employees") St.empDraft=null; if(!["regsStaff","jobsStaff","attendStaff","salaries"].includes(v)||(St.inbox&&{regsStaff:"courseRegs",jobsStaff:"jobApps",attendStaff:"attendance",salaries:"salaries"}[v]!==St.inbox.k)) St.inbox=null; $("app").oninput=null; $("app").onchange=null; St.view=v; St.arg=arg||null; render(); window.scrollTo(0,0); }
@@ -1106,6 +1107,21 @@ const distM=(a,b,c,d)=>{ const R=6371000,t=x=>x*Math.PI/180,dl=t(c-a),dn=t(d-b),
 
 /* ---------- employee: attendance & visits ---------- */
 const hm = ms => new Date(ms).toLocaleTimeString("ar-IQ",{hour:"numeric",minute:"2-digit"});
+VIEWS.empProfile = () => { const P=St.empProf||{}, D=St.epDraft||(St.epDraft={photo:P.photo||""}); return `${top("ملفي كموظف","سجّل معلوماتك حتى تكمل")}<div class="wrap"><form id="epf" class="card">
+  <div style="text-align:center">${D.photo?`<img src="${D.photo}" style="width:120px;height:120px;border-radius:50%;object-fit:cover;border:3px solid var(--gold)">`:`<div style="width:120px;height:120px;border-radius:50%;background:var(--pri2);display:grid;place-items:center;font-size:48px;margin:auto">👤</div>`}
+  <label class="btn sec" style="margin-top:10px;display:inline-flex">📷 صورتي<input id="epImg" type="file" accept="image/*" capture="user" style="display:none"></label></div>
+  <label>الاسم الكامل *<input id="epN" value="${esc(P.name||St.me?.name||"")}"></label>
+  <label>رقم الهاتف *<input id="epP" dir="ltr" inputmode="tel" placeholder="07XXXXXXXXX" value="${esc(P.phone||St.me?.phone||"")}"></label>
+  <label>تاريخ الميلاد *<input id="epD" type="date" max="${today()}" value="${esc(P.dob||"")}"></label>
+  <p class="kv">الرقم الوظيفي: <b>${esc(St.me?.empId||"")}</b> · ${esc(St.me?.job||"")}</p>
+  <div class="err" id="eperr"></div><button class="btn" type="submit">حفظ والمتابعة</button></form>
+  <p class="small">معلوماتك يشوفها صاحب المجمع والإدارة بس.</p></div>`; };
+VIEWS.empProfile.after = () => { const D=St.epDraft;
+  $("epImg").onchange=()=>shrinkImg($("epImg").files[0],320,60000).then(x=>{ D.photo=x; D.n=val("epN"); D.p=val("epP"); D.d=val("epD"); render(); setTimeout(()=>{ if(D.n) $("epN").value=D.n; if(D.p) $("epP").value=D.p; if(D.d) $("epD").value=D.d; },0); }).catch(()=>$("eperr").textContent="ما كدرت أقرأ الصورة");
+  $("epf").onsubmit=async e=>{ e.preventDefault(); const n=val("epN"), ph=digits(val("epP")), dob=val("epD");
+    if(!D.photo) return $("eperr").textContent="ضيف صورتك"; if(n.length<3) return $("eperr").textContent="اكتب اسمك الكامل"; if(!/^07\d{9}$/.test(ph)) return $("eperr").textContent="رقم الهاتف لازم يبدي بـ07 ويكون 11 رقم"; if(!dob) return $("eperr").textContent="اختار تاريخ ميلادك";
+    const data={empProfile:true,email:(St.user.email||"").toLowerCase(),name:n,phone:ph,dob,photo:D.photo,empId:St.me?.empId||"",updatedMs:Date.now()};
+    try{ await setDoc(doc(db,"users",St.user.uid),data,{merge:true}); St.empProf={...St.empProf,...data}; St.epDraft=null; toast("انحفظ ملفك ✔"); go("attend"); }catch(x){ $("eperr").textContent="ما انحفظ: "+x.code; } }; };
 VIEWS.attend = () => { const td=St.att.filter(a=>a.date===today()), last=td[0], c=St.config;
   return `${top("أهلاً "+esc(St.me?.name||""),"تسجيل الحضور والانصراف")}<div class="wrap">
   ${!c.clinicLat?`<div class="card" style="border-color:var(--warn)">⚠️ موقع المجمع بعده ما متحدد. خلّي المالك يحدده من الإعدادات.</div>`:""}
@@ -1653,6 +1669,7 @@ VIEWS.account = () => { const p=St.profile||{}, staff=St.role!=="patient"; retur
   <a class="btn line" href="https://wa.me/${WHATSAPP}" target="_blank" rel="noopener">${ICONS.wa} تواصل ويانا على واتساب</a>
   <div style="margin-top:10px">${socialBox()}</div>
   <button class="btn line" data-a="suggest">${ICONS.bulb} اقترح ميزة للتطبيق</button>
+  ${St.role==="employee"?`<button class="btn sec" data-go="empProfile">👤 تعديل ملفي (الصورة، الرقم، المواليد)</button>`:""}
   ${staff?`<button class="btn line" data-go="guide">${ICONS.help} دليل الاستخدام</button>`:`<button class="btn line" data-go="tools">👁️ خط كبير / وضع ليلي</button>`}
   <div style="margin:10px 0 4px;font-weight:700">🌐 اللغة · Language · زمان</div>${langBar()}
   <button class="btn line" data-a="replay">▶ شاهد المقدمة</button>
