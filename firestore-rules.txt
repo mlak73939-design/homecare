@@ -5,6 +5,7 @@ service cloud.firestore {
     function isOwner() { return signedIn() && request.auth.token.email == 'mlak73939@gmail.com'; }
     function isStaff() { return signedIn() && request.auth.token.email in ['mlak73939@gmail.com', 'secretary@artohikmat.com']; }
     function isMe(uid) { return signedIn() && request.auth.uid == uid; }
+    function isEmployee() { return signedIn() && request.auth.token.email in get(/databases/$(database)/documents/staffcfg/list).data.emails; }
     function untouched(keys) { return !request.resource.data.diff(resource.data).affectedKeys().hasAny(keys); }
 
     // patient profiles (points can only be changed by staff)
@@ -22,6 +23,8 @@ service cloud.firestore {
       allow read, delete: if signedIn() && resource.data.uid == request.auth.uid;
       allow update: if signedIn() && resource.data.uid == request.auth.uid && request.resource.data.uid == request.auth.uid && untouched(['pointsAwarded']) && (untouched(['status']) || request.resource.data.status == 'cancelled');
       allow read, update, delete: if isStaff();
+      allow read: if isEmployee() && resource.data.nurseEmail == request.auth.token.email;
+      allow update: if isEmployee() && resource.data.nurseEmail == request.auth.token.email && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedMs', 'handledBy', 'tracking']);
     }
 
     // chat with reception
@@ -36,7 +39,7 @@ service cloud.firestore {
 
     // medical file: results, prescriptions, invoices (patient reads own, staff writes)
     match /records/{id} {
-      allow read: if signedIn() && resource.data.uid == request.auth.uid;
+      allow read, delete: if signedIn() && resource.data.uid == request.auth.uid;
       allow read, write: if isStaff();
     }
 
@@ -58,12 +61,29 @@ service cloud.firestore {
       allow read, update, delete: if isStaff();
     }
 
+    // employees list (emails only; salaries are separate)
+    match /staffcfg/{docId} {
+      allow read: if isStaff() || (signedIn() && request.auth.token.email in resource.data.emails);
+      allow write: if isOwner();
+    }
+    // staff attendance by location
+    match /attendance/{id} {
+      allow create: if isEmployee() && request.resource.data.uid == request.auth.uid;
+      allow read: if signedIn() && resource.data.uid == request.auth.uid;
+      allow read, write: if isStaff();
+    }
+    // nurse live location during a home visit
+    match /tracking/{reqId} {
+      allow read: if isStaff() || (signedIn() && resource.data.patientUid == request.auth.uid) || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if isStaff() || (isEmployee() && request.resource.data.uid == request.auth.uid);
+    }
+
     // owner-only
     match /salaries/{id} { allow read, write: if isOwner(); }
 
     // management app data
     match /{col}/{id} {
-      allow read, write: if isStaff() && col in ['patients', 'visits', 'payments', 'expenses', 'stock', 'stockMoves', 'attendance', 'staff', 'debts'];
+      allow read, write: if isStaff() && col in ['patients', 'visits', 'payments', 'expenses', 'stock', 'stockMoves', 'staff', 'debts'];
     }
   }
 }
