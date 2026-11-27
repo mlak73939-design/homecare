@@ -302,7 +302,7 @@ const OWNER = "mlak73939@gmail.com";
 const SECRETARY = "secretary@artohikmat.com";
 const APPLE_ENABLED = false;   // يتفعل بعد فتح حساب مطوّر آبل
 const PHONE_ENABLED = false;   // يتفعل بعد تفعيل الخطة المدفوعة لرسائل الرمز
-const VERSION = "2.6";
+const VERSION = "2.6.1";
 
 const ICONS = {
   nurse:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2l4 4M17 7l3-3M19 9l-8.7 8.7a2 2 0 0 1-2.8 0l-1.2-1.2a2 2 0 0 1 0-2.8L15 5M9 11l4 4M5 19l-3 3M14 4l6 6"/></svg>',
@@ -538,7 +538,7 @@ onAuthStateChanged(auth, async u=>{
     St.unsub.push(onSnapshot(collection(db,"chats"), s=>{ St.chats=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.lastMs||0)-(a.lastMs||0)); renderTabs(); if(St.view==="chats") render();
       if(!St.ro){ const r=St.chats.find(c=>c.call?.status==="ringing"&&c.call.from==="user"&&Date.now()-(c.call.ms||0)<50000&&(c.call.ms||0)>(St.callSeen||0)); if(r) checkIncoming(r.id,r.call,r.name); else { const u2=$("callui")?.dataset.uid; if(u2&&!CALL.pc) checkIncoming(u2,St.chats.find(c=>c.id===u2)?.call,""); } } }, ()=>{}));
     St.unsub.push(onSnapshot(collection(db,"o_asks"), s=>{ St.asks=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.ms-a.ms); renderTabs(); if(["asksStaff","more"].includes(St.view)) render(); }, ()=>{}));
-    St.unsub.push(onSnapshot(doc(db,"staffcfg","list"), s=>{ St.emp=s.exists()?{emails:s.data().emails||[],list:s.data().list||[]}:{emails:[],list:[]}; if(["staff","more","employees"].includes(St.view)) render(); }, ()=>{}));
+    St.unsub.push(onSnapshot(doc(db,"staffcfg","list"), s=>{ St.emp=s.exists()?{emails:s.data().emails||[],list:s.data().list||[]}:{emails:[],list:[]}; if(St.role==="owner"&&!St.ro) seedEmployees(s.exists()?s.data():{}); if(["staff","more","employees"].includes(St.view)) render(); }, ()=>{}));
     go("staff"); return;
   }
   try{ const e=await getDoc(doc(db,"staffcfg","list")); if(e.exists() && (e.data().emails||[]).includes((u.email||"").toLowerCase())){
@@ -1136,6 +1136,13 @@ function startTrack(r,isDeliv){ if(!navigator.geolocation) return toast("الت�
   toast("بدت مشاركة موقعك ويا المريض"); render(); }
 function stopTrack(silent){ const t=St.trackWatch; if(!t) return; navigator.geolocation.clearWatch(t.w); St.trackWatch=null; try{ St.wake?.release(); }catch(e){}
   setDoc(doc(db,"tracking",t.id),{active:false,ms:Date.now(),uid:St.user.uid},{merge:true}).catch(()=>{}); if(!silent){ toast("توقفت المشاركة"); render(); } }
+
+/* ---------- employees the owner asked Claude to add (added once, on the owner's next login) ---------- */
+const SEED_EMP=[{name:"زهراء",email:"zahraalafta@gmail.com",job:"محللة",dept:"lab"}];
+let seeding=false;
+async function seedEmployees(d){ if(seeding) return; const done=d.seeded||[], list=[...(d.list||[])]; const add=SEED_EMP.filter(e=>!done.includes(e.email)&&!list.some(x=>x.email===e.email)); const mark=SEED_EMP.map(e=>e.email).filter(e=>!done.includes(e)); if(!mark.length) return;
+  seeding=true; let mx=Math.max(0,...list.map(e=>+String(e.empId||"").replace(/\D/g,"")||0)); add.forEach(e=>list.push({...e,phone:"",empId:"E"+String(++mx).padStart(3,"0")}));
+  try{ await setDoc(doc(db,"staffcfg","list"),{list,emails:list.map(e=>e.email),depts:Object.fromEntries(list.map(e=>[e.email,e.dept||"other"])),seeded:[...done,...mark],updatedMs:Date.now()}); if(add.length) toast("انضاف للموظفين: "+add.map(e=>e.name).join("، ")+" ✔",4000); }catch(e){} seeding=false; }
 
 /* ---------- employee: department requests ---------- */
 VIEWS.deptReqs = () => { const L=St.deptReqs||[], t0=new Date(today()).getTime(), f=St.arg?.f||"open", F=L.filter(r=>f==="all"||(f==="open"?!["done","cancelled"].includes(r.status):r.status===f));
