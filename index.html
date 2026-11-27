@@ -195,6 +195,7 @@ canvas.sig{width:100%;height:170px;border:2px dashed var(--line);border-radius:1
 .qty{display:flex;align-items:center;gap:8px;margin-top:auto}.qty button{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--pri2);color:var(--pri);font-size:20px;font-weight:800;cursor:pointer}.qty span{min-width:24px;text-align:center;font-weight:800}
 .cartbar{position:sticky;bottom:calc(70px + env(safe-area-inset-bottom));z-index:5;background:var(--pri);color:#fff;border-radius:16px;padding:12px 16px;display:flex;align-items:center;gap:10px;margin-top:12px;box-shadow:0 8px 24px rgba(29,78,126,.35)}
 .cartbar button{margin-inline-start:auto;background:#fff;color:var(--pri);border:0;border-radius:12px;padding:10px 16px;font:inherit;font-weight:800;cursor:pointer}
+.ptag{display:inline-block;background:var(--gold2);color:#7a5a17;border-radius:10px;padding:2px 10px;font-weight:800;font-size:14px;margin-top:4px}
 .svcedit{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:10px 0}
 .svcedit input[type=checkbox]{width:24px;height:24px;min-height:0}
 
@@ -295,7 +296,7 @@ const OWNER = "mlak73939@gmail.com";
 const SECRETARY = "secretary@artohikmat.com";
 const APPLE_ENABLED = false;   // يتفعل بعد فتح حساب مطوّر آبل
 const PHONE_ENABLED = false;   // يتفعل بعد تفعيل الخطة المدفوعة لرسائل الرمز
-const VERSION = "2.2";
+const VERSION = "2.3";
 
 const ICONS = {
   nurse:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2l4 4M17 7l3-3M19 9l-8.7 8.7a2 2 0 0 1-2.8 0l-1.2-1.2a2 2 0 0 1 0-2.8L15 5M9 11l4 4M5 19l-3 3M14 4l6 6"/></svg>',
@@ -366,7 +367,7 @@ const DEFAULT_DOCTORS = [{name:"د. فليح حسن طخاخ",spec:"",hours:"",p
 const CLINIC_SECTIONS = ["عيادة التجميل","المختبر الطبي","العيادة التمريضية"];
 const DEFAULT_PACKAGES=[{title:"باقة مريض السكر الشهرية",body:"زيارة تمريضية أسبوعية بالبيت + فحص سكر تراكمي كل 3 أشهر + متابعة على الواتساب."},{title:"باقة كبار السن",body:"زيارتين تمريض بالأسبوع + قياس ضغط وسكر + تحاليل شهرية بالبيت."},{title:"باقة ما بعد العمليات",body:"تضميد وتغيير جروح + إعطاء الإبر والمغذيات حسب الحاجة لمدة شهر."}];
 const DEFAULT_RENTALS=["كرسي متحرك","جهاز أوكسجين (مولّد)","سرير طبي","ووكر / مشاية","جهاز قياس ضغط","جهاز نبلايزر (بخاخ)"];
-const normCfg = d => ({packages:Array.isArray(d.packages)?d.packages:DEFAULT_PACKAGES,rentals:Array.isArray(d.rentals)&&d.rentals.length?d.rentals:DEFAULT_RENTALS,courses:Array.isArray(d.courses)?d.courses:[],jobs:Array.isArray(d.jobs)?d.jobs:[],clinicLat:d.clinicLat||null,clinicLng:d.clinicLng||null,attRadius:+d.attRadius||150,pointsVisit:+d.pointsVisit||10,pointsRef:+d.pointsRef||20,pointsNote:d.pointsNote||"اجمع النقاط وبدّلها بخصم على زيارتك الجاية. كلّم الاستقبال حتى تستبدلها.",services:d.services?.length?d.services:DEFAULT_SERVICES,banner:d.banner||"",social:d.social?.length?d.social:DEFAULT_SOCIAL,
+const normCfg = d => ({showPrices:d.showPrices===true,packages:Array.isArray(d.packages)?d.packages:DEFAULT_PACKAGES,rentals:Array.isArray(d.rentals)&&d.rentals.length?d.rentals:DEFAULT_RENTALS,courses:Array.isArray(d.courses)?d.courses:[],jobs:Array.isArray(d.jobs)?d.jobs:[],clinicLat:d.clinicLat||null,clinicLng:d.clinicLng||null,attRadius:+d.attRadius||150,pointsVisit:+d.pointsVisit||10,pointsRef:+d.pointsRef||20,pointsNote:d.pointsNote||"اجمع النقاط وبدّلها بخصم على زيارتك الجاية. كلّم الاستقبال حتى تستبدلها.",services:d.services?.length?d.services:DEFAULT_SERVICES,banner:d.banner||"",social:d.social?.length?d.social:DEFAULT_SOCIAL,
   offers:Array.isArray(d.offers)?d.offers:[],tips:Array.isArray(d.tips)?d.tips:[],doctors:Array.isArray(d.doctors)&&d.doctors.length?d.doctors:DEFAULT_DOCTORS});
 const STATUS = {new:"جديد",contacted:"تم التواصل",done:"تمت الزيارة",cancelled:"ملغي"};
 
@@ -649,7 +650,7 @@ VIEWS.home = () => { const p=St.profile||{}; return `${top("أهلاً "+esc((p.
   ${queueCard()}
   <button class="hubbtn" data-go="shop" style="background:linear-gradient(135deg,#8a6a1f,#c9a24e)">${ICONS.box}<span>متجر المجمع والصيدلية<small>منتجات العناية والمستلزمات الطبية · الروشتات · توصيل للبيت ويه تتبع المندوب</small></span></button>
   <div class="disc"><button data-go="courses">${ICONS.grad}دورات وورش</button><button data-go="album">${ICONS.img}قبل وبعد</button><button data-go="jobs">${ICONS.brief}وظائف</button></div>
-  <div class="grid"><div class="svc hl" data-go="clinic" role="button" tabindex="0"><div class="ic">${ICONS.cal}</div><b>حجز موعد بالعيادة</b><small>احجز موعدك عند الطبيب أو القسم بالمجمع</small></div>${svcList().map(s=>`<div class="svc" data-svc="${esc(s.id)}" role="button" tabindex="0"><div class="ic">${ICONS[s.icon]||ICONS.other}</div><b>${esc(s.name)}</b><small>${esc(s.desc)}</small></div>`).join("")}</div>
+  <div class="grid"><div class="svc hl" data-go="clinic" role="button" tabindex="0"><div class="ic">${ICONS.cal}</div><b>حجز موعد بالعيادة</b><small>احجز موعدك عند الطبيب أو القسم بالمجمع</small></div>${svcList().map(s=>`<div class="svc" data-svc="${esc(s.id)}" role="button" tabindex="0"><div class="ic">${ICONS[s.icon]||ICONS.other}</div><b>${esc(s.name)}</b><small>${esc(s.desc)}</small>${priceTag(s.price)}</div>`).join("")}</div>
   <div style="margin-top:14px">${socialBox()}</div>
   <p class="small">الأسعار تتحدد بعد ما يشوف الكادر حالة المريض، وراح نتواصل وياك قبل الزيارة.</p>
 </div>`; };
@@ -1307,6 +1308,8 @@ VIEWS.pharmacy.after = () => { let img=null; $("phImg").onchange=()=>shrinkImg($
     if(await sendAsk("pharmacy",{title:val("phTxt").slice(0,60)||"روشتة مصوّرة",text:val("phTxt"),photo:img||"",forWhom:val("phFor"),address:val("phAddr"),when:val("phWhen"),repeat:$("phRepeat").checked},e.submitter)) render(); }; };
 
 /* --- store --- */
+const showPrices = () => St.config.showPrices===true;
+const priceTag = v => showPrices()&&+v>0?`<span class="ptag">${(+v).toLocaleString("en-US")} د.ع</span>`:"";
 const getCart = () => { try{ return JSON.parse(localStorage.getItem("hcCart")||"{}"); }catch(e){ return {}; } };
 const setCart = c => { try{ localStorage.setItem("hcCart",JSON.stringify(c)); }catch(e){} };
 const loadProducts = () => getDocs(collection(db,"pub_products")).then(q=>{ St.products=q.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.on!==false||St.role!=="patient").sort((a,b)=>(a.cat||"").localeCompare(b.cat||"","ar")||(b.ms||0)-(a.ms||0)); if(["shop","cart","shopEdit"].includes(St.view)) render(); }).catch(()=>{ St.products=[]; render(); });
@@ -1317,32 +1320,34 @@ VIEWS.shop = () => { const P=St.products, cart=getCart(), cat=St.arg?.cat||"", c
   <div class="acts" style="margin-top:0"><button class="btn sm sec" data-go="pharmacy">${ICONS.pill} عندك روشتة؟ صوّرها</button></div>
   ${cats.length>1?`<div class="filters"><button class="chip ${!cat?"on":""}" data-a="shopCat" data-k="">الكل</button>${cats.map(c=>`<button class="chip ${cat===c?"on":""}" data-a="shopCat" data-k="${esc(c)}">${esc(c)}</button>`).join("")}</div>`:""}
   ${P===undefined||P===null?`<div class="empty">ديحمّل…</div>`:L.length?`<div class="prod">${L.map(x=>`<div class="pc">${x.photo?`<img src="${x.photo}" alt="" loading="lazy">`:`<div style="aspect-ratio:1;display:grid;place-items:center;background:var(--pri2);font-size:44px">🛍️</div>`}
-    <div class="pb"><b>${esc(x.name)}</b>${x.desc?`<small>${esc(x.desc)}</small>`:""}<div class="qty">${cart[x.id]?`<button data-a="cartM" data-id="${esc(x.id)}">−</button><span>${cart[x.id]}</span>`:""}<button data-a="cartP" data-id="${esc(x.id)}">+</button>${cart[x.id]?"":`<small>أضف للسلة</small>`}</div></div></div>`).join("")}</div>`
+    <div class="pb"><b>${esc(x.name)}</b>${x.desc?`<small>${esc(x.desc)}</small>`:""}${showPrices()&&+x.price>0?`<div>${+x.oldPrice>+x.price?`<s style="color:var(--mut);font-size:13px">${(+x.oldPrice).toLocaleString("en-US")}</s> `:""}${priceTag(x.price)}</div>`:""}<div class="qty">${cart[x.id]?`<button data-a="cartM" data-id="${esc(x.id)}">−</button><span>${cart[x.id]}</span>`:""}<button data-a="cartP" data-id="${esc(x.id)}">+</button>${cart[x.id]?"":`<small>أضف للسلة</small>`}</div></div></div>`).join("")}</div>`
     :`<div class="empty">${ICONS.box}<p>المنتجات راح تنضاف قريباً. هسة تكدر تطلب أدويتك من «الصيدلية».</p></div>`}
   ${n?`<div class="cartbar">🛒 <b>${n}</b> منتج بالسلة<button data-go="cart">إكمال الطلب</button></div>`:""}
   ${deliveryBox("shop")}
-  <p class="small">السعر والتوفر يأكدهم الاستقبال بالتلفون قبل التوصيل. الأدوية اللي تحتاج وصفة ما تنصرف بدونها.</p></div>`; };
+  <p class="small">${showPrices()?"التوفر وسعر التوصيل يأكدهم الاستقبال بالتلفون.":"السعر والتوفر يأكدهم الاستقبال بالتلفون قبل التوصيل."} الأدوية اللي تحتاج وصفة ما تنصرف بدونها.</p></div>`; };
 VIEWS.shop.after = () => { if(St.products===undefined||St.products===null) loadProducts(); };
 VIEWS.cart = () => { const cart=getCart(), P=St.products||[], items=Object.entries(cart).map(([id,q])=>({p:P.find(x=>x.id===id),q})).filter(x=>x.p), pr=St.profile||{};
-  return `${top("سلة الطلب")}<div class="wrap">${items.length?`<div class="card">${items.map(({p,q})=>`<div class="rd"><span><b>${esc(p.name)}</b></span><span class="qty" style="margin:0"><button data-a="cartM" data-id="${esc(p.id)}">−</button><span>${q}</span><button data-a="cartP" data-id="${esc(p.id)}">+</button></span></div>`).join("")}</div>
+  return `${top("سلة الطلب")}<div class="wrap">${items.length?`<div class="card">${items.map(({p,q})=>`<div class="rd"><span><b>${esc(p.name)}</b></span>${showPrices()&&+p.price>0?`<small style="color:var(--mut)">${(p.price*q).toLocaleString("en-US")} د.ع</small>`:""}<span class="qty" style="margin:0"><button data-a="cartM" data-id="${esc(p.id)}">−</button><span>${q}</span><button data-a="cartP" data-id="${esc(p.id)}">+</button></span></div>`).join("")}${showPrices()&&items.some(x=>+x.p.price>0)?`<div class="rd"><b>المجموع${items.some(x=>!(+x.p.price>0))?" (بدون المنتجات اللي ما إلها سعر)":""}</b><b>${items.reduce((t,x)=>t+(+x.p.price||0)*x.q,0).toLocaleString("en-US")} د.ع</b></div><p class="hint">سعر التوصيل يأكده الاستقبال.</p>`:""}</div>
   <form id="cof" class="card"><b>التوصيل</b><label style="margin-top:8px">العنوان<input id="coA" value="${esc(pr.landmark||"")}"></label>
     <label>الوقت<select id="coW"><option>بأقرب وقت</option><option>الصبح</option><option>العصر</option><option>المساء</option></select></label><label>ملاحظة (اختياري)<input id="coN"></label>
     <p class="hint">${pr.lat?"📍 نوصل على موقع بيتك المحفوظ. تكدر تغيّره من «حسابي ← تعديل معلوماتي».":"⚠️ ما عندك موقع محفوظ، حدده من «حسابي ← تعديل معلوماتي»."}</p>
     <div class="err" id="coerr"></div><button class="btn" type="submit">تأكيد الطلب</button></form>`:`<div class="empty">السلة فارغة.</div>`}
   <button class="btn line" data-go="shop">رجوع للمتجر</button></div>`; };
-VIEWS.cart.after = () => { if(!St.products) return loadProducts(); const f=$("cof"); if(!f) return; f.onsubmit=async e=>{ e.preventDefault(); const cart=getCart(), P=St.products||[]; const items=Object.entries(cart).map(([id,q])=>{ const p=P.find(x=>x.id===id); return p?{id,name:p.name,qty:q}:null; }).filter(Boolean); if(!items.length) return;
+VIEWS.cart.after = () => { if(!St.products) return loadProducts(); const f=$("cof"); if(!f) return; f.onsubmit=async e=>{ e.preventDefault(); const cart=getCart(), P=St.products||[]; const items=Object.entries(cart).map(([id,q])=>{ const p=P.find(x=>x.id===id); return p?{id,name:p.name,qty:q,price:+p.price||0}:null; }).filter(Boolean); if(!items.length) return;
   if(await sendAsk("shop",{title:items.map(x=>`${x.name} ×${x.qty}`).join("، ").slice(0,120),items,text:items.map(x=>`• ${x.name} × ${x.qty}`).join("\n")+(val("coN")?"\nملاحظة: "+val("coN"):""),address:val("coA"),when:val("coW")},e.submitter)){ setCart({}); go("shop",null,true); } }; };
 VIEWS.shopEdit = () => { const P=St.products, D=St.prodDraft||(St.prodDraft={}); return `${top("منتجات المتجر","تطلع للمرضى بقسم «متجر المجمع»")}<div class="wrap">
   <form id="pef" class="card"><b>${D.id?"تعديل منتج":"إضافة منتج"}</b><div class="row" style="margin-top:8px"><label>الاسم<input id="peN" value="${esc(D.name||"")}"></label><label>القسم<input id="peC" list="peCL" value="${esc(D.cat||"")}" placeholder="مثال: عناية بالبشرة"><datalist id="peCL">${[...new Set([...(P||[]).map(x=>x.cat),"عناية بالبشرة","مستلزمات طبية","أجهزة قياس","فيتامينات ومكملات","أم وطفل"].filter(Boolean))].map(c=>`<option>${esc(c)}</option>`).join("")}</datalist></label></div>
+    <div class="row"><label>السعر بالدينار (اختياري)<input id="peP" inputmode="numeric" dir="ltr" value="${esc(D.price||"")}" placeholder="مثال: 15000"></label><label>السعر قبل الخصم (اختياري)<input id="peO2" inputmode="numeric" dir="ltr" value="${esc(D.oldPrice||"")}"></label></div>
+    ${St.config.showPrices?"":`<p class="hint">الأسعار حالياً مخفية عن المرضى. تشغّلها من الإعدادات ← 💰 الأسعار.</p>`}
     <label>وصف مختصر<textarea id="peD" rows="2">${esc(D.desc||"")}</textarea></label><label>صورة المنتج<input id="peF" type="file" accept="image/*"></label>${D.photo?`<img src="${D.photo}" style="width:120px;border-radius:12px">`:""}
     <label class="check"><input type="checkbox" id="peO" ${D.on===false?"":"checked"}><span>متوفر ويطلع للمرضى</span></label><div class="err" id="peerr"></div>
     <button class="btn" type="submit">${D.id?"حفظ التعديل":"إضافة"}</button>${D.id?`<button type="button" class="btn line" data-a="peNew">منتج جديد بدل التعديل</button>`:""}</form>
-  ${P?P.map(x=>`<div class="rec" style="display:flex;gap:12px;align-items:center;${x.on===false?"opacity:.5":""}">${x.photo?`<img src="${x.photo}" style="width:64px;height:64px;object-fit:cover;border-radius:12px">`:"🛍️"}<div style="flex:1"><b>${esc(x.name)}</b><small style="display:block;color:var(--mut)">${esc(x.cat||"")}${x.on===false?" · مخفي":""}</small></div><button class="btn sm sec" data-a="peEdit" data-id="${esc(x.id)}">تعديل</button><button class="btn sm red" data-a="peDel" data-id="${esc(x.id)}">حذف</button></div>`).join(""):`<div class="empty">ديحمّل…</div>`}
+  ${P?P.map(x=>`<div class="rec" style="display:flex;gap:12px;align-items:center;${x.on===false?"opacity:.5":""}">${x.photo?`<img src="${x.photo}" style="width:64px;height:64px;object-fit:cover;border-radius:12px">`:"🛍️"}<div style="flex:1"><b>${esc(x.name)}</b><small style="display:block;color:var(--mut)">${esc(x.cat||"")}${x.price?` · ${(+x.price).toLocaleString("en-US")} د.ع`:" · بدون سعر"}${x.on===false?" · مخفي":""}</small></div><button class="btn sm sec" data-a="peEdit" data-id="${esc(x.id)}">تعديل</button><button class="btn sm red" data-a="peDel" data-id="${esc(x.id)}">حذف</button></div>`).join(""):`<div class="empty">ديحمّل…</div>`}
   <button class="btn line" data-go="more">رجوع</button></div>`; };
-VIEWS.shopEdit.after = () => { if(!St.products) return loadProducts(); const D=St.prodDraft, keep=()=>{ D.name=val("peN"); D.cat=val("peC"); D.desc=val("peD"); D.on=$("peO").checked; };
+VIEWS.shopEdit.after = () => { if(!St.products) return loadProducts(); const D=St.prodDraft, keep=()=>{ D.name=val("peN"); D.cat=val("peC"); D.desc=val("peD"); D.on=$("peO").checked; D.price=+digits(val("peP"))||""; D.oldPrice=+digits(val("peO2"))||""; };
   $("peF").onchange=()=>shrinkImg($("peF").files[0],700,180000).then(x=>{ keep(); D.photo=x; render(); }).catch(()=>$("peerr").textContent="ما كدرت أقرأ الصورة");
   $("pef").onsubmit=async e=>{ e.preventDefault(); keep(); if(D.name.length<2) return $("peerr").textContent="اكتب اسم المنتج";
-    const data={name:D.name,cat:D.cat,desc:D.desc,on:D.on,photo:D.photo||"",ms:D.ms||Date.now()};
+    const data={name:D.name,cat:D.cat,desc:D.desc,on:D.on,photo:D.photo||"",price:D.price||"",oldPrice:D.oldPrice||"",ms:D.ms||Date.now()};
     try{ if(D.id) await setDoc(doc(db,"pub_products",D.id),data); else await addDoc(collection(db,"pub_products"),data); St.prodDraft={}; toast("انحفظ ✔"); St.products=null; loadProducts(); }catch(x){ $("peerr").textContent="ما انحفظ: "+x.code; } }; };
 
 /* --- rental / packages / report / gift / complaints --- */
@@ -1353,7 +1358,7 @@ VIEWS.rental = () => `${top("تأجير أجهزة طبية","نوصل الجه�
   <p class="small">الاستقبال يتصل بيك يأكد التوفر والتفاصيل.</p><button class="btn line" data-go="hub">رجوع</button></div>`;
 VIEWS.rental.after = () => { $("rnf").onsubmit=async e=>{ e.preventDefault(); if(await sendAsk("rental",{item:val("rnI"),title:val("rnI"),duration:val("rnD"),start:val("rnS"),text:val("rnN")},e.submitter)) render(); }; };
 VIEWS.packages = () => `${top("الباقات الشهرية","رعاية مستمرة بترتيب واحد")}<div class="wrap">
-  ${St.config.packages.filter(x=>x.title).map((k,i)=>`<div class="card"><b style="font-size:17px">📦 ${esc(k.title)}</b><p class="kv" style="white-space:pre-wrap">${esc(k.body||"")}</p>
+  ${St.config.packages.filter(x=>x.title).map((k,i)=>`<div class="card"><b style="font-size:17px">📦 ${esc(k.title)}</b> ${priceTag(k.price)}<p class="kv" style="white-space:pre-wrap">${esc(k.body||"")}</p>
     ${St.myAsks.some(a=>a.kind==="package"&&a.title===k.title&&a.status!=="cancelled")?`<p class="kv" style="color:var(--ok);font-weight:700">✔ طلبت الاشتراك، الاستقبال يتواصل وياك</p>`:`<button class="btn" data-a="askPkg" data-i="${i}">أريد أشترك</button>`}</div>`).join("")||`<div class="empty">قريباً.</div>`}
   <p class="small">التفاصيل والسعر نشرحها إلك بالتلفون حسب حالتك.</p><button class="btn line" data-go="hub">رجوع</button></div>`;
 VIEWS.reportReq = () => `${top("تقرير طبي أو إجازة مرضية")}<div class="wrap"><form id="rrf" class="card">
@@ -1529,6 +1534,7 @@ VIEWS.settings = () => { if(!St.cfgDraft) St.cfgDraft=JSON.parse(JSON.stringify(
   const rm=(k,i)=>`<button type="button" class="rm" data-a="cfgDel" data-k="${k}" data-i="${i}" aria-label="حذف">${ICONS.trash}</button>`;
   return `${top("إعدادات التطبيق","تتغير عند كل المرضى مباشرة بدون تحديث")}<div class="wrap">
   <div class="card"><label style="margin:0">إعلان يظهر للمرضى بالرئيسية (اتركه فارغ حتى يختفي)<textarea data-f="banner" rows="2" placeholder="مثال: المجمع مفتوح يوم الجمعة">${esc(D.banner)}</textarea></label></div>
+  <div class="card" style="border:2px solid var(--gold)"><div style="font-weight:700;margin-bottom:6px">💰 الأسعار</div><label class="check" style="margin:0"><input type="checkbox" data-f="showPrices" ${D.showPrices?"checked":""}><span>إظهار الأسعار للمرضى (الخدمات، الباقات، منتجات المتجر). إذا مطفية، ما يطلع أي سعر حتى لو كاتبه.</span></label></div>
   <div class="card"><div style="font-weight:700;margin-bottom:8px">⭐ نقاط الولاء</div><div class="row"><label>نقاط كل زيارة<input data-f="pointsVisit" inputmode="numeric" value="${+D.pointsVisit}"></label><label>نقاط كل دعوة<input data-f="pointsRef" inputmode="numeric" value="${+D.pointsRef}"></label></div>
   <label style="margin:0">شلون يستبدلها المريض (يطلع إله)<textarea data-f="pointsNote" rows="2">${esc(D.pointsNote)}</textarea></label></div>
   <div class="card"><div style="font-weight:700;margin-bottom:4px">🎁 العروض والخصومات</div><p class="hint" style="margin:0 0 8px">العرض يطلع بالرئيسية وبصفحة العروض، ويختفي وحده بعد تاريخ الانتهاء.</p>
@@ -1540,8 +1546,8 @@ VIEWS.settings = () => { if(!St.cfgDraft) St.cfgDraft=JSON.parse(JSON.stringify(
   <div class="card"><div style="font-weight:700;margin-bottom:4px">🎓 الدورات والورش</div><p class="hint" style="margin:0 0 8px">تختفي وحدها بعد تاريخها. التسجيلات تشوفها من «المزيد».</p>
   ${D.courses.map((c,i)=>`<div class="ed">${rm("courses",i)}<input data-f="courses.${i}.title" value="${esc(c.title)}" placeholder="اسم الدورة" style="width:calc(100% - 44px)"><div class="row"><input type="date" data-f="courses.${i}.date" value="${esc(c.date||"")}"><input data-f="courses.${i}.time" value="${esc(c.time||"")}" placeholder="الوقت، مثال: 5 مساءً"></div><textarea data-f="courses.${i}.body" rows="2" placeholder="التفاصيل والمدة والمكان">${esc(c.body||"")}</textarea></div>`).join("")}
   <button class="btn sec" data-a="cfgAdd" data-k="courses">+ إضافة دورة</button></div>
-  <div class="card"><div style="font-weight:700;margin-bottom:4px">📦 الباقات الشهرية</div><p class="hint" style="margin:0 0 8px">بدون أسعار، والمريض يطلب الاشتراك والاستقبال يتصل بيه.</p>
-  ${D.packages.map((c,i)=>`<div class="ed">${rm("packages",i)}<input data-f="packages.${i}.title" value="${esc(c.title)}" placeholder="اسم الباقة" style="width:calc(100% - 44px)"><textarea data-f="packages.${i}.body" rows="2" placeholder="شنو تشمل">${esc(c.body||"")}</textarea></div>`).join("")}
+  <div class="card"><div style="font-weight:700;margin-bottom:4px">📦 الباقات الشهرية</div><p class="hint" style="margin:0 0 8px">السعر يطلع بس إذا شغّلت «إظهار الأسعار» فوك.</p>
+  ${D.packages.map((c,i)=>`<div class="ed">${rm("packages",i)}<input data-f="packages.${i}.title" value="${esc(c.title)}" placeholder="اسم الباقة" style="width:calc(100% - 44px)"><textarea data-f="packages.${i}.body" rows="2" placeholder="شنو تشمل">${esc(c.body||"")}</textarea><input data-f="packages.${i}.price" value="${esc(c.price||"")}" inputmode="numeric" dir="ltr" placeholder="السعر الشهري بالدينار (اختياري)"></div>`).join("")}
   <button class="btn sec" data-a="cfgAdd" data-k="packages">+ إضافة باقة</button></div>
   <div class="card"><div style="font-weight:700;margin-bottom:4px">♿ الأجهزة الطبية للتأجير</div><textarea data-f="rentalsTxt" rows="4" placeholder="كل جهاز بسطر">${esc(D.rentalsTxt??D.rentals.join("\n"))}</textarea></div>
   <div class="card"><div style="font-weight:700;margin-bottom:4px">💼 الوظائف</div>
@@ -1552,7 +1558,7 @@ VIEWS.settings = () => { if(!St.cfgDraft) St.cfgDraft=JSON.parse(JSON.stringify(
     <div class="ph">${avatar(d)}<label class="btn sm sec" style="margin:0;cursor:pointer">📷 صورة<input type="file" accept="image/*" data-photo="${i}" style="display:none"></label></div></div>`).join("")}
   <button class="btn sec" data-a="cfgAdd" data-k="doctors">+ إضافة طبيب</button></div>
   <div class="card"><div style="font-weight:700;margin-bottom:4px">الخدمات المنزلية</div><p class="hint" style="margin:0 0 6px">أشّر على الخدمة حتى تظهر للمرضى، وتكدر تعدّل اسمها ووصفها.</p>
-  ${D.services.map((x,i)=>`<div class="svcedit"><input type="checkbox" data-f="services.${i}.on" ${x.on!==false?"checked":""} aria-label="تفعيل"><div><input data-f="services.${i}.name" value="${esc(x.name)}" style="margin-bottom:6px"><input data-f="services.${i}.desc" value="${esc(x.desc)}"></div></div>`).join("")}
+  ${D.services.map((x,i)=>`<div class="svcedit"><input type="checkbox" data-f="services.${i}.on" ${x.on!==false?"checked":""} aria-label="تفعيل"><div><input data-f="services.${i}.name" value="${esc(x.name)}" style="margin-bottom:6px"><input data-f="services.${i}.desc" value="${esc(x.desc)}"><input data-f="services.${i}.price" value="${esc(x.price||"")}" inputmode="numeric" dir="ltr" placeholder="السعر بالدينار (اختياري)" style="margin-top:6px"></div></div>`).join("")}
   <button class="btn sec" data-a="cfgAdd" data-k="services" style="margin-top:12px">+ إضافة خدمة</button></div>
   <div class="card"><div style="font-weight:700;margin-bottom:4px">حسابات الانستغرام</div><p class="hint" style="margin:0 0 6px">اكتب اسم الحساب (اليوزر) بدون @. اترك الخانة فارغة حتى ما يطلع.</p>
   ${D.social.map((x,i)=>`<div class="svcedit" style="grid-template-columns:1fr"><div><input data-f="social.${i}.name" value="${esc(x.name)}" style="margin-bottom:6px"><input data-f="social.${i}.handle" value="${esc(x.handle)}" dir="ltr" placeholder="instagram username"></div></div>`).join("")}</div>
@@ -1755,9 +1761,9 @@ const A = {
   saveCfg:async()=>{ const D=St.cfgDraft; if(!D) return;
     D.social=D.social.map(x=>({name:(x.name||"").trim(),handle:cleanHandle(x.handle)}));
     D.offers=D.offers.filter(o=>(o.title||"").trim()).map(o=>({...o,title:o.title.trim(),ms:o.ms||Date.now()}));
-    D.tips=D.tips.filter(t=>(t.title||"").trim()); D.courses=D.courses.filter(c=>(c.title||"").trim()); D.packages=D.packages.filter(c=>(c.title||"").trim()); if(D.rentalsTxt!=null) D.rentals=String(D.rentalsTxt).split("\n").map(x=>x.trim()).filter(Boolean); D.jobs=D.jobs.filter(j=>(j.title||"").trim()); D.doctors=D.doctors.filter(x=>(x.name||"").trim());
-    D.services=D.services.map(x=>({...x,name:(x.name||"").trim()||"خدمة",desc:(x.desc||"").trim()}));
-    const data={services:D.services,banner:(D.banner||"").trim(),social:D.social,offers:D.offers,tips:D.tips,doctors:D.doctors,courses:D.courses,jobs:D.jobs,packages:D.packages,rentals:D.rentals,pointsVisit:+digits(D.pointsVisit)||10,pointsRef:+digits(D.pointsRef)||20,pointsNote:(D.pointsNote||"").trim(),updatedBy:St.user.email,updatedMs:Date.now()};
+    D.tips=D.tips.filter(t=>(t.title||"").trim()); D.courses=D.courses.filter(c=>(c.title||"").trim()); D.packages=D.packages.filter(c=>(c.title||"").trim()).map(c=>({...c,price:+digits(c.price)||""})); if(D.rentalsTxt!=null) D.rentals=String(D.rentalsTxt).split("\n").map(x=>x.trim()).filter(Boolean); D.jobs=D.jobs.filter(j=>(j.title||"").trim()); D.doctors=D.doctors.filter(x=>(x.name||"").trim());
+    D.services=D.services.map(x=>({...x,name:(x.name||"").trim()||"خدمة",desc:(x.desc||"").trim(),price:+digits(x.price)||""}));
+    const data={showPrices:!!D.showPrices,services:D.services,banner:(D.banner||"").trim(),social:D.social,offers:D.offers,tips:D.tips,doctors:D.doctors,courses:D.courses,jobs:D.jobs,packages:D.packages,rentals:D.rentals,pointsVisit:+digits(D.pointsVisit)||10,pointsRef:+digits(D.pointsRef)||20,pointsNote:(D.pointsNote||"").trim(),updatedBy:St.user.email,updatedMs:Date.now()};
     if(JSON.stringify(data).length>900000) return toast("صور الأطباء كبيرة، قلل عددها");
     try{ await setDoc(doc(db,"config","app"),data,{merge:true}); St.config=normCfg({...St.config,...data}); St.cfgDraft=null; render(); toast("انحفظت الإعدادات، وصارت تبين عند المرضى"); }catch(e){ toast("ما انحفظت: "+e.code); } }
 };
