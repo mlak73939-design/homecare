@@ -144,6 +144,20 @@ a.btn{text-decoration:none}
 .prow{display:flex;align-items:center;gap:12px;border:1px solid var(--line);background:#fff;border-radius:14px;padding:12px;margin-bottom:8px;cursor:pointer}
 .prow .tx{flex:1;min-width:0}.prow small{display:block;color:var(--mut)}
 .lk{font-size:12px;border-radius:10px;padding:2px 8px;background:#e6f5ee;color:var(--ok);font-weight:700;white-space:nowrap}.lk.no{background:#f1f1f1;color:#777}
+.disc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.disc button{border:1px solid var(--line);background:#fff;border-radius:16px;padding:14px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;font:inherit;font-weight:700;color:var(--ink);cursor:pointer;font-size:14px}
+.disc button svg{width:28px;height:28px;color:var(--gold)}
+.ba{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}.ba figure{margin:0;position:relative}.ba img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;display:block}
+.ba figcaption{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.6);color:#fff;border-radius:8px;padding:1px 8px;font-size:12px}
+.att{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px dashed var(--line)}.att b.in{color:var(--ok)}.att b.out{color:var(--warn)}
+.bigbtn{display:block;width:100%;padding:22px;border-radius:20px;border:0;font:inherit;font-size:20px;font-weight:800;color:#fff;cursor:pointer;margin-bottom:12px}
+.bigbtn.in{background:linear-gradient(135deg,#1f8a5b,#2fb27a)}.bigbtn.out{background:linear-gradient(135deg,#b7791f,#d69e2e)}
+.menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.menu button{border:1px solid var(--line);background:#fff;border-radius:16px;padding:16px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;font:inherit;font-weight:700;color:var(--ink);cursor:pointer;position:relative}
+.menu button svg{width:28px;height:28px;color:var(--pri)}
+.bar{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:14px}.bar span:first-child{width:38%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bar i{display:block;height:14px;border-radius:7px;background:linear-gradient(90deg,#2b78c2,#1d4e7e);min-width:3px}.bar b{min-width:28px}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}.kpis div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}.kpis b{display:block;font-size:26px;color:var(--pri)}.kpis small{color:var(--mut)}
+#tmap{height:62vh;border-radius:16px;border:1px solid var(--line)}
 .svcedit{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:10px 0}
 .svcedit input[type=checkbox]{width:24px;height:24px;min-height:0}
 
@@ -244,7 +258,7 @@ const OWNER = "mlak73939@gmail.com";
 const SECRETARY = "secretary@artohikmat.com";
 const APPLE_ENABLED = false;   // يتفعل بعد فتح حساب مطوّر آبل
 const PHONE_ENABLED = false;   // يتفعل بعد تفعيل الخطة المدفوعة لرسائل الرمز
-const VERSION = "1.6 تجريبي";
+const VERSION = "1.7 تجريبي";
 
 const ICONS = {
   nurse:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2l4 4M17 7l3-3M19 9l-8.7 8.7a2 2 0 0 1-2.8 0l-1.2-1.2a2 2 0 0 1 0-2.8L15 5M9 11l4 4M5 19l-3 3M14 4l6 6"/></svg>',
@@ -281,6 +295,12 @@ const ICONS = {
   send:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg>',
   file:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>',
   users:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M17 14.5c2.3 0 4 1.5 4.6 4"/></svg>',
+  grad:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5M22 9v6"/></svg>',
+  img:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>',
+  brief:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></svg>',
+  clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  more:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
+  chart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
   check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
 };
 const DEFAULT_SERVICES = [
@@ -293,7 +313,7 @@ const DEFAULT_SERVICES = [
 const DEFAULT_SOCIAL = [{name:"مجمع آرتو حكمت الطبي",handle:""},{name:"د. محمد جاسم الشيخلي",handle:""},{name:"منار",handle:""}];
 const DEFAULT_DOCTORS = [{name:"د. فليح حسن طخاخ",spec:"",hours:"",photo:""},{name:"د. أشواق",spec:"نسائية وتوليد",hours:"",photo:""}];
 const CLINIC_SECTIONS = ["عيادة التجميل","المختبر الطبي","العيادة التمريضية"];
-const normCfg = d => ({pointsVisit:+d.pointsVisit||10,pointsRef:+d.pointsRef||20,pointsNote:d.pointsNote||"اجمع النقاط وبدّلها بخصم على زيارتك الجاية. كلّم الاستقبال حتى تستبدلها.",services:d.services?.length?d.services:DEFAULT_SERVICES,banner:d.banner||"",social:d.social?.length?d.social:DEFAULT_SOCIAL,
+const normCfg = d => ({courses:Array.isArray(d.courses)?d.courses:[],jobs:Array.isArray(d.jobs)?d.jobs:[],clinicLat:d.clinicLat||null,clinicLng:d.clinicLng||null,attRadius:+d.attRadius||150,pointsVisit:+d.pointsVisit||10,pointsRef:+d.pointsRef||20,pointsNote:d.pointsNote||"اجمع النقاط وبدّلها بخصم على زيارتك الجاية. كلّم الاستقبال حتى تستبدلها.",services:d.services?.length?d.services:DEFAULT_SERVICES,banner:d.banner||"",social:d.social?.length?d.social:DEFAULT_SOCIAL,
   offers:Array.isArray(d.offers)?d.offers:[],tips:Array.isArray(d.tips)?d.tips:[],doctors:Array.isArray(d.doctors)&&d.doctors.length?d.doctors:DEFAULT_DOCTORS});
 const STATUS = {new:"جديد",contacted:"تم التواصل",done:"تمت الزيارة",cancelled:"ملغي"};
 
@@ -302,7 +322,7 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 let db; try { db = initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})}); } catch(e){ db = initializeFirestore(app,{}); }
 
-const St = { user:null, role:"guest", profile:null, config:normCfg({}), cfgDraft:null, rateTmp:{}, records:[], recFilter:"lab", pList:null, pSearch:"", recDraft:null, chats:[], chatMeta:null, msgs:[], msgUnsub:null, mine:[], all:[], view:"login", arg:null, filter:"new", unsub:[] };
+const St = { user:null, role:"guest", profile:null, config:normCfg({}), cfgDraft:null, rateTmp:{}, records:[], recFilter:"lab", emp:{emails:[],list:[]}, album:null, myRegs:[], att:[], myJobs:[], track:null, trackWatch:null, inbox:null, pList:null, pSearch:"", recDraft:null, chats:[], chatMeta:null, msgs:[], msgUnsub:null, mine:[], all:[], view:"login", arg:null, filter:"new", unsub:[] };
 const $ = id => document.getElementById(id);
 const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const digits = s => String(s||"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[^\d]/g,"");
@@ -395,8 +415,14 @@ onAuthStateChanged(auth, async u=>{
   if(St.role!=="patient"){
     St.unsub.push(onSnapshot(collection(db,"requests"), s=>{ St.all=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdMs||0)-(a.createdMs||0)); if(St.view==="staff") render(); }, e=>toast("ما كدرت أقرأ الطلبات: "+e.code)));
     St.unsub.push(onSnapshot(collection(db,"chats"), s=>{ St.chats=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.lastMs||0)-(a.lastMs||0)); renderTabs(); if(St.view==="chats") render(); }, ()=>{}));
+    St.unsub.push(onSnapshot(doc(db,"staffcfg","list"), s=>{ St.emp=s.exists()?{emails:s.data().emails||[],list:s.data().list||[]}:{emails:[],list:[]}; if(["staff","more","employees"].includes(St.view)) render(); }, ()=>{}));
     go("staff"); return;
   }
+  try{ const e=await getDoc(doc(db,"staffcfg","list")); if(e.exists() && (e.data().emails||[]).includes((u.email||"").toLowerCase())){
+    St.role="employee"; St.me=(e.data().list||[]).find(x=>x.email===(u.email||"").toLowerCase())||{name:u.displayName||u.email,email:u.email};
+    St.unsub.push(onSnapshot(query(collection(db,"requests"),where("nurseEmail","==",(u.email||"").toLowerCase())), s=>{ St.all=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdMs||0)-(a.createdMs||0)); if(St.view==="myVisits") render(); }, ()=>{}));
+    St.unsub.push(onSnapshot(query(collection(db,"attendance"),where("uid","==",u.uid)), s=>{ St.att=s.docs.map(d=>d.data()).sort((a,b)=>b.ms-a.ms); if(St.view==="attend") render(); }, ()=>{}));
+    go("attend"); return; } }catch(e){}
   try{ const p=await getDoc(doc(db,"users",u.uid)); St.profile=p.exists()?p.data():null; }catch(e){ St.profile=null; }
   St.unsub.push(onSnapshot(query(collection(db,"requests"),where("uid","==",u.uid)), s=>{ St.mine=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdMs||0)-(a.createdMs||0)); if(St.view==="mine") render(); }, ()=>{}));
   St.unsub.push(onSnapshot(doc(db,"users",u.uid), s=>{ if(!s.exists()) return; St.profile=s.data(); if(St.profile.consent&&!St.profile.refCode) updateDoc(doc(db,"users",u.uid),{refCode:myRefCode()}).catch(()=>{}); if(["account","points"].includes(St.view)) render(); }, ()=>{}));
@@ -407,21 +433,24 @@ onAuthStateChanged(auth, async u=>{
 
 /* ================= router ================= */
 let map=null;
-function go(v,arg){ if(St.msgUnsub){ St.msgUnsub(); St.msgUnsub=null; } if(v!=="settings") St.cfgDraft=null; St.view=v; St.arg=arg||null; render(); window.scrollTo(0,0); }
+function go(v,arg){ if(St.msgUnsub){ St.msgUnsub(); St.msgUnsub=null; } if(St.trackUnsub){ St.trackUnsub(); St.trackUnsub=null; } if(v!=="settings") St.cfgDraft=null; if(v!=="employees") St.empDraft=null; if(!["regsStaff","jobsStaff","attendStaff","salaries"].includes(v)||(St.inbox&&{regsStaff:"courseRegs",jobsStaff:"jobApps",attendStaff:"attendance",salaries:"salaries"}[v]!==St.inbox.k)) St.inbox=null; $("app").oninput=null; $("app").onchange=null; St.view=v; St.arg=arg||null; render(); window.scrollTo(0,0); }
 function render(){
   if(map){ map.remove(); map=null; }
   const V=VIEWS[St.view]; $("app").innerHTML=V(); renderTabs(); if(V.after) V.after();
 }
-const HOME_SUB=["request","sent","clinic","doctors","offers","tips","emergency","meds","points","records"], PATIENT_VIEWS=["home","mine","chat","account",...HOME_SUB];
+const HOME_SUB=["request","sent","clinic","doctors","offers","tips","emergency","meds","points","records","courses","album","jobs","track"], PATIENT_VIEWS=["home","mine","chat","account",...HOME_SUB];
 function renderTabs(){
   const t=$("tabs");
   if(St.role==="patient" && PATIENT_VIEWS.includes(St.view)){
     t.classList.remove("hide");
     const un=St.chatMeta?.unreadUser||0;
     t.innerHTML=[["home","الرئيسية","home"],["mine","طلباتي","list"],["chat","محادثة","chat"],["account","حسابي","user"]].map(([k,n,i])=>`<button data-go="${k}" class="${St.view===k||(k==="home"&&HOME_SUB.includes(St.view))?"on":""}" style="position:relative">${k==="chat"&&un?`<span class="tb">${un}</span>`:""}${ICONS[i]}${n}</button>`).join("");
+  } else if(St.role==="employee"){
+    t.classList.remove("hide");
+    t.innerHTML=[["attend","الحضور","clock"],["myVisits","زياراتي","list"],["account","حسابي","user"]].map(([k,n,i])=>`<button data-go="${k}" class="${St.view===k?"on":""}">${ICONS[i]}${n}</button>`).join("");
   } else if(St.role==="owner"||St.role==="secretary"){
     t.classList.remove("hide"); const un=St.chats.reduce((t,c)=>t+(c.unreadStaff||0),0);
-    t.innerHTML=[["staff","الطلبات","list"],["chats","المحادثات","chat"],["patients","المرضى","users"],...(St.role==="owner"?[["settings","الإعدادات","gear"]]:[]),["account","حسابي","user"]].map(([k,n,i])=>`<button data-go="${k}" class="${St.view===k||(k==="chats"&&St.view==="chatStaff")||(k==="patients"&&St.view==="pfile")?"on":""}" style="position:relative">${k==="chats"&&un?`<span class="tb">${un}</span>`:""}${ICONS[i]}${n}</button>`).join("");
+    t.innerHTML=[["staff","الطلبات","list"],["chats","المحادثات","chat"],["patients","المرضى","users"],...(St.role==="owner"?[["settings","الإعدادات","gear"]]:[]),["more","المزيد","more"]].map(([k,n,i])=>`<button data-go="${k}" class="${St.view===k||(k==="chats"&&St.view==="chatStaff")||(k==="patients"&&St.view==="pfile")||(k==="more"&&["account","attendStaff","regsStaff","jobsStaff","stats","employees","salaries","albumEdit"].includes(St.view))?"on":""}" style="position:relative">${k==="chats"&&un?`<span class="tb">${un}</span>`:""}${ICONS[i]}${n}</button>`).join("");
   } else t.classList.add("hide");
 }
 const top = (title,sub) => `<div class="top"><img src="icon-192.png" alt=""><div><h1>${title}</h1><p>${sub||"مجمع آرتو حكمت الطبي"}</p></div></div>`;
@@ -521,6 +550,7 @@ VIEWS.home = () => { const p=St.profile||{}; return `${top("أهلاً "+esc((p.
   </div>
   ${activeOffers()[0]?`<div class="offer" data-go="offers" role="button"><b>🎁 ${esc(activeOffers()[0].title)}</b><div>${esc(activeOffers()[0].body||"")}</div></div>`:""}
   ${(St.config.tips||[])[0]?`<div class="tip"><b>💡 ${esc(St.config.tips[0].title)}</b>${esc(St.config.tips[0].body||"")}</div>`:""}
+  <div class="disc"><button data-go="courses">${ICONS.grad}دورات وورش</button><button data-go="album">${ICONS.img}قبل وبعد</button><button data-go="jobs">${ICONS.brief}وظائف</button></div>
   <div class="grid"><div class="svc hl" data-go="clinic" role="button" tabindex="0"><div class="ic">${ICONS.cal}</div><b>حجز موعد بالعيادة</b><small>احجز موعدك عند الطبيب أو القسم بالمجمع</small></div>${svcList().map(s=>`<div class="svc" data-svc="${esc(s.id)}" role="button" tabindex="0"><div class="ic">${ICONS[s.icon]||ICONS.other}</div><b>${esc(s.name)}</b><small>${esc(s.desc)}</small></div>`).join("")}</div>
   <div style="margin-top:14px">${socialBox()}</div>
   <p class="small">الأسعار تتحدد بعد ما يشوف الكادر حالة المريض، وراح نتواصل وياك قبل الزيارة.</p>
@@ -804,9 +834,181 @@ VIEWS.pfile.after = () => { const a=St.arg, u=a.u, d=St.recDraft;
     catch(err){ $("rerr").textContent="ما انحفظ: "+err.code; $("rf").querySelector("button[type=submit]").disabled=false; } };
 };
 
+/* ---------- courses / album / jobs (public) ---------- */
+const activeCourses = () => (St.config.courses||[]).filter(c=>c.title&&c.on!==false&&(!c.date||c.date>=today()));
+VIEWS.courses = () => { const L=activeCourses(); return `${top("الدورات والورش","تعلّم ويانا")}<div class="wrap">
+  ${L.length? L.map((c,i)=>{ const reg=St.myRegs.find(x=>x.courseTitle===c.title); return `<div class="card"><b style="font-size:17px">🎓 ${esc(c.title)}</b>
+    ${c.date?`<p class="kv">📅 ${esc(c.date)}${c.time?` – ${esc(c.time)}`:""}</p>`:""}${c.body?`<p class="kv" style="white-space:pre-wrap">${esc(c.body)}</p>`:""}
+    ${reg?`<p class="kv" style="color:var(--ok);font-weight:700">✔ إنت مسجّل، الاستقبال يتواصل وياك</p>`:`<button class="btn" data-a="regCourse" data-i="${i}">سجّلني بالدورة</button>`}</div>`; }).join("")
+  : `<div class="empty">${ICONS.grad}<p>ماكو دورات حالياً. تابعنا، نعلن هنا أول بأول.</p></div>`}
+  <button class="btn line" data-go="home">رجوع</button></div>`; };
+VIEWS.courses.after = () => { if(St.user&&St.role==="patient") getDocs(query(collection(db,"courseRegs"),where("uid","==",St.user.uid))).then(q=>{ const n=q.docs.map(d=>d.data()); if(n.length!==St.myRegs.length){ St.myRegs=n; render(); } }).catch(()=>{}); };
+
+VIEWS.album = () => `${top("قبل وبعد","نتائج حقيقية بموافقة أصحابها")}<div class="wrap">
+  ${St.album===null?`<div class="empty">ديحمّل…</div>`: St.album.length? St.album.map(a=>`<div class="card"><b>${esc(a.title||"")}</b>${a.section?` <small style="color:var(--mut)">– ${esc(a.section)}</small>`:""}
+    <div class="ba"><figure><img src="${a.before}" alt="قبل" loading="lazy"><figcaption>قبل</figcaption></figure><figure><img src="${a.after}" alt="بعد" loading="lazy"><figcaption>بعد</figcaption></figure></div>${a.note?`<p class="kv">${esc(a.note)}</p>`:""}</div>`).join("")
+  : `<div class="empty">${ICONS.img}<p>قريباً.</p></div>`}
+  <p class="small">كل الصور منشورة بموافقة مكتوبة من أصحابها. النتائج تختلف من شخص لآخر.</p><button class="btn line" data-go="home">رجوع</button></div>`;
+const loadAlbum = () => getDocs(collection(db,"album")).then(q=>{ St.album=q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.ms||0)-(a.ms||0)); if(["album","albumEdit"].includes(St.view)) render(); }).catch(()=>{ St.album=[]; render(); });
+VIEWS.album.after = () => { if(St.album===null) loadAlbum(); };
+
+const activeJobs = () => (St.config.jobs||[]).filter(j=>j.title&&j.on!==false);
+VIEWS.jobs = () => { const L=activeJobs(), p=St.profile||{}; return `${top("انضم لفريقنا","الوظائف المتوفرة بالمجمع")}<div class="wrap">
+  ${L.map(j=>`<div class="card"><b style="font-size:17px">💼 ${esc(j.title)}</b>${j.body?`<p class="kv" style="white-space:pre-wrap">${esc(j.body)}</p>`:""}</div>`).join("") || `<div class="card"><p class="kv">ماكو وظائف معلنة هسة، بس تكدر تدز معلوماتك ونتواصل وياك من يصير شاغر.</p></div>`}
+  ${St.myJobs.length?`<div class="card" style="border-color:var(--ok)"><b style="color:var(--ok)">✔ وصلنا طلبك</b><p class="kv">قدّمت على: ${St.myJobs.map(x=>esc(x.job)).join("، ")}</p></div>`:""}
+  <form id="jf" class="card"><b>قدّم طلبك</b>
+    <label style="margin-top:8px">الوظيفة<select id="jJob">${L.map(j=>`<option>${esc(j.title)}</option>`).join("")}<option>أخرى / طلب عام</option></select></label>
+    <div class="row"><label>الاسم الكامل<input id="jName" value="${esc(p.name||"")}"></label><label>الهاتف<input id="jPhone" dir="ltr" inputmode="tel" value="${esc(p.phone||"")}"></label></div>
+    <div class="row"><label>الاختصاص / الشهادة<input id="jSpec" placeholder="مثال: بكالوريوس تمريض"></label><label>سنوات الخبرة<input id="jExp" inputmode="numeric"></label></div>
+    <label>نبذة عنك (اختياري)<textarea id="jNote" rows="3"></textarea></label>
+    <label>صورة السيرة الذاتية أو الشهادة (اختياري)<input id="jFile" type="file" accept="image/*"></label>
+    <div class="err" id="jerr"></div><button class="btn" type="submit">إرسال الطلب</button></form>
+  <button class="btn line" data-go="home">رجوع</button></div>`; };
+VIEWS.jobs.after = () => { let cv=null;
+  if(St.user) getDocs(query(collection(db,"jobApps"),where("uid","==",St.user.uid))).then(q=>{ const n=q.docs.map(d=>d.data()); if(n.length!==St.myJobs.length){ St.myJobs=n; render(); } }).catch(()=>{});
+  $("jFile").onchange=()=>shrinkImg($("jFile").files[0],1400,700000).then(x=>cv=x).catch(()=>$("jerr").textContent="ما كدرت أقرأ الصورة");
+  $("jf").onsubmit=async e=>{ e.preventDefault(); const name=val("jName"), phone=digits(val("jPhone"));
+    if(name.length<3) return $("jerr").textContent="اكتب اسمك الكامل"; if(!/^07\d{9}$/.test(phone)) return $("jerr").textContent="رقم الهاتف لازم يبدي بـ07 ويكون 11 رقم";
+    const data={uid:St.user.uid,email:St.user.email||"",job:val("jJob"),name,phone,spec:val("jSpec"),exp:val("jExp"),note:val("jNote"),ms:Date.now(),status:"new"}; if(cv) data.cv=cv;
+    try{ await addDoc(collection(db,"jobApps"),data); St.myJobs.push(data); toast("انرسل طلبك، نتواصل وياك قريباً"); render(); }catch(err){ $("jerr").textContent="ما انرسل: "+err.code; } };
+};
+function shrinkImg(f,M,max){ return new Promise((ok,no)=>{ if(!f) return no(); const img=new Image(), url=URL.createObjectURL(f);
+  img.onload=()=>{ const k=Math.min(1,M/Math.max(img.width,img.height)), c=document.createElement("canvas"); c.width=Math.round(img.width*k); c.height=Math.round(img.height*k); c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+    let q=.82, out=c.toDataURL("image/jpeg",q); while(out.length>max&&q>.3){ q-=.1; out=c.toDataURL("image/jpeg",q); } URL.revokeObjectURL(url); ok(out); };
+  img.onerror=no; img.src=url; }); }
+
+/* ---------- live tracking ---------- */
+VIEWS.track = () => { const r=St.arg?.r||{}; return `${top("وين وصل الكادر؟",esc(r.serviceName||""))}<div class="wrap"><div id="tmap"></div><p class="kv" id="tinfo" style="margin-top:10px">ديحمّل الموقع…</p>
+  <div class="acts"><a class="btn sm" href="tel:07880001013">اتصال بالمجمع</a><button class="btn sm line" data-go="${St.role==="patient"?"mine":"staff"}">رجوع</button></div></div>`; };
+VIEWS.track.after = () => { const r=St.arg.r; let mk=null, home=null;
+  if(window.L){ map=L.map("tmap").setView([r.lat||33.31,r.lng||44.36],13); L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(map);
+    if(r.lat) home=L.marker([r.lat,r.lng]).addTo(map).bindPopup("🏠 العنوان"); } else $("tmap").innerHTML=`<p class="empty">الخريطة ما اشتغلت</p>`;
+  St.trackUnsub=onSnapshot(doc(db,"tracking",r.id), s=>{ const t=s.data(); if(!t||!t.active){ $("tinfo").textContent="الكادر بعد ما شغّل مشاركة الموقع، أو انتهت الزيارة."; return; }
+    const mins=Math.round((Date.now()-t.ms)/60000), dist=r.lat?distM(t.lat,t.lng,r.lat,r.lng):null;
+    $("tinfo").innerHTML=`👩‍⚕️ <b>${esc(t.name||"الكادر")}</b> بالطريق${dist!=null?` · يبعد تقريباً <b>${dist>1000?(dist/1000).toFixed(1)+" كم":Math.round(dist)+" متر"}</b>`:""} · آخر تحديث ${mins<1?"هسة":`قبل ${mins} دقيقة`}`;
+    if(map){ const ic=L.divIcon({html:'<div style="font-size:30px">🚑</div>',className:"",iconSize:[34,34],iconAnchor:[17,17]}); if(!mk) mk=L.marker([t.lat,t.lng],{icon:ic}).addTo(map); else mk.setLatLng([t.lat,t.lng]);
+      if(home) map.fitBounds(L.latLngBounds([[t.lat,t.lng],[r.lat,r.lng]]).pad(.3)); else map.setView([t.lat,t.lng],15); } }, e=>{ $("tinfo").textContent="ما كدرت أفتح التتبع: "+e.code; }); };
+const distM=(a,b,c,d)=>{ const R=6371000,t=x=>x*Math.PI/180,dl=t(c-a),dn=t(d-b),h=Math.sin(dl/2)**2+Math.cos(t(a))*Math.cos(t(c))*Math.sin(dn/2)**2; return 2*R*Math.asin(Math.sqrt(h)); };
+
+/* ---------- employee: attendance & visits ---------- */
+const hm = ms => new Date(ms).toLocaleTimeString("ar-IQ",{hour:"numeric",minute:"2-digit"});
+VIEWS.attend = () => { const td=St.att.filter(a=>a.date===today()), last=td[0], c=St.config;
+  return `${top("أهلاً "+esc(St.me?.name||""),"تسجيل الحضور والانصراف")}<div class="wrap">
+  ${!c.clinicLat?`<div class="card" style="border-color:var(--warn)">⚠️ موقع المجمع بعده ما متحدد. خلّي المالك يحدده من الإعدادات.</div>`:""}
+  <div class="card" style="text-align:center"><div style="font-size:15px;color:var(--mut)">${new Date().toLocaleDateString("ar-IQ",{weekday:"long",day:"numeric",month:"long"})}</div>
+    <div style="font-size:18px;margin:8px 0">${last?(last.type==="in"?`أنت <b style="color:var(--ok)">حاضر</b> من ${hm(last.ms)}`:`سجّلت انصراف ${hm(last.ms)}`):"ما سجّلت حضور اليوم"}</div></div>
+  ${!last||last.type==="out"?`<button class="bigbtn in" data-a="punch" data-t="in">✅ تسجيل حضور</button>`:`<button class="bigbtn out" data-a="punch" data-t="out">🏁 تسجيل انصراف</button>`}
+  <p class="small">التسجيل يشتغل بس إذا كنت داخل المجمع (ضمن ${c.attRadius} متر). لازم تسمح للتطبيق بالموقع.</p>
+  <div class="card"><b>آخر تسجيلاتك</b>${St.att.slice(0,20).map(a=>`<div class="att"><span>${esc(a.date)}</span><b class="${a.type}">${a.type==="in"?"حضور":"انصراف"} ${hm(a.ms)}</b></div>`).join("")||`<p class="kv">ماكو بعد.</p>`}</div></div>`; };
+VIEWS.myVisits = () => { const L=St.all.filter(r=>!["done","cancelled"].includes(r.status)); return `${top("زياراتي","الزيارات المنزلية المرسلة إلك")}<div class="wrap">
+  ${L.length?L.map(r=>`<div class="req"><div class="h"><b>${esc(r.serviceName)}</b><span class="st ${esc(r.status)}">${STATUS[r.status]||""}</span></div>
+    <p class="kv">المريض: <b>${esc(r.patientName)}</b> – ${esc(r.patientAge)} سنة</p><p class="kv">الموعد: <b>${esc(r.when)}</b></p><p class="kv">العنوان: <b>${esc(r.landmark)}</b></p>${r.notes?`<p class="kv">ملاحظات: <b>${esc(r.notes)}</b></p>`:""}
+    <div class="acts"><a class="btn sm" href="tel:${esc(r.phone)}">اتصال</a>${r.lat?`<a class="btn sm sec" href="https://maps.google.com/?q=${+r.lat},${+r.lng}" target="_blank" rel="noopener">${ICONS.pin} الطريق</a>`:""}
+    ${St.trackWatch?.id===r.id?`<button class="btn sm red" data-a="stopTrack" data-id="${esc(r.id)}">⏹ وصلت – أوقف المشاركة</button>`:`<button class="btn sm wa" data-a="startTrack" data-id="${esc(r.id)}">🚑 انطلقت – شارك موقعي</button>`}
+    <button class="btn sm" data-a="visitDone" data-id="${esc(r.id)}">✔ خلصت الزيارة</button></div></div>`).join(""):`<div class="empty">${ICONS.list}<p>ماكو زيارات مرسلة إلك هسة.</p></div>`}
+  ${St.trackWatch?`<p class="small" style="color:var(--ok)">📡 موقعك ينشارك ويا المريض. خلّي التطبيق مفتوح.</p>`:""}</div>`; };
+function startTrack(r){ if(!navigator.geolocation) return toast("التلفون ما يدعم الموقع"); stopTrack(true); let lastSent=0;
+  const id=navigator.geolocation.watchPosition(p=>{ const now=Date.now(); if(now-lastSent<12000) return; lastSent=now;
+      setDoc(doc(db,"tracking",r.id),{uid:St.user.uid,patientUid:r.uid,name:St.me?.name||"",lat:p.coords.latitude,lng:p.coords.longitude,ms:now,active:true}).catch(e=>toast("ما انرسل الموقع: "+e.code)); },
+    e=>toast(e.code===1?"لازم تسمح للتطبيق بالموقع":"ما كدرت أحدد موقعك"),{enableHighAccuracy:true,maximumAge:5000,timeout:20000});
+  St.trackWatch={id:r.id,w:id}; updateDoc(doc(db,"requests",r.id),{tracking:true,status:"contacted",updatedMs:Date.now(),handledBy:St.user.email}).catch(()=>{});
+  try{ St.wake=null; navigator.wakeLock?.request("screen").then(w=>St.wake=w).catch(()=>{}); }catch(e){}
+  toast("بدت مشاركة موقعك ويا المريض"); render(); }
+function stopTrack(silent){ const t=St.trackWatch; if(!t) return; navigator.geolocation.clearWatch(t.w); St.trackWatch=null; try{ St.wake?.release(); }catch(e){}
+  setDoc(doc(db,"tracking",t.id),{active:false,ms:Date.now(),uid:St.user.uid},{merge:true}).catch(()=>{}); if(!silent){ toast("توقفت المشاركة"); render(); } }
+
+/* ---------- staff: more menu ---------- */
+VIEWS.more = () => { const o=St.role==="owner"; return `${top("المزيد")}<div class="wrap"><div class="menu">
+  <button data-go="attendStaff">${ICONS.clock}الحضور والانصراف</button><button data-go="regsStaff">${ICONS.grad}تسجيلات الدورات</button>
+  <button data-go="jobsStaff">${ICONS.brief}طلبات التوظيف</button>${o?`<button data-go="stats">${ICONS.chart}التقارير والإحصائيات</button>
+  <button data-go="employees">${ICONS.users}الموظفين وموقع المجمع</button><button data-go="salaries">${ICONS.coin}الرواتب</button><button data-go="albumEdit">${ICONS.img}ألبوم قبل وبعد</button>`:""}
+  <button data-go="account">${ICONS.user}حسابي</button></div></div>`; };
+const loadInbox = async k => { try{ const q=await getDocs(collection(db,k)); St.inbox={k,L:q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.ms||0)-(a.ms||0))}; }catch(e){ St.inbox={k,L:[],err:e.code}; } render(); };
+const inboxOf = k => St.inbox?.k===k ? St.inbox.L : null;
+const waTo = (ph,msg) => `https://wa.me/964${String(ph||"").replace(/^0/,"")}${msg?"?text="+encodeURIComponent(msg):""}`;
+VIEWS.regsStaff = () => { const L=inboxOf("courseRegs"); return `${top("تسجيلات الدورات")}<div class="wrap">${L===null?`<div class="empty">ديحمّل…</div>`:L.length?L.map(x=>`<div class="req"><div class="h"><b>🎓 ${esc(x.courseTitle)}</b><small>${new Date(x.ms).toLocaleDateString("ar-IQ")}</small></div>
+  <p class="kv">${esc(x.name)} · <span dir="ltr">${esc(x.phone)}</span></p><div class="acts"><a class="btn sm" href="tel:${esc(x.phone)}">اتصال</a><a class="btn sm wa" href="${esc(waTo(x.phone,`هلا ${x.name}، وصلنا تسجيلك بدورة «${x.courseTitle}» بمجمع آرتو حكمت الطبي 🌷`))}" target="_blank" rel="noopener">${ICONS.wa} واتساب</a><button class="btn sm red" data-a="delInbox" data-k="courseRegs" data-id="${esc(x.id)}">حذف</button></div></div>`).join(""):`<div class="empty">${ICONS.grad}<p>ماكو تسجيلات.</p></div>`}<button class="btn line" data-go="more">رجوع</button></div>`; };
+VIEWS.regsStaff.after = () => { if(inboxOf("courseRegs")===null) loadInbox("courseRegs"); };
+VIEWS.jobsStaff = () => { const L=inboxOf("jobApps"); return `${top("طلبات التوظيف")}<div class="wrap">${L===null?`<div class="empty">ديحمّل…</div>`:L.length?L.map(x=>`<div class="req"><div class="h"><b>💼 ${esc(x.job)}</b><small>${new Date(x.ms).toLocaleDateString("ar-IQ")}</small></div>
+  <p class="kv"><b>${esc(x.name)}</b> · <span dir="ltr">${esc(x.phone)}</span></p><p class="kv">${esc(x.spec||"")}${x.exp?` · خبرة ${esc(x.exp)} سنة`:""}</p>${x.note?`<p class="kv">${esc(x.note)}</p>`:""}${x.cv?`<img class="att" src="${x.cv}" alt="CV" style="width:100%;border-radius:12px;margin-top:8px">`:""}
+  <div class="acts"><a class="btn sm" href="tel:${esc(x.phone)}">اتصال</a><a class="btn sm wa" href="${esc(waTo(x.phone))}" target="_blank" rel="noopener">${ICONS.wa} واتساب</a><button class="btn sm red" data-a="delInbox" data-k="jobApps" data-id="${esc(x.id)}">حذف</button></div></div>`).join(""):`<div class="empty">${ICONS.brief}<p>ماكو طلبات.</p></div>`}<button class="btn line" data-go="more">رجوع</button></div>`; };
+VIEWS.jobsStaff.after = () => { if(inboxOf("jobApps")===null) loadInbox("jobApps"); };
+
+const monthKey = d => String(d).slice(0,7);
+function attSummary(L,month){ const by={}; L.filter(a=>monthKey(a.date)===month).sort((a,b)=>a.ms-b.ms).forEach(a=>{ const k=a.email; (by[k]=by[k]||{email:k,name:a.name,days:new Set(),mins:0,open:null});
+  const o=by[k]; o.days.add(a.date); if(a.type==="in") o.open=a.ms; else if(o.open){ o.mins+=Math.min(16*60,(a.ms-o.open)/60000); o.open=null; } }); return by; }
+VIEWS.attendStaff = () => { const L=inboxOf("attendance"), m=St.attMonth||today().slice(0,7);
+  if(L===null) return `${top("الحضور والانصراف")}<div class="wrap"><div class="empty">ديحمّل…</div></div>`;
+  const S=attSummary(L,m), td=L.filter(a=>a.date===today());
+  return `${top("الحضور والانصراف")}<div class="wrap">
+  <div class="card"><b>اليوم</b>${St.emp.list.map(e=>{ const x=td.filter(a=>a.email===e.email).sort((a,b)=>a.ms-b.ms), i=x.find(a=>a.type==="in"), o=[...x].reverse().find(a=>a.type==="out");
+    return `<div class="att"><span>${esc(e.name)}</span><b class="${i?"in":"out"}">${i?`حضر ${hm(i.ms)}${o&&o.ms>i.ms?` · انصرف ${hm(o.ms)}`:""}`:"ما حضر"}</b></div>`; }).join("")||`<p class="kv">ضيف الموظفين أول من «الموظفين».</p>`}</div>
+  <div class="card"><div class="row" style="align-items:center"><b>ملخص الشهر</b><input type="month" id="attM" value="${m}" style="max-width:180px"></div>
+  ${Object.values(S).map(o=>`<div class="att"><span>${esc(o.name||o.email)}</span><b>${o.days.size} يوم · ${Math.round(o.mins/60)} ساعة</b></div>`).join("")||`<p class="kv">ماكو تسجيلات بهذا الشهر.</p>`}</div>
+  <button class="btn line" data-go="more">رجوع</button></div>`; };
+VIEWS.attendStaff.after = () => { if(inboxOf("attendance")===null) return loadInbox("attendance"); const i=$("attM"); if(i) i.onchange=()=>{ St.attMonth=i.value; render(); }; };
+
+VIEWS.employees = () => { const L=St.empDraft||(St.empDraft=JSON.parse(JSON.stringify(St.emp.list))), c=St.config;
+  return `${top("الموظفين","حتى يسجلون حضورهم وتنرسلهم الزيارات")}<div class="wrap">
+  <div class="card"><b>📍 موقع المجمع</b><p class="kv">${c.clinicLat?`متحدد ✔ (<span dir="ltr">${(+c.clinicLat).toFixed(5)}, ${(+c.clinicLng).toFixed(5)}</span>)`:"بعده ما متحدد"}</p>
+    <p class="hint">إنت داخل المجمع؟ اضغط الزر حتى ينحفظ موقعك الحالي كموقع المجمع.</p><button class="btn sec" data-a="setClinicLoc">📍 موقعي الحالي هو موقع المجمع</button>
+    <label>المسافة المسموحة للحضور (متر)<input id="attR" inputmode="numeric" value="${+c.attRadius}"></label></div>
+  <div class="card"><b>الموظفين</b><p class="hint">كل موظف يسجّل دخول بالتطبيق بنفس الإيميل المكتوب هنا (Google أو إيميل وكلمة سر)، ويطلعله تسجيل الحضور وزياراته بدل صفحة المرضى.</p>
+  ${L.map((e,i)=>`<div class="ed"><button type="button" class="rm" data-a="empDel" data-i="${i}" aria-label="حذف">${ICONS.trash}</button><input data-e="${i}.name" value="${esc(e.name)}" placeholder="الاسم" style="width:calc(100% - 44px)"><input data-e="${i}.email" value="${esc(e.email)}" placeholder="الإيميل" dir="ltr" inputmode="email"><input data-e="${i}.job" value="${esc(e.job||"")}" placeholder="العمل، مثال: ممرضة"></div>`).join("")}
+  <button class="btn sec" data-a="empAdd">+ إضافة موظف</button></div>
+  <div class="err" id="eerr"></div><button class="btn" data-a="empSave">حفظ</button><button class="btn line" data-go="more">رجوع</button></div>`; };
+VIEWS.employees.after = () => { $("app").oninput=e=>{ const f=e.target.dataset?.e; if(!f||!St.empDraft) return; const [i,k]=f.split("."); St.empDraft[+i][k]=e.target.value; }; };
+
+VIEWS.salaries = () => { const L=inboxOf("salaries"), m=St.salMonth||today().slice(0,7), att=St.salAtt||[]; if(L===null) return `${top("الرواتب")}<div class="wrap"><div class="empty">ديحمّل…</div></div>`;
+  const S=attSummary(att,m), base=St.salBase||{};
+  return `${top("الرواتب","يشوفها المالك بس")}<div class="wrap"><div class="card"><div class="row" style="align-items:center"><b>الشهر</b><input type="month" id="salM" value="${m}" style="max-width:180px"></div></div>
+  ${St.emp.list.map(e=>{ const rec=L.find(x=>x.email===e.email&&x.month===m), b=base[e.email]||{}, a=S[e.email];
+    return `<div class="card"><b>${esc(e.name)}</b> <small style="color:var(--mut)">${esc(e.job||"")}</small><p class="kv">الحضور: <b>${a?a.days.size:0} يوم · ${a?Math.round(a.mins/60):0} ساعة</b></p>
+    ${rec?`<table class="inv"><tr><td>الراتب الأساسي</td><td>${money(rec.base)}</td></tr><tr><td>مكافأة</td><td>${money(rec.bonus)}</td></tr><tr><td>خصم</td><td>${money(rec.deduct)}</td></tr><tr class="t"><td>الصافي المدفوع</td><td>${money(rec.net)}</td></tr></table><p class="kv">${rec.note?esc(rec.note)+" · ":""}انصرف ${new Date(rec.ms).toLocaleDateString("ar-IQ")}</p><div class="acts"><button class="btn sm red" data-a="salDel" data-id="${esc(rec.id)}">حذف</button></div>`
+    :`<div class="row"><label>الأساسي<input data-s="${esc(e.email)}.base" inputmode="numeric" value="${esc(b.base??(L.filter(x=>x.email===e.email).sort((x,y)=>y.ms-x.ms)[0]?.base||""))}"></label><label>مكافأة<input data-s="${esc(e.email)}.bonus" inputmode="numeric" value="${esc(b.bonus||"")}"></label><label>خصم<input data-s="${esc(e.email)}.deduct" inputmode="numeric" value="${esc(b.deduct||"")}"></label></div>
+      <input data-s="${esc(e.email)}.note" placeholder="ملاحظة (اختياري)" value="${esc(b.note||"")}"><button class="btn sm" data-a="salPay" data-e="${esc(e.email)}" style="margin-top:8px">💵 سجّل صرف راتب ${m}</button>`}</div>`; }).join("")||`<div class="empty">ضيف الموظفين أول.</div>`}
+  <p class="kv" style="text-align:center">مجموع المصروف هذا الشهر: <b>${money(L.filter(x=>x.month===m).reduce((t,x)=>t+(+x.net||0),0))}</b></p><button class="btn line" data-go="more">رجوع</button></div>`; };
+VIEWS.salaries.after = async () => { if(inboxOf("salaries")===null){ try{ St.salAtt=(await getDocs(collection(db,"attendance"))).docs.map(d=>d.data()); }catch(e){ St.salAtt=[]; } return loadInbox("salaries"); }
+  St.salBase=St.salBase||{}; $("salM").onchange=()=>{ St.salMonth=$("salM").value; render(); };
+  $("app").oninput=e=>{ const f=e.target.dataset?.s; if(!f) return; const i=f.lastIndexOf("."), em=f.slice(0,i), k=f.slice(i+1); (St.salBase[em]=St.salBase[em]||{})[k]=e.target.value; }; };
+
+VIEWS.albumEdit = () => { const D=St.albDraft||(St.albDraft={}); return `${top("ألبوم قبل وبعد","يطلع للمرضى بصفحة «قبل وبعد»")}<div class="wrap">
+  <form id="af" class="card"><b>إضافة صورتين</b><div class="row"><label>العنوان<input id="aTitle" value="${esc(D.title||"")}" placeholder="مثال: تنظيف بشرة عميق"></label><label>القسم<input id="aSec" value="${esc(D.section||"")}" list="secL2"><datalist id="secL2">${CLINIC_SECTIONS.map(x=>`<option>${esc(x)}</option>`).join("")}</datalist></label></div>
+    <div class="row"><label>صورة قبل<input id="aB" type="file" accept="image/*"></label><label>صورة بعد<input id="aA" type="file" accept="image/*"></label></div>
+    <div class="ba">${D.before?`<figure><img src="${D.before}"><figcaption>قبل</figcaption></figure>`:"<span></span>"}${D.after?`<figure><img src="${D.after}"><figcaption>بعد</figcaption></figure>`:""}</div>
+    <label>ملاحظة (اختياري)<input id="aNote" value="${esc(D.note||"")}"></label>
+    <label class="check"><input type="checkbox" id="aOk" ${D.ok?"checked":""}><span>عندي موافقة <b>مكتوبة</b> من صاحب/ة الصور على النشر، والوجه مخفي أو هو وافق على ظهوره.</span></label>
+    <div class="err" id="aerr"></div><button class="btn" type="submit">نشر</button></form>
+  ${(St.album||[]).map(a=>`<div class="card"><b>${esc(a.title)}</b><div class="ba"><figure><img src="${a.before}"><figcaption>قبل</figcaption></figure><figure><img src="${a.after}"><figcaption>بعد</figcaption></figure></div><div class="acts"><button class="btn sm red" data-a="albDel" data-id="${esc(a.id)}">حذف</button></div></div>`).join("")}
+  <button class="btn line" data-go="more">رجوع</button></div>`; };
+VIEWS.albumEdit.after = () => { if(St.album===null) loadAlbum(); const D=St.albDraft, keep=()=>{ D.title=val("aTitle"); D.section=val("aSec"); D.note=val("aNote"); D.ok=$("aOk").checked; };
+  [["aB","before"],["aA","after"]].forEach(([id,k])=>$(id).onchange=()=>shrinkImg($(id).files[0],900,330000).then(x=>{ keep(); D[k]=x; render(); }).catch(()=>$("aerr").textContent="ما كدرت أقرأ الصورة"));
+  $("af").onsubmit=async e=>{ e.preventDefault(); keep(); if(!D.before||!D.after) return $("aerr").textContent="اختار صورة قبل وصورة بعد"; if(!D.ok) return $("aerr").textContent="لازم تأشّر على الموافقة";
+    try{ const data={title:D.title,section:D.section,note:D.note,before:D.before,after:D.after,consent:true,consentBy:St.user.email,ms:Date.now()}; const ref=await addDoc(collection(db,"album"),data); (St.album=St.album||[]).unshift({id:ref.id,...data}); St.albDraft={}; toast("انشرت بالألبوم"); render(); }
+    catch(err){ $("aerr").textContent="ما انشرت: "+err.code; } }; };
+
+VIEWS.stats = () => { const R=St.all, U=St.statUsers;
+  const mon=[...Array(6)].map((_,i)=>{ const d=new Date(); d.setDate(1); d.setMonth(d.getMonth()-5+i); return d.toISOString().slice(0,7); });
+  const byM=mon.map(m=>[new Date(m+"-01").toLocaleDateString("ar-IQ",{month:"short"}),R.filter(r=>new Date(r.createdMs||0).toISOString().slice(0,7)===m).length]);
+  const cnt=f=>{ const o={}; R.forEach(r=>{ const k=f(r); if(k) o[k]=(o[k]||0)+1; }); return Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,8); };
+  const bars=L=>{ const mx=Math.max(1,...L.map(x=>x[1])); return L.map(([n,v])=>`<div class="bar"><span>${esc(n)}</span><i style="width:${Math.round(v/mx*50)}%"></i><b>${v}</b></div>`).join("")||`<p class="kv">ماكو بيانات بعد.</p>`; };
+  const rated=R.filter(r=>r.rating), avg=rated.length?rated.reduce((t,r)=>t+r.rating,0)/rated.length:0, done=R.filter(r=>r.status==="done").length, mth=today().slice(0,7);
+  return `${top("التقارير والإحصائيات","تطبيق المرضى")}<div class="wrap"><div class="kpis">
+    <div><b>${U?U.length:"…"}</b><small>مريض مسجّل</small></div><div><b>${U?U.filter(u=>String(u.consentAt||"").slice(0,7)===mth).length:"…"}</b><small>مريض جديد هذا الشهر</small></div>
+    <div><b>${R.length}</b><small>كل الطلبات</small></div><div><b>${R.length?Math.round(done/R.length*100):0}%</b><small>نسبة الطلبات المكتملة</small></div>
+    <div><b>${avg?avg.toFixed(1):"–"}</b><small>متوسط التقييم (${rated.length})</small></div><div><b>${St.chats.length}</b><small>محادثة</small></div></div>
+    <div class="card"><b>الطلبات آخر 6 أشهر</b>${bars(byM)}</div>
+    <div class="card"><b>أكثر الخدمات طلباً</b>${bars(cnt(r=>String(r.serviceName||"").replace("موعد بالعيادة – ","🏥 ")))}</div>
+    <div class="card"><b>حالة الطلبات</b>${bars(cnt(r=>STATUS[r.status]))}</div>
+    <div class="card"><b>منين يجون المرضى (أقرب نقطة دالة)</b>${bars(cnt(r=>r.type==="clinic"?"":String(r.landmark||"").split(/[،,\-–]/)[0].trim()))}</div>
+    <div class="card"><b>الكادر اللي ينطلب</b>${bars(cnt(r=>r.staffPref))}</div>
+    <button class="btn line" data-go="more">رجوع</button></div>`; };
+VIEWS.stats.after = () => { if(!St.statUsers) getDocs(collection(db,"users")).then(q=>{ St.statUsers=q.docs.map(d=>d.data()).filter(u=>u.consent); if(St.view==="stats") render(); }).catch(()=>{ St.statUsers=[]; }); };
+
 /* ---------- my requests ---------- */
 VIEWS.mine = () => `${top("طلباتي")}<div class="wrap">${St.mine.length? St.mine.map(r=>`<div class="req"><div class="h"><b>${esc(r.serviceName)}</b><span class="st ${esc(r.status)}">${STATUS[r.status]||""}</span></div>
   <p class="kv">رقم الطلب: <b dir="ltr">${esc(r.code)}</b></p><p class="kv">المريض: <b>${esc(r.patientName)}</b></p><p class="kv">الموعد: <b>${esc(r.when)}</b></p><p class="kv">${esc(fmtTime(r))}</p>
+  ${r.tracking&&r.status!=="done"&&r.status!=="cancelled"?`<div class="acts"><button class="btn sm wa" data-a="openTrack" data-id="${esc(r.id)}">📍 تابع وصول الكادر على الخريطة</button></div>`:""}
   ${r.date&&["new","contacted"].includes(r.status)?`<div class="acts"><button class="btn sm sec" data-a="reqCal" data-id="${esc(r.id)}">${ICONS.cal} أضف الموعد للتقويم</button></div>`:""}
   ${r.status==="new"?`<div class="acts"><a class="btn sm wa" href="${esc(waLink(r))}" target="_blank" rel="noopener">${ICONS.wa} إرسال على واتساب</a><button class="btn sm red" data-a="cancelReq" data-id="${esc(r.id)}">إلغاء الطلب</button></div>`:""}
   ${r.status==="done"?(r.rating?`<div class="rate">تقييمك: ${stars(r.rating)} ${r.ratingNote?`<p class="kv">${esc(r.ratingNote)}</p>`:""}</div>`
@@ -817,7 +1019,7 @@ VIEWS.mine = () => `${top("طلباتي")}<div class="wrap">${St.mine.length? St
 /* ---------- account ---------- */
 VIEWS.account = () => { const p=St.profile||{}, staff=St.role!=="patient"; return `${top("حسابي")}<div class="wrap">
   <div class="card"><p class="kv">الحساب: <b dir="ltr">${esc(St.user?.email||St.user?.phoneNumber||"")}</b></p>
-  ${staff?`<p class="kv">الصلاحية: <b>${St.role==="owner"?"المالك":"السكرتارية"}</b></p>`:`<p class="kv">الاسم: <b>${esc(p.name)}</b></p><p class="kv">الهاتف: <b dir="ltr">${esc(p.phone)}</b></p><p class="kv">العنوان: <b>${esc(p.landmark)}</b></p>`}</div>
+  ${staff?`<p class="kv">الصلاحية: <b>${St.role==="owner"?"المالك":St.role==="secretary"?"السكرتارية":"موظف – "+esc(St.me?.name||"")}</b></p>`:`<p class="kv">الاسم: <b>${esc(p.name)}</b></p><p class="kv">الهاتف: <b dir="ltr">${esc(p.phone)}</b></p><p class="kv">العنوان: <b>${esc(p.landmark)}</b></p>`}</div>
   ${staff?"":`<button class="btn sec" data-a="editProfile">تعديل معلوماتي وعنواني</button>
   <button class="btn line" data-go="points">${ICONS.coin} نقاطي (${+p.points||0}) ودعوة الأصدقاء</button>
   <button class="btn line" data-go="meds">${ICONS.pill} تذكير الأدوية</button>
@@ -846,6 +1048,8 @@ VIEWS.staff = () => { const rated=St.all.filter(r=>r.rating), avg=rated.length?(
       <a class="btn sm wa" href="https://wa.me/964${esc(String(r.phone||"").replace(/^0/,""))}" target="_blank" rel="noopener">${ICONS.wa} واتساب</a>
       ${["new","contacted"].includes(r.status)?`<a class="btn sm sec" href="${esc(remindLink(r))}" target="_blank" rel="noopener">⏰ تذكير بالموعد</a>`:""}
       ${r.lat?`<a class="btn sm sec" href="https://maps.google.com/?q=${+r.lat},${+r.lng}" target="_blank" rel="noopener">${ICONS.pin} الموقع</a>`:""}
+      ${r.type!=="clinic"&&St.emp.list.length?`<select data-nurse="${esc(r.id)}" style="width:auto;min-height:38px;padding:4px 10px"><option value="">👩‍⚕️ الكادر…</option>${St.emp.list.map(e=>`<option value="${esc(e.email)}" ${r.nurseEmail===e.email?"selected":""}>${esc(e.name)}</option>`).join("")}</select>`:""}
+      ${r.tracking&&r.status!=="done"?`<button class="btn sm wa" data-a="openTrack" data-id="${esc(r.id)}">📍 مكان الكادر</button>`:""}
       <select data-status="${esc(r.id)}" style="width:auto;min-height:38px;padding:4px 10px">${Object.entries(STATUS).map(([k,n])=>`<option value="${k}" ${r.status===k?"selected":""}>${n}</option>`).join("")}</select>
       ${St.role==="owner"?`<button class="btn sm red" data-a="delReq" data-id="${esc(r.id)}">حذف</button>`:""}</div></div>`).join("")
   : `<div class="empty">${ICONS.list}<p>ماكو طلبات بهاي القائمة.</p></div>`}</div>`; };
@@ -857,7 +1061,9 @@ async function awardPoints(r){
     if(u.referredBy && !u.refRewarded){ const q=await getDocs(query(collection(db,"users"),where("refCode","==",u.referredBy))); const ref=q.docs.find(d=>d.id!==r.uid);
       if(ref){ await updateDoc(ref.ref,{points:increment(St.config.pointsRef)}); toast("انضافت نقاط الدعوة لصاحب الكود"); } await updateDoc(doc(db,"users",r.uid),{refRewarded:true}); }
     toast(`انضافت ${St.config.pointsVisit} نقطة للمريض`); }catch(e){ toast("ما انضافت النقاط: "+e.code); } }
-VIEWS.staff.after = () => document.querySelectorAll("[data-status]").forEach(s=>s.onchange=()=>{ const r=St.all.find(x=>x.id===s.dataset.status);
+VIEWS.staff.after = () => { document.querySelectorAll("[data-nurse]").forEach(s=>s.onchange=()=>{ const e=St.emp.list.find(x=>x.email===s.value);
+    updateDoc(doc(db,"requests",s.dataset.nurse),{nurseEmail:s.value,nurseName:e?.name||""}).then(()=>toast(e?`انرسل الطلب إلى ${e.name}`:"انشال الكادر")).catch(err=>toast("ما تم: "+err.code)); }); staffStatus(); };
+const staffStatus = () => document.querySelectorAll("[data-status]").forEach(s=>s.onchange=()=>{ const r=St.all.find(x=>x.id===s.dataset.status);
   updateDoc(doc(db,"requests",s.dataset.status),{status:s.value,handledBy:St.user.email,updatedMs:Date.now()}).then(()=>{ toast("انحفظت الحالة"); if(s.value==="done"&&r) awardPoints(r); }).catch(e=>toast("ما انحفظت: "+e.code)); });
 VIEWS.settings = () => { if(!St.cfgDraft) St.cfgDraft=JSON.parse(JSON.stringify(St.config)); const D=St.cfgDraft;
   const rm=(k,i)=>`<button type="button" class="rm" data-a="cfgDel" data-k="${k}" data-i="${i}" aria-label="حذف">${ICONS.trash}</button>`;
@@ -871,6 +1077,12 @@ VIEWS.settings = () => { if(!St.cfgDraft) St.cfgDraft=JSON.parse(JSON.stringify(
   <div class="card"><div style="font-weight:700;margin-bottom:4px">💡 النصائح الصحية</div><p class="hint" style="margin:0 0 8px">أول نصيحة بالقائمة تطلع بالرئيسية كـ«نصيحة الأسبوع».</p>
   ${D.tips.map((t,i)=>`<div class="ed">${rm("tips",i)}<input data-f="tips.${i}.title" value="${esc(t.title)}" placeholder="عنوان النصيحة" style="width:calc(100% - 44px)"><textarea data-f="tips.${i}.body" rows="3" placeholder="نص النصيحة">${esc(t.body||"")}</textarea></div>`).join("")}
   <button class="btn sec" data-a="cfgAdd" data-k="tips">+ إضافة نصيحة</button></div>
+  <div class="card"><div style="font-weight:700;margin-bottom:4px">🎓 الدورات والورش</div><p class="hint" style="margin:0 0 8px">تختفي وحدها بعد تاريخها. التسجيلات تشوفها من «المزيد».</p>
+  ${D.courses.map((c,i)=>`<div class="ed">${rm("courses",i)}<input data-f="courses.${i}.title" value="${esc(c.title)}" placeholder="اسم الدورة" style="width:calc(100% - 44px)"><div class="row"><input type="date" data-f="courses.${i}.date" value="${esc(c.date||"")}"><input data-f="courses.${i}.time" value="${esc(c.time||"")}" placeholder="الوقت، مثال: 5 مساءً"></div><textarea data-f="courses.${i}.body" rows="2" placeholder="التفاصيل والمدة والمكان">${esc(c.body||"")}</textarea></div>`).join("")}
+  <button class="btn sec" data-a="cfgAdd" data-k="courses">+ إضافة دورة</button></div>
+  <div class="card"><div style="font-weight:700;margin-bottom:4px">💼 الوظائف</div>
+  ${D.jobs.map((j,i)=>`<div class="ed">${rm("jobs",i)}<input data-f="jobs.${i}.title" value="${esc(j.title)}" placeholder="اسم الوظيفة" style="width:calc(100% - 44px)"><textarea data-f="jobs.${i}.body" rows="2" placeholder="الشروط وأوقات الدوام">${esc(j.body||"")}</textarea></div>`).join("")}
+  <button class="btn sec" data-a="cfgAdd" data-k="jobs">+ إضافة وظيفة</button></div>
   <div class="card"><div style="font-weight:700;margin-bottom:4px">👨‍⚕️ الأطباء</div>
   ${D.doctors.map((d,i)=>`<div class="ed">${rm("doctors",i)}<input data-f="doctors.${i}.name" value="${esc(d.name)}" placeholder="اسم الطبيب" style="width:calc(100% - 44px)"><input data-f="doctors.${i}.spec" value="${esc(d.spec||"")}" placeholder="الاختصاص"><input data-f="doctors.${i}.hours" value="${esc(d.hours||"")}" placeholder="أوقات الدوام، مثال: السبت–الخميس 4–8 مساءً">
     <div class="ph">${avatar(d)}<label class="btn sm sec" style="margin:0;cursor:pointer">📷 صورة<input type="file" accept="image/*" data-photo="${i}" style="display:none"></label></div></div>`).join("")}
@@ -966,7 +1178,33 @@ const A = {
       toast(n?`انضافت ${n} فاتورة لملفه`:"كل فواتيره منقولة من قبل"); St.keepRec?.(); render(); }catch(e){ toast("ما تم: "+e.code); } },
   rAdd:d=>{ St.keepRec?.(); St.recDraft[d.k].push(d.k==="meds"?{name:"",dose:"",count:"2",days:"7"}:{name:"",price:""}); render(); },
   delRec:async d=>{ if(!confirm("تحذف هذا من ملف المريض؟")) return; try{ await deleteDoc(doc(db,"records",d.id)); St.arg.recs=St.arg.recs.filter(r=>r.id!==d.id); St.keepRec?.(); render(); toast("انحذف"); }catch(e){ toast("ما انحذف: "+e.code); } },
-  cfgAdd:d=>{ const D=St.cfgDraft, k=d.k; const blank={offers:{title:"",body:"",until:"",ms:Date.now()},tips:{title:"",body:""},doctors:{name:"",spec:"",hours:"",photo:""},services:{id:"s"+Date.now().toString(36),name:"خدمة جديدة",desc:"",icon:"heart",pref:true,on:true}}[k];
+  regCourse:async d=>{ const c=activeCourses()[+d.i], p=St.profile||{}; if(!c) return; if(!p.phone) return go("profile",{first:false});
+    try{ const data={uid:St.user.uid,name:p.name||"",phone:p.phone||"",courseTitle:c.title,courseDate:c.date||"",ms:Date.now()}; await addDoc(collection(db,"courseRegs"),data); St.myRegs.push(data); toast("انسجّلت، الاستقبال يتواصل وياك"); render(); }catch(e){ toast("ما انسجّلت: "+e.code); } },
+  openTrack:d=>{ const r=(St.role==="patient"?St.mine:St.all).find(x=>x.id===d.id); if(r) go("track",{r}); },
+  startTrack:d=>{ const r=St.all.find(x=>x.id===d.id); if(r) startTrack(r); },
+  stopTrack:()=>stopTrack(),
+  visitDone:d=>{ if(!confirm("خلصت الزيارة؟")) return; if(St.trackWatch?.id===d.id) stopTrack(true); updateDoc(doc(db,"requests",d.id),{status:"done",updatedMs:Date.now(),handledBy:St.user.email}).then(()=>toast("انحفظ، الله يعطيك العافية")).catch(e=>toast("ما انحفظ: "+e.code)); },
+  punch:d=>{ const c=St.config; if(!c.clinicLat) return toast("موقع المجمع بعده ما متحدد"); if(!navigator.geolocation) return toast("التلفون ما يدعم الموقع"); toast("ديحدد موقعك…",6000);
+    navigator.geolocation.getCurrentPosition(async p=>{ const dist=distM(p.coords.latitude,p.coords.longitude,c.clinicLat,c.clinicLng), acc=p.coords.accuracy||0;
+      if(dist-Math.min(acc,100)>c.attRadius) return toast(`إنت بعيد عن المجمع (${Math.round(dist)} متر). لازم تكون داخل المجمع.`,5000);
+      const data={uid:St.user.uid,email:(St.user.email||"").toLowerCase(),name:St.me?.name||"",type:d.t,ms:Date.now(),date:today(),dist:Math.round(dist),acc:Math.round(acc)};
+      try{ await addDoc(collection(db,"attendance"),data); toast(d.t==="in"?"✅ انسجّل حضورك":"🏁 انسجّل انصرافك"); }catch(e){ toast("ما انسجّل: "+e.code); } },
+    e=>toast(e.code===1?"لازم تسمح للتطبيق بالموقع من إعدادات التلفون":"ما كدرت أحدد موقعك، جرّب مرة ثانية",5000),{enableHighAccuracy:true,timeout:20000,maximumAge:0}); },
+  delInbox:async d=>{ if(!confirm("تحذفه؟")) return; try{ await deleteDoc(doc(db,d.k,d.id)); St.inbox.L=St.inbox.L.filter(x=>x.id!==d.id); render(); }catch(e){ toast("ما انحذف: "+e.code); } },
+  setClinicLoc:()=>{ if(!navigator.geolocation) return; toast("ديحدد الموقع…",6000); navigator.geolocation.getCurrentPosition(p=>setDoc(doc(db,"config","app"),{clinicLat:p.coords.latitude,clinicLng:p.coords.longitude},{merge:true}).then(()=>toast("انحفظ موقع المجمع ✔")).catch(e=>toast("ما انحفظ: "+e.code)),
+    ()=>toast("لازم تسمح بالموقع"),{enableHighAccuracy:true,timeout:20000,maximumAge:0}); },
+  empAdd:()=>{ St.empDraft.push({name:"",email:"",job:""}); render(); },
+  empDel:d=>{ St.empDraft.splice(+d.i,1); render(); },
+  empSave:async()=>{ const L=St.empDraft.map(e=>({name:e.name.trim(),email:e.email.trim().toLowerCase(),job:(e.job||"").trim()})).filter(e=>e.name||e.email);
+    if(L.some(e=>!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e.email)||!e.name)) return $("eerr").textContent="كل موظف لازم إله اسم وإيميل صحيح";
+    try{ await setDoc(doc(db,"staffcfg","list"),{list:L,emails:L.map(e=>e.email),updatedMs:Date.now()}); const r=digits(val("attR")); if(r) await setDoc(doc(db,"config","app"),{attRadius:+r},{merge:true}); St.empDraft=null; toast("انحفظ ✔"); go("more"); }catch(e){ $("eerr").textContent="ما انحفظ: "+e.code; } },
+  salPay:async d=>{ const m=St.salMonth||today().slice(0,7), b=St.salBase[d.e]||{}, e=St.emp.list.find(x=>x.email===d.e)||{}; const prev=St.inbox.L.filter(x=>x.email===d.e).sort((x,y)=>y.ms-x.ms)[0];
+    const base=+digits(b.base??prev?.base)||0, bonus=+digits(b.bonus)||0, deduct=+digits(b.deduct)||0; if(!base) return toast("اكتب الراتب الأساسي");
+    const data={email:d.e,name:e.name||"",month:m,base,bonus,deduct,net:base+bonus-deduct,note:b.note||"",ms:Date.now()};
+    try{ const ref=await addDoc(collection(db,"salaries"),data); St.inbox.L.unshift({id:ref.id,...data}); delete St.salBase[d.e]; toast("انسجّل الراتب"); render(); }catch(err){ toast("ما انسجّل: "+err.code); } },
+  salDel:async d=>{ if(!confirm("تحذف هذا السجل؟")) return; try{ await deleteDoc(doc(db,"salaries",d.id)); St.inbox.L=St.inbox.L.filter(x=>x.id!==d.id); render(); }catch(e){ toast("ما انحذف: "+e.code); } },
+  albDel:async d=>{ if(!confirm("تحذفها من الألبوم؟")) return; try{ await deleteDoc(doc(db,"album",d.id)); St.album=St.album.filter(x=>x.id!==d.id); render(); }catch(e){ toast("ما انحذف: "+e.code); } },
+  cfgAdd:d=>{ const D=St.cfgDraft, k=d.k; const blank={offers:{title:"",body:"",until:"",ms:Date.now()},tips:{title:"",body:""},courses:{title:"",date:"",time:"",body:"",on:true},jobs:{title:"",body:"",on:true},doctors:{name:"",spec:"",hours:"",photo:""},services:{id:"s"+Date.now().toString(36),name:"خدمة جديدة",desc:"",icon:"heart",pref:true,on:true}}[k];
     if(k==="offers"||k==="tips") D[k].unshift(blank); else D[k].push(blank); render(); },
   cfgDel:d=>{ if(!confirm("تحذفه؟")) return; St.cfgDraft[d.k].splice(+d.i,1); render(); },
   star:d=>{ St.rateTmp[d.id]=+d.v; document.querySelectorAll(`.pick[data-rid="${CSS.escape(d.id)}"] button`).forEach((b,i)=>b.classList.toggle("on",i<+d.v)); },
@@ -975,11 +1213,11 @@ const A = {
   saveCfg:async()=>{ const D=St.cfgDraft; if(!D) return;
     D.social=D.social.map(x=>({name:(x.name||"").trim(),handle:cleanHandle(x.handle)}));
     D.offers=D.offers.filter(o=>(o.title||"").trim()).map(o=>({...o,title:o.title.trim(),ms:o.ms||Date.now()}));
-    D.tips=D.tips.filter(t=>(t.title||"").trim()); D.doctors=D.doctors.filter(x=>(x.name||"").trim());
+    D.tips=D.tips.filter(t=>(t.title||"").trim()); D.courses=D.courses.filter(c=>(c.title||"").trim()); D.jobs=D.jobs.filter(j=>(j.title||"").trim()); D.doctors=D.doctors.filter(x=>(x.name||"").trim());
     D.services=D.services.map(x=>({...x,name:(x.name||"").trim()||"خدمة",desc:(x.desc||"").trim()}));
-    const data={services:D.services,banner:(D.banner||"").trim(),social:D.social,offers:D.offers,tips:D.tips,doctors:D.doctors,pointsVisit:+digits(D.pointsVisit)||10,pointsRef:+digits(D.pointsRef)||20,pointsNote:(D.pointsNote||"").trim(),updatedBy:St.user.email,updatedMs:Date.now()};
+    const data={services:D.services,banner:(D.banner||"").trim(),social:D.social,offers:D.offers,tips:D.tips,doctors:D.doctors,courses:D.courses,jobs:D.jobs,pointsVisit:+digits(D.pointsVisit)||10,pointsRef:+digits(D.pointsRef)||20,pointsNote:(D.pointsNote||"").trim(),updatedBy:St.user.email,updatedMs:Date.now()};
     if(JSON.stringify(data).length>900000) return toast("صور الأطباء كبيرة، قلل عددها");
-    try{ await setDoc(doc(db,"config","app"),data); St.config=normCfg(data); St.cfgDraft=null; render(); toast("انحفظت الإعدادات، وصارت تبين عند المرضى"); }catch(e){ toast("ما انحفظت: "+e.code); } }
+    try{ await setDoc(doc(db,"config","app"),data,{merge:true}); St.config=normCfg({...St.config,...data}); St.cfgDraft=null; render(); toast("انحفظت الإعدادات، وصارت تبين عند المرضى"); }catch(e){ toast("ما انحفظت: "+e.code); } }
 };
 document.addEventListener("click",e=>{
   const g=e.target.closest("[data-go]"); if(g){ e.preventDefault(); go(g.dataset.go); return; }
