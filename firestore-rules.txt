@@ -1,0 +1,69 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isOwner() { return signedIn() && request.auth.token.email == 'mlak73939@gmail.com'; }
+    function isStaff() { return signedIn() && request.auth.token.email in ['mlak73939@gmail.com', 'secretary@artohikmat.com']; }
+    function isMe(uid) { return signedIn() && request.auth.uid == uid; }
+    function untouched(keys) { return !request.resource.data.diff(resource.data).affectedKeys().hasAny(keys); }
+
+    // patient profiles (points can only be changed by staff)
+    match /users/{uid} {
+      allow read: if isMe(uid) || isStaff();
+      allow create: if isMe(uid) && !('points' in request.resource.data) && !('refRewarded' in request.resource.data) && !('linkedPatientId' in request.resource.data);
+      allow update: if isMe(uid) && untouched(['points', 'referredBy', 'refRewarded', 'linkedPatientId']);
+      allow update: if isStaff();
+      allow delete: if isMe(uid) || isOwner();
+    }
+
+    // home visits & clinic bookings
+    match /requests/{id} {
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+      allow read, delete: if signedIn() && resource.data.uid == request.auth.uid;
+      allow update: if signedIn() && resource.data.uid == request.auth.uid && request.resource.data.uid == request.auth.uid && untouched(['pointsAwarded']) && (untouched(['status']) || request.resource.data.status == 'cancelled');
+      allow read, update, delete: if isStaff();
+    }
+
+    // chat with reception
+    match /chats/{uid} {
+      allow read, write: if isMe(uid) || isStaff();
+      match /messages/{mid} {
+        allow read: if isMe(uid) || isStaff();
+        allow create: if (isMe(uid) && request.resource.data.from == 'user') || (isStaff() && request.resource.data.from == 'staff');
+        allow delete: if isMe(uid) || isStaff();
+      }
+    }
+
+    // medical file: results, prescriptions, invoices (patient reads own, staff writes)
+    match /records/{id} {
+      allow read: if signedIn() && resource.data.uid == request.auth.uid;
+      allow read, write: if isStaff();
+    }
+
+    // public pages edited by the owner
+    match /config/{docId} { allow read: if true; allow write: if isOwner(); }
+    match /courses/{id}   { allow read: if true; allow write: if isOwner(); }
+    match /album/{id}     { allow read: if true; allow write: if isOwner(); }
+    match /jobs/{id}      { allow read: if true; allow write: if isOwner(); }
+
+    // course registrations & job applications
+    match /courseRegs/{id} {
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+      allow read, delete: if signedIn() && resource.data.uid == request.auth.uid;
+      allow read, update, delete: if isStaff();
+    }
+    match /jobApps/{id} {
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+      allow read, delete: if signedIn() && resource.data.uid == request.auth.uid;
+      allow read, update, delete: if isStaff();
+    }
+
+    // owner-only
+    match /salaries/{id} { allow read, write: if isOwner(); }
+
+    // management app data
+    match /{col}/{id} {
+      allow read, write: if isStaff() && col in ['patients', 'visits', 'payments', 'expenses', 'stock', 'stockMoves', 'attendance', 'staff', 'debts'];
+    }
+  }
+}
