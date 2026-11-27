@@ -118,6 +118,9 @@ service cloud.firestore {
       allow read, delete: if col.matches('o_.+') && signedIn() && resource.data.uid == request.auth.uid;
       allow read: if col.matches('o_.+') && canView();
       allow update, delete: if col.matches('o_.+') && isStaff();
+      // delivery driver (an employee) sees and updates only the orders sent to them
+      allow read: if col.matches('o_.+') && isEmployee() && resource.data.driverEmail == request.auth.token.email;
+      allow update: if col.matches('o_.+') && isEmployee() && resource.data.driverEmail == request.auth.token.email && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'tracking', 'updMs', 'deliveryNote']);
       allow read: if col.matches('q_.+') || col.matches('pub_.+');
       allow write: if col.matches('q_.+') && isStaff();
       allow write: if col.matches('pub_.+') && isOwner();

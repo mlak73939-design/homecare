@@ -158,7 +158,7 @@ a.btn{text-decoration:none}
 .bar{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:14px}.bar span:first-child{width:38%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bar i{display:block;height:14px;border-radius:7px;background:linear-gradient(90deg,#2b78c2,#1d4e7e);min-width:3px}.bar b{min-width:28px}
 .kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}.kpis div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}.kpis b{display:block;font-size:26px;color:var(--pri)}.kpis small{color:var(--mut)}
 #tmap{height:62vh;border-radius:16px;border:1px solid var(--line)}
-body.ro [data-a]:not([data-a=close]):not([data-a=logout]):not([data-a=openChat]):not([data-a=openP]):not([data-a=openTrack]):not([data-a=viewFile]):not([data-a=recF]):not([data-a=reloadP]):not([data-a=replay]){display:none!important}
+body.ro [data-a]:not([data-a=close]):not([data-a=logout]):not([data-a=openChat]):not([data-a=openP]):not([data-a=openTrack]):not([data-a=viewFile]):not([data-a=recF]):not([data-a=reloadP]):not([data-a=replay]):not([data-a=trackAsk]):not([data-a=shopCat]):not([data-a=back]):not([data-a=askF]){display:none!important}
 body.ro form,body.ro .cbar,body.ro select[data-status],body.ro select[data-nurse],body.ro [data-a=empSave]{display:none!important}
 body.ro .top>div::after{content:"👁️ مشاهدة فقط";display:inline-block;margin-top:4px;background:#fff6e0;color:#7a5a17;border-radius:10px;padding:1px 10px;font-size:12px;font-weight:700}
 html.dark{filter:invert(.9) hue-rotate(180deg);background:#111}html.dark img,html.dark .leaflet-tile,html.dark video,html.dark canvas.sig{filter:invert(1) hue-rotate(180deg)}
@@ -184,6 +184,17 @@ canvas.sig{width:100%;height:170px;border:2px dashed var(--line);border-radius:1
 #callui h2{margin:0;font-size:24px}#callui p{margin:0;opacity:.9}#callui .cb{display:flex;gap:22px;margin-top:20px}
 #callui .cb button{width:66px;height:66px;border-radius:50%;border:0;color:#fff;font-size:26px;cursor:pointer;display:grid;place-items:center}#callui .cb button svg{width:28px;height:28px}
 #callui .ok{background:#1faa59}#callui .no{background:#c0392b}#callui .mu{background:rgba(255,255,255,.2)}#callui .mu.on{background:#fff;color:#1d4e7e}
+.psrch{position:relative;margin-bottom:8px}.psrch input{padding-inline-start:14px;font-size:16px;border:2px solid var(--pri)}
+.pres{position:absolute;inset-inline:0;top:100%;z-index:900;background:#fff;border-radius:0 0 14px 14px;box-shadow:0 10px 30px rgba(0,0,0,.18);max-height:300px;overflow:auto}
+.pres .pi{display:block;width:100%;text-align:right;border:0;border-bottom:1px solid var(--line);background:#fff;padding:10px 14px;font:inherit;cursor:pointer}.pres .pi small{display:block;color:var(--mut);font-size:13px}.pres .pi.muted{color:var(--mut);cursor:default}
+#map{height:320px}.pinfo{background:var(--pri2);border-radius:10px;padding:8px 12px;color:var(--pri)!important}
+.mpin{width:30px;height:30px;border-radius:50% 50% 50% 0;background:#c0392b;transform:rotate(-45deg);border:3px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.35);margin:2px 0 0 3px}
+.mpin::after{content:"";position:absolute;width:10px;height:10px;border-radius:50%;background:#fff;top:7px;left:7px}
+.prod{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.prod .pc{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.prod img{width:100%;aspect-ratio:1;object-fit:cover;background:#f3f6f9}.prod .pb{padding:10px;display:flex;flex-direction:column;gap:6px;flex:1}.prod .pb b{font-size:15px}.prod .pb small{color:var(--mut);font-size:13px;line-height:1.5}
+.qty{display:flex;align-items:center;gap:8px;margin-top:auto}.qty button{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--pri2);color:var(--pri);font-size:20px;font-weight:800;cursor:pointer}.qty span{min-width:24px;text-align:center;font-weight:800}
+.cartbar{position:sticky;bottom:calc(70px + env(safe-area-inset-bottom));z-index:5;background:var(--pri);color:#fff;border-radius:16px;padding:12px 16px;display:flex;align-items:center;gap:10px;margin-top:12px;box-shadow:0 8px 24px rgba(29,78,126,.35)}
+.cartbar button{margin-inline-start:auto;background:#fff;color:var(--pri);border:0;border-radius:12px;padding:10px 16px;font:inherit;font-weight:800;cursor:pointer}
 .svcedit{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:10px 0}
 .svcedit input[type=checkbox]{width:24px;height:24px;min-height:0}
 
@@ -284,7 +295,7 @@ const OWNER = "mlak73939@gmail.com";
 const SECRETARY = "secretary@artohikmat.com";
 const APPLE_ENABLED = false;   // يتفعل بعد فتح حساب مطوّر آبل
 const PHONE_ENABLED = false;   // يتفعل بعد تفعيل الخطة المدفوعة لرسائل الرمز
-const VERSION = "2.1";
+const VERSION = "2.2";
 
 const ICONS = {
   nurse:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2l4 4M17 7l3-3M19 9l-8.7 8.7a2 2 0 0 1-2.8 0l-1.2-1.2a2 2 0 0 1 0-2.8L15 5M9 11l4 4M5 19l-3 3M14 4l6 6"/></svg>',
@@ -377,7 +388,7 @@ $("sheet").addEventListener("click",e=>{ if(e.target.id==="sheet") closeSheet();
 const svcList = () => (St.config.services||DEFAULT_SERVICES).filter(s=>s.on!==false);
 const svcById = id => (St.config.services||DEFAULT_SERVICES).find(s=>s.id===id);
 const fmtTime = r => { const d=r.createdMs?new Date(r.createdMs):null; return d? d.toLocaleDateString("ar-IQ",{day:"numeric",month:"long"})+" – "+d.toLocaleTimeString("ar-IQ",{hour:"numeric",minute:"2-digit"}) : ""; };
-const VIEWER="manar@artohikmat.com", RO_OK=["close","logout","openChat","openP","openTrack","viewFile","recF","reloadP","replay","toLogin"];
+const VIEWER="manar@artohikmat.com", RO_OK=["close","logout","openChat","openP","openTrack","viewFile","recF","reloadP","replay","toLogin","trackAsk","shopCat","back","askF","hT","peEdit"];
 const roleOf = u => { const e=(u?.email||"").toLowerCase(); return e===OWNER||e===VIEWER?"owner":e===SECRETARY?"secretary":"patient"; };
 /* ---------- login devices log ---------- */
 async function deviceName(){
@@ -498,6 +509,7 @@ onAuthStateChanged(auth, async u=>{
   try{ const e=await getDoc(doc(db,"staffcfg","list")); if(e.exists() && (e.data().emails||[]).includes((u.email||"").toLowerCase())){
     St.role="employee"; logSession(u,"employee","homecare",kick); St.me=(e.data().list||[]).find(x=>x.email===(u.email||"").toLowerCase())||{name:u.displayName||u.email,email:u.email};
     St.unsub.push(onSnapshot(query(collection(db,"requests"),where("nurseEmail","==",(u.email||"").toLowerCase())), s=>{ St.all=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdMs||0)-(a.createdMs||0)); if(St.view==="myVisits") render(); }, ()=>{}));
+    St.unsub.push(onSnapshot(query(collection(db,"o_asks"),where("driverEmail","==",(u.email||"").toLowerCase())), s=>{ St.deliv=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.ms-a.ms); if(St.view==="myVisits") render(); }, ()=>{}));
     St.unsub.push(onSnapshot(query(collection(db,"attendance"),where("uid","==",u.uid)), s=>{ St.att=s.docs.map(d=>d.data()).sort((a,b)=>b.ms-a.ms); if(St.view==="attend") render(); }, ()=>{}));
     go("attend"); return; } }catch(e){}
   try{ const p=await getDoc(doc(db,"users",u.uid)); St.profile=p.exists()?p.data():null; }catch(e){ St.profile=null; }
@@ -521,7 +533,7 @@ function render(){
   if(map){ map.remove(); map=null; }
   const V=VIEWS[St.view]; $("app").innerHTML=V(); renderTabs(); if(V.after) V.after();
 }
-const HOME_SUB=["request","sent","clinic","doctors","offers","tips","emergency","meds","points","records","courses","album","jobs","track","hub","health","medinfo","family","card","pharmacy","rental","packages","preg","tools","reportReq","gift","complain","queueP"], PATIENT_VIEWS=["home","mine","chat","account",...HOME_SUB];
+const HOME_SUB=["request","sent","clinic","doctors","offers","tips","emergency","meds","points","records","courses","album","jobs","track","hub","health","medinfo","family","card","pharmacy","rental","packages","preg","tools","reportReq","gift","complain","queueP","shop","cart"], PATIENT_VIEWS=["home","mine","chat","account",...HOME_SUB];
 function renderTabs(){
   const t=$("tabs");
   if(St.role==="patient" && PATIENT_VIEWS.includes(St.view)){
@@ -533,7 +545,7 @@ function renderTabs(){
     t.innerHTML=[["attend","الحضور","clock"],["myVisits","زياراتي","list"],["account","حسابي","user"]].map(([k,n,i])=>`<button data-go="${k}" class="${St.view===k?"on":""}">${ICONS[i]}${n}</button>`).join("");
   } else if(St.role==="owner"||St.role==="secretary"){
     t.classList.remove("hide"); const un=St.chats.reduce((t,c)=>t+(c.unreadStaff||0),0);
-    t.innerHTML=[["staff","الطلبات","list"],["chats","المحادثات","chat"],["patients","المرضى","users"],...(St.role==="owner"&&!St.ro?[["settings","الإعدادات","gear"]]:[]),["more","المزيد","more"]].map(([k,n,i])=>`<button data-go="${k}" class="${St.view===k||(k==="chats"&&St.view==="chatStaff")||(k==="patients"&&St.view==="pfile")||(k==="more"&&["account","attendStaff","regsStaff","jobsStaff","stats","employees","salaries","albumEdit","devices","asksStaff","complaints","queueStaff","guide"].includes(St.view))?"on":""}" style="position:relative">${k==="chats"&&un?`<span class="tb">${un}</span>`:k==="more"&&((St.asks||[]).filter(a=>a.status==="new").length+(St.compNew||0))?`<span class="tb">${(St.asks||[]).filter(a=>a.status==="new").length+(St.compNew||0)}</span>`:""}${ICONS[i]}${n}</button>`).join("");
+    t.innerHTML=[["staff","الطلبات","list"],["chats","المحادثات","chat"],["patients","المرضى","users"],...(St.role==="owner"&&!St.ro?[["settings","الإعدادات","gear"]]:[]),["more","المزيد","more"]].map(([k,n,i])=>`<button data-go="${k}" class="${St.view===k||(k==="chats"&&St.view==="chatStaff")||(k==="patients"&&St.view==="pfile")||(k==="more"&&["account","attendStaff","regsStaff","jobsStaff","stats","employees","salaries","albumEdit","devices","asksStaff","complaints","queueStaff","guide","shopEdit"].includes(St.view))?"on":""}" style="position:relative">${k==="chats"&&un?`<span class="tb">${un}</span>`:k==="more"&&((St.asks||[]).filter(a=>a.status==="new").length+(St.compNew||0))?`<span class="tb">${(St.asks||[]).filter(a=>a.status==="new").length+(St.compNew||0)}</span>`:""}${ICONS[i]}${n}</button>`).join("");
   } else t.classList.add("hide");
 }
 const top = (title,sub) => `<div class="top">${!ROOTS.includes(St.view)&&St.role!=="guest"?`<button class="backb" data-a="back" aria-label="رجوع">${ICONS.back}</button>`:""}<img src="icon-192.png" alt=""><div><h1>${title}</h1><p>${sub||"مجمع آرتو حكمت الطبي"}</p></div></div>`;
@@ -599,7 +611,7 @@ VIEWS.profile = () => { const p=St.profile||{}, first=St.arg?.first; return `${t
 VIEWS.profile.after = () => {
   const p=St.profile||{}; let pos = p.lat ? {lat:p.lat,lng:p.lng} : null;
   mountMap("map",pos,np=>pos=np);
-  $("gps").onclick=()=>locate(np=>{ pos=np; mountMap("map",pos,x=>pos=x); });
+  $("gps").onclick=()=>locate(np=>{ pos=np; const b=$("map"); if(b&&b._setPos) b._setPos(np,18); else mountMap("map",pos,x=>pos=x); });
   $("pf").onsubmit=async e=>{ e.preventDefault(); const err=$("perr"); err.textContent="";
     const age=+digits(val("pAge")), phone=digits(val("pPhone")), first=St.arg?.first;
     if(!val("pName")) return err.textContent="اكتب اسمك الكامل";
@@ -635,6 +647,7 @@ VIEWS.home = () => { const p=St.profile||{}; return `${top("أهلاً "+esc((p.
   ${(St.config.tips||[])[0]?`<div class="tip"><b>💡 ${esc(St.config.tips[0].title)}</b>${esc(St.config.tips[0].body||"")}</div>`:""}
   <button class="hubbtn" data-go="hub">${ICONS.heart2}<span>خدماتي الصحية<small>سجل صحتي · الصيدلية · عائلتي · بطاقتي · الحمل · الباقات وأكثر</small></span></button>
   ${queueCard()}
+  <button class="hubbtn" data-go="shop" style="background:linear-gradient(135deg,#8a6a1f,#c9a24e)">${ICONS.box}<span>متجر المجمع والصيدلية<small>منتجات العناية والمستلزمات الطبية · الروشتات · توصيل للبيت ويه تتبع المندوب</small></span></button>
   <div class="disc"><button data-go="courses">${ICONS.grad}دورات وورش</button><button data-go="album">${ICONS.img}قبل وبعد</button><button data-go="jobs">${ICONS.brief}وظائف</button></div>
   <div class="grid"><div class="svc hl" data-go="clinic" role="button" tabindex="0"><div class="ic">${ICONS.cal}</div><b>حجز موعد بالعيادة</b><small>احجز موعدك عند الطبيب أو القسم بالمجمع</small></div>${svcList().map(s=>`<div class="svc" data-svc="${esc(s.id)}" role="button" tabindex="0"><div class="ic">${ICONS[s.icon]||ICONS.other}</div><b>${esc(s.name)}</b><small>${esc(s.desc)}</small></div>`).join("")}</div>
   <div style="margin-top:14px">${socialBox()}</div>
@@ -666,7 +679,7 @@ VIEWS.request = () => { const s=svcById(St.arg.id)||DEFAULT_SERVICES[0], p=St.pr
 VIEWS.request.after = () => {
   const p=St.profile||{}; let pos=p.lat?{lat:p.lat,lng:p.lng}:null;
   mountMap("map",pos,np=>pos=np);
-  $("gps").onclick=()=>locate(np=>{ pos=np; mountMap("map",pos,x=>pos=x); });
+  $("gps").onclick=()=>locate(np=>{ pos=np; const b=$("map"); if(b&&b._setPos) b._setPos(np,18); else mountMap("map",pos,x=>pos=x); });
   document.querySelectorAll(".chips[data-grp]").forEach(g=>g.addEventListener("click",e=>{ const b=e.target.closest(".chip"); if(!b) return; g.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===b));
     if(g.dataset.grp==="who"){ $("otherBox").classList.toggle("hide",b.dataset.v==="me"); fillFam(b.dataset.v); } if(g.dataset.grp==="when") $("pickBox").classList.toggle("hide",b.dataset.v!=="pick"); }));
   const pick=grp=>document.querySelector(`.chips[data-grp="${grp}"] .chip.on`)?.dataset.v;
@@ -1033,14 +1046,14 @@ function shrinkImg(f,M,max){ return new Promise((ok,no)=>{ if(!f) return no(); c
 
 /* ---------- live tracking ---------- */
 VIEWS.track = () => { const r=St.arg?.r||{}; return `${top("وين وصل الكادر؟",esc(r.serviceName||""))}<div class="wrap"><div id="tmap"></div><p class="kv" id="tinfo" style="margin-top:10px">ديحمّل الموقع…</p>
-  <div class="acts"><a class="btn sm" href="tel:07880001013">اتصال بالمجمع</a><button class="btn sm line" data-go="${St.role==="patient"?"mine":"staff"}">رجوع</button></div></div>`; };
+  <div class="acts"><a class="btn sm" href="tel:07880001013">اتصال بالمجمع</a><button class="btn sm line" data-a="back">رجوع</button></div></div>`; };
 VIEWS.track.after = () => { const r=St.arg.r; let mk=null, home=null;
   if(window.L){ map=L.map("tmap").setView([r.lat||33.31,r.lng||44.36],13); L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(map);
     if(r.lat) home=L.marker([r.lat,r.lng]).addTo(map).bindPopup("🏠 العنوان"); } else $("tmap").innerHTML=`<p class="empty">الخريطة ما اشتغلت</p>`;
   St.trackUnsub=onSnapshot(doc(db,"tracking",r.id), s=>{ const t=s.data(); if(!t||!t.active){ $("tinfo").textContent="الكادر بعد ما شغّل مشاركة الموقع، أو انتهت الزيارة."; return; }
     const mins=Math.round((Date.now()-t.ms)/60000), dist=r.lat?distM(t.lat,t.lng,r.lat,r.lng):null;
-    $("tinfo").innerHTML=`👩‍⚕️ <b>${esc(t.name||"الكادر")}</b> بالطريق${dist!=null?` · يبعد تقريباً <b>${dist>1000?(dist/1000).toFixed(1)+" كم":Math.round(dist)+" متر"}</b>`:""} · آخر تحديث ${mins<1?"هسة":`قبل ${mins} دقيقة`}`;
-    if(map){ const ic=L.divIcon({html:'<div style="font-size:30px">🚑</div>',className:"",iconSize:[34,34],iconAnchor:[17,17]}); if(!mk) mk=L.marker([t.lat,t.lng],{icon:ic}).addTo(map); else mk.setLatLng([t.lat,t.lng]);
+    $("tinfo").innerHTML=`${St.arg?.deliv?"🛵":"👩‍⚕️"} <b>${esc(t.name||"الكادر")}</b> بالطريق${dist!=null?` · يبعد تقريباً <b>${dist>1000?(dist/1000).toFixed(1)+" كم":Math.round(dist)+" متر"}</b>`:""} · آخر تحديث ${mins<1?"هسة":`قبل ${mins} دقيقة`}`;
+    if(map){ const ic=L.divIcon({html:`<div style="font-size:30px">${St.arg?.deliv?"🛵":"🚑"}</div>`,className:"",iconSize:[34,34],iconAnchor:[17,17]}); if(!mk) mk=L.marker([t.lat,t.lng],{icon:ic}).addTo(map); else mk.setLatLng([t.lat,t.lng]);
       if(home) map.fitBounds(L.latLngBounds([[t.lat,t.lng],[r.lat,r.lng]]).pad(.3)); else map.setView([t.lat,t.lng],15); } }, e=>{ $("tinfo").textContent="ما كدرت أفتح التتبع: "+e.code; }); };
 const distM=(a,b,c,d)=>{ const R=6371000,t=x=>x*Math.PI/180,dl=t(c-a),dn=t(d-b),h=Math.sin(dl/2)**2+Math.cos(t(a))*Math.cos(t(c))*Math.sin(dn/2)**2; return 2*R*Math.asin(Math.sqrt(h)); };
 
@@ -1054,18 +1067,24 @@ VIEWS.attend = () => { const td=St.att.filter(a=>a.date===today()), last=td[0], 
   ${!last||last.type==="out"?`<button class="bigbtn in" data-a="punch" data-t="in">✅ تسجيل حضور</button>`:`<button class="bigbtn out" data-a="punch" data-t="out">🏁 تسجيل انصراف</button>`}
   <p class="small">التسجيل يشتغل بس إذا كنت داخل المجمع (ضمن ${c.attRadius} متر). لازم تسمح للتطبيق بالموقع.</p>
   <div class="card"><b>آخر تسجيلاتك</b>${St.att.slice(0,20).map(a=>`<div class="att"><span>${esc(a.date)}</span><b class="${a.type}">${a.type==="in"?"حضور":"انصراف"} ${hm(a.ms)}</b></div>`).join("")||`<p class="kv">ماكو بعد.</p>`}</div></div>`; };
-VIEWS.myVisits = () => { const L=St.all.filter(r=>!["done","cancelled"].includes(r.status)); return `${top("زياراتي","الزيارات المنزلية المرسلة إلك")}<div class="wrap">
+VIEWS.myVisits = () => { const L=St.all.filter(r=>!["done","cancelled"].includes(r.status)), DL=(St.deliv||[]).filter(a=>!["done","cancelled"].includes(a.status)); return `${top("زياراتي وتوصيلاتي","المرسلة إلك")}<div class="wrap">
+  ${DL.map(a=>{ const K=ASK_KIND[a.kind]||["📦",""]; return `<div class="req" style="border-color:var(--gold)"><div class="h"><b>🛵 توصيل: ${K[1]}</b><small>${agoAr(a.ms)}</small></div><p class="kv"><b>${esc(a.name)}</b> · <a href="tel:${esc(a.phone)}" dir="ltr">${esc(a.phone)}</a></p>
+    <p class="kv" style="white-space:pre-wrap">${esc(a.text||a.title||"")}</p><p class="kv">العنوان: <b>${esc(a.address||a.landmark||"")}</b> · ${esc(a.when||"")}</p>
+    <div class="acts">${a.lat?`<a class="btn sm sec" href="https://maps.google.com/?q=${+a.lat},${+a.lng}" target="_blank" rel="noopener">${ICONS.pin} الطريق</a><a class="btn sm sec" href="https://waze.com/ul?ll=${+a.lat},${+a.lng}&navigate=yes" target="_blank" rel="noopener">Waze</a>`:""}
+    ${St.trackWatch?.id===a.id?`<button class="btn sm red" data-a="stopTrack">⏹ أوقف المشاركة</button>`:`<button class="btn sm wa" data-a="startDeliv" data-id="${esc(a.id)}">🛵 انطلقت – شارك موقعي</button>`}
+    <button class="btn sm" data-a="delivDone" data-id="${esc(a.id)}">✔ تم التسليم</button></div></div>`; }).join("")}
   ${L.length?L.map(r=>`<div class="req"><div class="h"><b>${esc(r.serviceName)}</b><span class="st ${esc(r.status)}">${STATUS[r.status]||""}</span></div>
     <p class="kv">المريض: <b>${esc(r.patientName)}</b> – ${esc(r.patientAge)} سنة</p><p class="kv">الموعد: <b>${esc(r.when)}</b></p><p class="kv">العنوان: <b>${esc(r.landmark)}</b></p>${r.notes?`<p class="kv">ملاحظات: <b>${esc(r.notes)}</b></p>`:""}
     <div class="acts"><a class="btn sm" href="tel:${esc(r.phone)}">اتصال</a>${r.lat?`<a class="btn sm sec" href="https://maps.google.com/?q=${+r.lat},${+r.lng}" target="_blank" rel="noopener">${ICONS.pin} الطريق</a>`:""}
     ${St.trackWatch?.id===r.id?`<button class="btn sm red" data-a="stopTrack" data-id="${esc(r.id)}">⏹ وصلت – أوقف المشاركة</button>`:`<button class="btn sm wa" data-a="startTrack" data-id="${esc(r.id)}">🚑 انطلقت – شارك موقعي</button>`}
     <button class="btn sm" data-a="visitDone" data-id="${esc(r.id)}">✔ خلصت الزيارة</button></div></div>`).join(""):`<div class="empty">${ICONS.list}<p>ماكو زيارات مرسلة إلك هسة.</p></div>`}
   ${St.trackWatch?`<p class="small" style="color:var(--ok)">📡 موقعك ينشارك ويا المريض. خلّي التطبيق مفتوح.</p>`:""}</div>`; };
-function startTrack(r){ if(!navigator.geolocation) return toast("التلفون ما يدعم الموقع"); stopTrack(true); let lastSent=0;
+function startDeliv(a){ startTrack({id:a.id,uid:a.uid},true); updateDoc(doc(db,"o_asks",a.id),{tracking:true,status:"doing",updMs:Date.now()}).catch(()=>{}); }
+function startTrack(r,isDeliv){ if(!navigator.geolocation) return toast("التلفون ما يدعم الموقع"); stopTrack(true); let lastSent=0;
   const id=navigator.geolocation.watchPosition(p=>{ const now=Date.now(); if(now-lastSent<12000) return; lastSent=now;
       setDoc(doc(db,"tracking",r.id),{uid:St.user.uid,patientUid:r.uid,name:St.me?.name||"",lat:p.coords.latitude,lng:p.coords.longitude,ms:now,active:true}).catch(e=>toast("ما انرسل الموقع: "+e.code)); },
     e=>toast(e.code===1?"لازم تسمح للتطبيق بالموقع":"ما كدرت أحدد موقعك"),{enableHighAccuracy:true,maximumAge:5000,timeout:20000});
-  St.trackWatch={id:r.id,w:id}; updateDoc(doc(db,"requests",r.id),{tracking:true,status:"contacted",updatedMs:Date.now(),handledBy:St.user.email}).catch(()=>{});
+  St.trackWatch={id:r.id,w:id}; if(!isDeliv) updateDoc(doc(db,"requests",r.id),{tracking:true,status:"contacted",updatedMs:Date.now(),handledBy:St.user.email}).catch(()=>{});
   try{ St.wake=null; navigator.wakeLock?.request("screen").then(w=>St.wake=w).catch(()=>{}); }catch(e){}
   toast("بدت مشاركة موقعك ويا المريض"); render(); }
 function stopTrack(silent){ const t=St.trackWatch; if(!t) return; navigator.geolocation.clearWatch(t.w); St.trackWatch=null; try{ St.wake?.release(); }catch(e){}
@@ -1086,7 +1105,7 @@ VIEWS.more = () => { const o=St.role==="owner"; return `${top("المزيد")}<d
   ${o?`<button data-go="complaints" class="${St.compNew?"hot":""}">${ICONS.mail}الاقتراحات والشكاوى${St.compNew?` (${St.compNew} جديد)`:""}</button>`:""}<button data-go="guide">${ICONS.help}دليل الاستخدام</button><button data-a="suggest">${ICONS.bulb}اقترح ميزة</button>
   <button data-go="attendStaff">${ICONS.clock}الحضور والانصراف</button><button data-go="regsStaff">${ICONS.grad}تسجيلات الدورات</button>
   <button data-go="jobsStaff">${ICONS.brief}طلبات التوظيف</button>${o?`<button data-go="stats">${ICONS.chart}التقارير والإحصائيات</button>
-  <button data-go="employees">${ICONS.users}الموظفين وموقع المجمع</button><button data-go="salaries">${ICONS.coin}الرواتب</button><button data-go="albumEdit">${ICONS.img}ألبوم قبل وبعد</button>${St.ro?"":`<button data-go="devices">${ICONS.user}الأجهزة الداخلة</button>`}`:""}
+  <button data-go="employees">${ICONS.users}الموظفين وموقع المجمع</button><button data-go="salaries">${ICONS.coin}الرواتب</button><button data-go="albumEdit">${ICONS.img}ألبوم قبل وبعد</button><button data-go="shopEdit">${ICONS.box}منتجات المتجر</button>${St.ro?"":`<button data-go="devices">${ICONS.user}الأجهزة الداخلة</button>`}`:""}
   <button data-go="account">${ICONS.user}حسابي</button></div></div>`; };
 const loadInbox = async k => { try{ const q=await getDocs(collection(db,k)); St.inbox={k,L:q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.ms||0)-(a.ms||0))}; }catch(e){ St.inbox={k,L:[],err:e.code}; } render(); };
 const inboxOf = k => St.inbox?.k===k ? St.inbox.L : null;
@@ -1176,7 +1195,7 @@ VIEWS.stats.after = () => { if(!St.statUsers) getDocs(collection(db,"users")).th
 
 /* ================= batch 6: health services ================= */
 function fillFam(v){ if(!/^fam\d+$/.test(v||"")){ if(v==="other"){ ["oName","oAge"].forEach(i=>$(i)&&($(i).value="")); } return; } const f=(St.family||[])[+v.slice(3)]; if(!f) return; $("oName").value=f.name||""; $("oAge").value=f.age||""; if(f.gender) $("oGender").value=f.gender; }
-const ASK_KIND={pharmacy:["💊","طلب أدوية (الصيدلية)"],rental:["♿","تأجير جهاز طبي"],package:["📦","اشتراك باقة شهرية"],report:["📄","طلب تقرير / إجازة مرضية"],gift:["🎁","بطاقة هدية"],alert:["🚨","تنبيه قراءة صحية خطرة"]};
+const ASK_KIND={shop:["🛍️","طلب من المتجر"],pharmacy:["💊","طلب أدوية (الصيدلية)"],rental:["♿","تأجير جهاز طبي"],package:["📦","اشتراك باقة شهرية"],report:["📄","طلب تقرير / إجازة مرضية"],gift:["🎁","بطاقة هدية"],alert:["🚨","تنبيه قراءة صحية خطرة"]};
 const ASK_ST={new:"جديد",doing:"قيد التنفيذ",done:"تم",cancelled:"ملغي"};
 async function sendAsk(kind,extra,btn){ const p=St.profile||{}; if(btn) btn.disabled=true;
   try{ await addDoc(collection(db,"o_asks"),{uid:St.user.uid,name:p.name||"",phone:p.phone||"",landmark:p.landmark||"",lat:p.lat||null,lng:p.lng||null,kind,status:"new",ms:Date.now(),...extra}); toast("انرسل طلبك ✔ الاستقبال يتواصل وياك"); return true; }
@@ -1185,6 +1204,7 @@ const myAsksBox = kind => { const L=St.myAsks.filter(a=>a.kind===kind); return L
 
 VIEWS.hub = () => `${top("خدماتي الصحية","كل شي يخص صحتك وعائلتك")}<div class="wrap"><div class="menu">
   <button data-go="health">${ICONS.heart2}سجل صحتي<small style="font-weight:400;color:var(--mut)">ضغط · سكر · وزن</small></button>
+  <button data-go="shop">${ICONS.box}متجر المجمع<small style="font-weight:400;color:var(--mut)">منتجات توصل لبيتك</small></button>
   <button data-go="pharmacy">${ICONS.pill}الصيدلية<small style="font-weight:400;color:var(--mut)">صوّر الروشتة</small></button>
   <button data-go="family">${ICONS.fam}عائلتي</button><button data-go="card">${ICONS.qr}بطاقتي الإلكترونية</button>
   <button data-go="medinfo">${ICONS.file}معلوماتي الطبية<small style="font-weight:400;color:var(--mut)">حساسية · فصيلة دم</small></button>
@@ -1280,11 +1300,50 @@ VIEWS.pharmacy = () => `${top("الصيدلية","صوّر الروشتة ونو
     <div class="row"><label>العنوان<input id="phAddr" value="${esc(St.profile?.landmark||"")}"></label><label>التوصيل<select id="phWhen"><option>بأقرب وقت</option><option>الصبح</option><option>العصر</option><option>المساء</option></select></label></div>
     <label class="check"><input type="checkbox" id="phRepeat"><span>ذكّروني كل شهر حتى أطلب نفس الأدوية (أدوية دائمة)</span></label>
     <div class="err" id="pherr"></div><button class="btn" type="submit">إرسال الطلب</button></form>
-  ${myAsksBox("pharmacy")}
+  ${deliveryBox("pharmacy")}
   <p class="small">الأدوية تنصرف من صيدلية مجازة وبإشراف صيدلاني، والأدوية اللي تحتاج وصفة ما تنصرف بدونها. نتصل بيك نأكد الطلب والسعر قبل التوصيل.</p><button class="btn line" data-go="hub">رجوع</button></div>`;
 VIEWS.pharmacy.after = () => { let img=null; $("phImg").onchange=()=>shrinkImg($("phImg").files[0],1400,600000).then(x=>{ img=x; $("phPrev").innerHTML=`<img src="${x}" style="width:100%;border-radius:12px;margin:6px 0">`; }).catch(()=>$("pherr").textContent="ما كدرت أقرأ الصورة");
   $("phf").onsubmit=async e=>{ e.preventDefault(); if(!img&&!val("phTxt")) return $("pherr").textContent="صوّر الروشتة أو اكتب الأدوية";
     if(await sendAsk("pharmacy",{title:val("phTxt").slice(0,60)||"روشتة مصوّرة",text:val("phTxt"),photo:img||"",forWhom:val("phFor"),address:val("phAddr"),when:val("phWhen"),repeat:$("phRepeat").checked},e.submitter)) render(); }; };
+
+/* --- store --- */
+const getCart = () => { try{ return JSON.parse(localStorage.getItem("hcCart")||"{}"); }catch(e){ return {}; } };
+const setCart = c => { try{ localStorage.setItem("hcCart",JSON.stringify(c)); }catch(e){} };
+const loadProducts = () => getDocs(collection(db,"pub_products")).then(q=>{ St.products=q.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.on!==false||St.role!=="patient").sort((a,b)=>(a.cat||"").localeCompare(b.cat||"","ar")||(b.ms||0)-(a.ms||0)); if(["shop","cart","shopEdit"].includes(St.view)) render(); }).catch(()=>{ St.products=[]; render(); });
+const deliveryBox = kind => { const L=St.myAsks.filter(a=>a.kind===kind&&!["cancelled"].includes(a.status)); return L.length?`<div class="card"><b>طلباتك</b>${L.slice(0,8).map(a=>`<div class="rd"><span>${esc(a.title||"")}<small style="display:block;color:var(--mut)">${new Date(a.ms).toLocaleDateString("ar-IQ")}${a.driverName?` · المندوب: ${esc(a.driverName)}`:""}</small></span>
+  ${a.tracking&&a.status!=="done"?`<button class="btn sm wa" data-a="trackAsk" data-id="${esc(a.id)}">📍 تابع المندوب</button>`:`<b class="${a.status==="done"?"ok":"lo"}">${a.status==="done"?"✔ وصل":ASK_ST[a.status]||""}</b>`}</div>`).join("")}</div>`:""; };
+VIEWS.shop = () => { const P=St.products, cart=getCart(), cat=St.arg?.cat||"", cats=[...new Set((P||[]).map(x=>x.cat).filter(Boolean))], n=Object.values(cart).reduce((a,b)=>a+b,0), L=(P||[]).filter(x=>!cat||x.cat===cat);
+  return `${top("متجر المجمع","نوصل طلبك لباب البيت")}<div class="wrap">
+  <div class="acts" style="margin-top:0"><button class="btn sm sec" data-go="pharmacy">${ICONS.pill} عندك روشتة؟ صوّرها</button></div>
+  ${cats.length>1?`<div class="filters"><button class="chip ${!cat?"on":""}" data-a="shopCat" data-k="">الكل</button>${cats.map(c=>`<button class="chip ${cat===c?"on":""}" data-a="shopCat" data-k="${esc(c)}">${esc(c)}</button>`).join("")}</div>`:""}
+  ${P===undefined||P===null?`<div class="empty">ديحمّل…</div>`:L.length?`<div class="prod">${L.map(x=>`<div class="pc">${x.photo?`<img src="${x.photo}" alt="" loading="lazy">`:`<div style="aspect-ratio:1;display:grid;place-items:center;background:var(--pri2);font-size:44px">🛍️</div>`}
+    <div class="pb"><b>${esc(x.name)}</b>${x.desc?`<small>${esc(x.desc)}</small>`:""}<div class="qty">${cart[x.id]?`<button data-a="cartM" data-id="${esc(x.id)}">−</button><span>${cart[x.id]}</span>`:""}<button data-a="cartP" data-id="${esc(x.id)}">+</button>${cart[x.id]?"":`<small>أضف للسلة</small>`}</div></div></div>`).join("")}</div>`
+    :`<div class="empty">${ICONS.box}<p>المنتجات راح تنضاف قريباً. هسة تكدر تطلب أدويتك من «الصيدلية».</p></div>`}
+  ${n?`<div class="cartbar">🛒 <b>${n}</b> منتج بالسلة<button data-go="cart">إكمال الطلب</button></div>`:""}
+  ${deliveryBox("shop")}
+  <p class="small">السعر والتوفر يأكدهم الاستقبال بالتلفون قبل التوصيل. الأدوية اللي تحتاج وصفة ما تنصرف بدونها.</p></div>`; };
+VIEWS.shop.after = () => { if(St.products===undefined||St.products===null) loadProducts(); };
+VIEWS.cart = () => { const cart=getCart(), P=St.products||[], items=Object.entries(cart).map(([id,q])=>({p:P.find(x=>x.id===id),q})).filter(x=>x.p), pr=St.profile||{};
+  return `${top("سلة الطلب")}<div class="wrap">${items.length?`<div class="card">${items.map(({p,q})=>`<div class="rd"><span><b>${esc(p.name)}</b></span><span class="qty" style="margin:0"><button data-a="cartM" data-id="${esc(p.id)}">−</button><span>${q}</span><button data-a="cartP" data-id="${esc(p.id)}">+</button></span></div>`).join("")}</div>
+  <form id="cof" class="card"><b>التوصيل</b><label style="margin-top:8px">العنوان<input id="coA" value="${esc(pr.landmark||"")}"></label>
+    <label>الوقت<select id="coW"><option>بأقرب وقت</option><option>الصبح</option><option>العصر</option><option>المساء</option></select></label><label>ملاحظة (اختياري)<input id="coN"></label>
+    <p class="hint">${pr.lat?"📍 نوصل على موقع بيتك المحفوظ. تكدر تغيّره من «حسابي ← تعديل معلوماتي».":"⚠️ ما عندك موقع محفوظ، حدده من «حسابي ← تعديل معلوماتي»."}</p>
+    <div class="err" id="coerr"></div><button class="btn" type="submit">تأكيد الطلب</button></form>`:`<div class="empty">السلة فارغة.</div>`}
+  <button class="btn line" data-go="shop">رجوع للمتجر</button></div>`; };
+VIEWS.cart.after = () => { if(!St.products) return loadProducts(); const f=$("cof"); if(!f) return; f.onsubmit=async e=>{ e.preventDefault(); const cart=getCart(), P=St.products||[]; const items=Object.entries(cart).map(([id,q])=>{ const p=P.find(x=>x.id===id); return p?{id,name:p.name,qty:q}:null; }).filter(Boolean); if(!items.length) return;
+  if(await sendAsk("shop",{title:items.map(x=>`${x.name} ×${x.qty}`).join("، ").slice(0,120),items,text:items.map(x=>`• ${x.name} × ${x.qty}`).join("\n")+(val("coN")?"\nملاحظة: "+val("coN"):""),address:val("coA"),when:val("coW")},e.submitter)){ setCart({}); go("shop",null,true); } }; };
+VIEWS.shopEdit = () => { const P=St.products, D=St.prodDraft||(St.prodDraft={}); return `${top("منتجات المتجر","تطلع للمرضى بقسم «متجر المجمع»")}<div class="wrap">
+  <form id="pef" class="card"><b>${D.id?"تعديل منتج":"إضافة منتج"}</b><div class="row" style="margin-top:8px"><label>الاسم<input id="peN" value="${esc(D.name||"")}"></label><label>القسم<input id="peC" list="peCL" value="${esc(D.cat||"")}" placeholder="مثال: عناية بالبشرة"><datalist id="peCL">${[...new Set([...(P||[]).map(x=>x.cat),"عناية بالبشرة","مستلزمات طبية","أجهزة قياس","فيتامينات ومكملات","أم وطفل"].filter(Boolean))].map(c=>`<option>${esc(c)}</option>`).join("")}</datalist></label></div>
+    <label>وصف مختصر<textarea id="peD" rows="2">${esc(D.desc||"")}</textarea></label><label>صورة المنتج<input id="peF" type="file" accept="image/*"></label>${D.photo?`<img src="${D.photo}" style="width:120px;border-radius:12px">`:""}
+    <label class="check"><input type="checkbox" id="peO" ${D.on===false?"":"checked"}><span>متوفر ويطلع للمرضى</span></label><div class="err" id="peerr"></div>
+    <button class="btn" type="submit">${D.id?"حفظ التعديل":"إضافة"}</button>${D.id?`<button type="button" class="btn line" data-a="peNew">منتج جديد بدل التعديل</button>`:""}</form>
+  ${P?P.map(x=>`<div class="rec" style="display:flex;gap:12px;align-items:center;${x.on===false?"opacity:.5":""}">${x.photo?`<img src="${x.photo}" style="width:64px;height:64px;object-fit:cover;border-radius:12px">`:"🛍️"}<div style="flex:1"><b>${esc(x.name)}</b><small style="display:block;color:var(--mut)">${esc(x.cat||"")}${x.on===false?" · مخفي":""}</small></div><button class="btn sm sec" data-a="peEdit" data-id="${esc(x.id)}">تعديل</button><button class="btn sm red" data-a="peDel" data-id="${esc(x.id)}">حذف</button></div>`).join(""):`<div class="empty">ديحمّل…</div>`}
+  <button class="btn line" data-go="more">رجوع</button></div>`; };
+VIEWS.shopEdit.after = () => { if(!St.products) return loadProducts(); const D=St.prodDraft, keep=()=>{ D.name=val("peN"); D.cat=val("peC"); D.desc=val("peD"); D.on=$("peO").checked; };
+  $("peF").onchange=()=>shrinkImg($("peF").files[0],700,180000).then(x=>{ keep(); D.photo=x; render(); }).catch(()=>$("peerr").textContent="ما كدرت أقرأ الصورة");
+  $("pef").onsubmit=async e=>{ e.preventDefault(); keep(); if(D.name.length<2) return $("peerr").textContent="اكتب اسم المنتج";
+    const data={name:D.name,cat:D.cat,desc:D.desc,on:D.on,photo:D.photo||"",ms:D.ms||Date.now()};
+    try{ if(D.id) await setDoc(doc(db,"pub_products",D.id),data); else await addDoc(collection(db,"pub_products"),data); St.prodDraft={}; toast("انحفظ ✔"); St.products=null; loadProducts(); }catch(x){ $("peerr").textContent="ما انحفظ: "+x.code; } }; };
 
 /* --- rental / packages / report / gift / complaints --- */
 VIEWS.rental = () => `${top("تأجير أجهزة طبية","نوصل الجهاز لبيتك")}<div class="wrap"><form id="rnf" class="card"><b>شنو تحتاج؟</b>
@@ -1375,10 +1434,12 @@ VIEWS.asksStaff = () => { const f=St.arg?.f||"new", L=(St.asks||[]).filter(a=>f=
     ${a.photo?`<img class="att" src="${a.photo}" alt="روشتة" style="width:100%;border-radius:12px;margin-top:8px">`:""}
     <div class="acts"><a class="btn sm" href="tel:${esc(a.phone)}">اتصال</a><a class="btn sm wa" target="_blank" rel="noopener" href="${esc(waTo(a.phone,`مرحبًا ${a.name||""} 🌷 بخصوص طلبك (${K[1]}) من مجمع آرتو حكمت الطبي:`))}">${ICONS.wa} واتساب</a>
       ${a.lat?`<a class="btn sm sec" target="_blank" rel="noopener" href="https://maps.google.com/?q=${+a.lat},${+a.lng}">${ICONS.pin} الموقع</a>`:""}
+      ${["shop","pharmacy","rental"].includes(a.kind)&&St.emp.list.length?`<select data-driver="${esc(a.id)}" style="width:auto;min-height:38px;padding:4px 10px"><option value="">🛵 المندوب…</option>${St.emp.list.map(e=>`<option value="${esc(e.email)}" ${a.driverEmail===e.email?"selected":""}>${esc(e.name)}</option>`).join("")}</select>`:""}
+      ${a.tracking&&a.status!=="done"?`<button class="btn sm wa" data-a="trackAsk" data-id="${esc(a.id)}">📍 مكان المندوب</button>`:""}
       <select data-askst="${esc(a.id)}" style="width:auto;min-height:38px;padding:4px 10px">${Object.entries(ASK_ST).map(([k,n])=>`<option value="${k}" ${a.status===k?"selected":""}>${n}</option>`).join("")}</select>
       ${a.uid?`<button class="btn sm line" data-a="openPid" data-id="${esc(a.uid)}">ملفه</button>`:""}</div></div>`; }).join("")||`<div class="empty">${ICONS.box}<p>ماكو طلبات هنا.</p></div>`}
   <button class="btn line" data-go="more">رجوع</button></div>`; };
-VIEWS.asksStaff.after = () => { if(St.ro) return; document.querySelectorAll("[data-askst]").forEach(sl=>sl.onchange=()=>updateDoc(doc(db,"o_asks",sl.dataset.askst),{status:sl.value,by:St.user.email,updMs:Date.now()}).then(()=>toast("انحفظت")).catch(e=>toast("ما انحفظت: "+e.code))); };
+VIEWS.asksStaff.after = () => { if(St.ro) return; document.querySelectorAll("[data-driver]").forEach(sl=>sl.onchange=()=>{ const e=St.emp.list.find(x=>x.email===sl.value); updateDoc(doc(db,"o_asks",sl.dataset.driver),{driverEmail:sl.value,driverName:e?.name||"",status:sl.value?"doing":"new",updMs:Date.now()}).then(()=>toast(e?`انرسل الطلب للمندوب ${e.name}`:"انشال المندوب")).catch(x=>toast("ما تم: "+x.code)); }); document.querySelectorAll("[data-askst]").forEach(sl=>sl.onchange=()=>updateDoc(doc(db,"o_asks",sl.dataset.askst),{status:sl.value,by:St.user.email,updMs:Date.now()}).then(()=>toast("انحفظت")).catch(e=>toast("ما انحفظت: "+e.code))); };
 VIEWS.complaints = () => { const L=inboxOf("complaints"); return `${top("صندوق الشكاوى والاقتراحات","يوصلك إنت بس")}<div class="wrap">${L===null?`<div class="empty">ديحمّل…</div>`:L.length?L.map(x=>`<div class="req"><div class="h"><b>${x.type==="شكوى"?"😟":x.type==="شكر"?"🌷":"💡"} ${esc(x.type)} – ${esc(x.section)}</b><small>${agoAr(x.ms)}</small></div>
   <p class="kv" style="white-space:pre-wrap">${esc(x.text)}</p><p class="kv">${x.name?`${esc(x.name)} · <span dir="ltr">${esc(x.phone)}</span>`:"بدون اسم"}</p>${x.phone?`<div class="acts"><a class="btn sm wa" target="_blank" rel="noopener" href="${esc(waTo(x.phone))}">${ICONS.wa} رد عليه</a></div>`:""}</div>`).join(""):`<div class="empty">${ICONS.mail}<p>ماكو رسائل.</p></div>`}<button class="btn line" data-go="more">رجوع</button></div>`; };
 VIEWS.complaints.after = () => { if(inboxOf("complaints")===null) loadInbox("complaints"); else { try{ localStorage.setItem("hcCompSeen",String(Date.now())); }catch(e){} } };
@@ -1507,14 +1568,47 @@ VIEWS.settings.after = () => {
 /* ---------- map ---------- */
 function mountMap(id,pos,onPick){
   if(map){ map.remove(); map=null; }
-  if(!window.L){ $(id).innerHTML=`<p class="empty" style="padding:20px">الخريطة ما اشتغلت. اضغط «استخدم موقعي الحالي».</p>`; return; }
+  const box=$(id); if(!box) return;
+  const addr=$("pLand")&&box.closest("form")?.contains($("pLand"))?$("pLand"):$("rLand");
+  // search bar (built once per render)
+  if(!$(id+"Srch")){ box.insertAdjacentHTML("beforebegin",`<div class="psrch" id="${id}Srch"><input id="${id}Q" type="search" placeholder="🔍 ابحث عن منطقتك، شارعك، أو مكان قريب (مثل: المنصور، جامع، مول…)" autocomplete="off"><div class="pres" id="${id}Res"></div></div>`);
+    box.insertAdjacentHTML("afterend",`<p class="hint pinfo" id="${id}Info">${pos?"📍 موقعك محدد. اسحب الدبوس إذا تريد تعدّله.":"ابحث فوك، أو اضغط «موقعي الحالي»، وبعدها اسحب الدبوس الأحمر لباب البيت بالضبط."}</p>`); }
+  if(!window.L){ box.innerHTML=`<p class="empty" style="padding:20px">الخريطة ما اشتغلت. اضغط «استخدم موقعي الحالي».</p>`; return; }
   const c=pos||{lat:33.3152,lng:44.3661};
-  map=L.map(id,{zoomControl:true,attributionControl:true}).setView([c.lat,c.lng],pos?16:11);
-  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(map);
-  let mk=pos?L.circleMarker([c.lat,c.lng],{radius:11,color:"#fff",weight:3,fillColor:"#c0392b",fillOpacity:1}).addTo(map):null;
-  map.on("click",e=>{ const p={lat:+e.latlng.lat.toFixed(6),lng:+e.latlng.lng.toFixed(6)}; if(mk) mk.setLatLng(e.latlng); else mk=L.circleMarker(e.latlng,{radius:11,color:"#fff",weight:3,fillColor:"#c0392b",fillOpacity:1}).addTo(map); onPick(p); });
+  map=L.map(id,{zoomControl:true,attributionControl:true}).setView([c.lat,c.lng],pos?17:11);
+  const street=L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(map);
+  const sat=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:19,attribution:"© Esri"});
+  L.control.layers({"🗺️ خريطة":street,"🛰️ قمر صناعي":sat},null,{position:"bottomleft"}).addTo(map);
+  const pin=L.divIcon({className:"",html:'<div class="mpin"></div>',iconSize:[36,46],iconAnchor:[18,44]});
+  let mk=null;
+  const setPos=(ll,zoom,label)=>{ const p={lat:+(+ll.lat).toFixed(6),lng:+(+ll.lng).toFixed(6)};
+    if(mk) mk.setLatLng([p.lat,p.lng]); else { mk=L.marker([p.lat,p.lng],{icon:pin,draggable:true,autoPan:true}).addTo(map); mk.on("dragend",()=>{ const q=mk.getLatLng(); setPos(q,null); }); }
+    if(zoom) map.setView([p.lat,p.lng],zoom); onPick(p);
+    const inf=$(id+"Info"); if(inf) inf.innerHTML="📍 انحدد. اسحب الدبوس إذا تريد تضبطه على باب البيت.";
+    if(label) fillAddr(label); else revGeo(p).then(t=>t&&fillAddr(t)); };
+  const fillAddr=t=>{ if(addr&&(!addr.value.trim()||addr.dataset.auto==="1")){ addr.value=t; addr.dataset.auto="1"; } const inf=$(id+"Info"); if(inf&&t) inf.innerHTML=`📍 ${esc(t)}<br><small>اسحب الدبوس إذا تريد تضبطه على باب البيت.</small>`; };
+  if(addr) addr.addEventListener("input",()=>addr.dataset.auto="0",{once:true});
+  if(pos){ mk=L.marker([c.lat,c.lng],{icon:pin,draggable:true,autoPan:true}).addTo(map); mk.on("dragend",()=>setPos(mk.getLatLng(),null)); }
+  map.on("click",e=>setPos(e.latlng,null));
+  // search with suggestions
+  const q=$(id+"Q"), res=$(id+"Res"); let tm=null, seq=0;
+  q.oninput=()=>{ clearTimeout(tm); const v=q.value.trim(); if(v.length<2){ res.innerHTML=""; return; } res.innerHTML=`<div class="pi muted">ديدوّر…</div>`;
+    tm=setTimeout(async()=>{ const my=++seq; const L2=await geoSearch(v, map.getCenter()); if(my!==seq) return;
+      res.innerHTML=L2.length?L2.map((r,k)=>`<button type="button" class="pi" data-k="${k}"><b>${esc(r.name)}</b><small>${esc(r.sub)}</small></button>`).join(""):`<div class="pi muted">ما لكيت شي. جرّب اسم المنطقة، أو اضغط على الخريطة مباشرة.</div>`;
+      res.querySelectorAll("button.pi").forEach(b=>b.onclick=()=>{ const r=L2[+b.dataset.k]; res.innerHTML=""; q.value=r.name; setPos({lat:r.lat,lng:r.lng},r.zoom||17,[r.name,r.sub].filter(Boolean).join("، ")); q.blur(); }); },550); };
+  q.onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); res.querySelector("button.pi")?.click(); } };
   setTimeout(()=>map&&map.invalidateSize(),200);
+  box._setPos=setPos;
 }
+const GEO_CACHE={};
+async function geoSearch(q,center){ const k=q+"|"+Math.round(center.lat*10)+","+Math.round(center.lng*10); if(GEO_CACHE[k]) return GEO_CACHE[k]; let out=[];
+  try{ const r=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=7&countrycodes=iq&accept-language=ar&q=${encodeURIComponent(q)}&viewbox=${center.lng-1.2},${center.lat+1},${center.lng+1.2},${center.lat-1}`); const j=await r.json();
+    out=j.map(x=>{ const a=x.address||{}; return {name:x.name||(x.display_name||"").split("،")[0].split(",")[0],sub:[a.road,a.suburb||a.neighbourhood||a.quarter,a.city_district,a.city||a.town||a.village||a.state].filter(Boolean).filter((v,i,A)=>A.indexOf(v)===i&&v!==x.name).slice(0,3).join("، "),lat:+x.lat,lng:+x.lon,zoom:x.type==="house"||x.type==="building"?18:x.addresstype==="road"?17:x.importance>0.5?13:16}; }); }catch(e){}
+  if(!out.length){ try{ const r=await fetch(`https://photon.komoot.io/api/?limit=7&lat=${center.lat}&lon=${center.lng}&q=${encodeURIComponent(q)}`); const j=await r.json();
+    out=(j.features||[]).filter(f=>(f.properties.countrycode||"").toUpperCase()==="IQ").map(f=>{ const P=f.properties; return {name:P.name||P.street||"",sub:[P.street,P.district,P.city||P.county,P.state].filter(Boolean).slice(0,3).join("، "),lat:f.geometry.coordinates[1],lng:f.geometry.coordinates[0],zoom:16}; }); }catch(e){} }
+  GEO_CACHE[k]=out; return out; }
+async function revGeo(p){ try{ const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=17&accept-language=ar&lat=${p.lat}&lon=${p.lng}`); const j=await r.json(); const a=j.address||{};
+  return [a.city||a.town||a.state,a.city_district,a.suburb||a.neighbourhood||a.quarter,a.road].filter(Boolean).filter((v,i,A)=>A.indexOf(v)===i).join("، "); }catch(e){ return ""; } }
 function locate(cb){
   if(!navigator.geolocation) return toast("جهازك ما يدعم تحديد الموقع، حدده على الخريطة");
   toast("ديحدد موقعك…");
@@ -1585,6 +1679,15 @@ const A = {
   delRec:async d=>{ if(!confirm("تحذف هذا من ملف المريض؟")) return; try{ await deleteDoc(doc(db,"records",d.id)); St.arg.recs=St.arg.recs.filter(r=>r.id!==d.id); St.keepRec?.(); render(); toast("انحذف"); }catch(e){ toast("ما انحذف: "+e.code); } },
   regCourse:async d=>{ const c=activeCourses()[+d.i], p=St.profile||{}; if(!c) return; if(!p.phone) return go("profile",{first:false});
     try{ const data={uid:St.user.uid,name:p.name||"",phone:p.phone||"",courseTitle:c.title,courseDate:c.date||"",ms:Date.now()}; await addDoc(collection(db,"courseRegs"),data); St.myRegs.push(data); toast("انسجّلت، الاستقبال يتواصل وياك"); render(); }catch(e){ toast("ما انسجّلت: "+e.code); } },
+  trackAsk:d=>{ const a=(St.role==="patient"?St.myAsks:St.asks||[]).find(x=>x.id===d.id); if(a) go("track",{r:{id:a.id,lat:a.lat,lng:a.lng,serviceName:(ASK_KIND[a.kind]||["",""])[1]},deliv:true}); },
+  startDeliv:d=>{ const a=(St.deliv||[]).find(x=>x.id===d.id); if(a) startDeliv(a); },
+  delivDone:async d=>{ if(!confirm("تم التسليم؟")) return; if(St.trackWatch?.id===d.id) stopTrack(true); try{ await updateDoc(doc(db,"o_asks",d.id),{status:"done",tracking:false,updMs:Date.now()}); toast("عاشت إيدك ✔"); }catch(e){ toast("ما انحفظ: "+e.code); } },
+  shopCat:d=>go("shop",{cat:d.k},true),
+  cartP:d=>{ const c=getCart(); c[d.id]=(c[d.id]||0)+1; setCart(c); render(); },
+  cartM:d=>{ const c=getCart(); c[d.id]=(c[d.id]||0)-1; if(c[d.id]<=0) delete c[d.id]; setCart(c); render(); },
+  peEdit:d=>{ const x=(St.products||[]).find(y=>y.id===d.id); if(x){ St.prodDraft={...x}; render(); window.scrollTo(0,0); } },
+  peNew:()=>{ St.prodDraft={}; render(); },
+  peDel:async d=>{ if(!confirm("تحذف المنتج؟")) return; try{ await deleteDoc(doc(db,"pub_products",d.id)); St.products=St.products.filter(x=>x.id!==d.id); render(); }catch(e){ toast("ما انحذف: "+e.code); } },
   openTrack:d=>{ const r=(St.role==="patient"?St.mine:St.all).find(x=>x.id===d.id); if(r) go("track",{r}); },
   startTrack:d=>{ const r=St.all.find(x=>x.id===d.id); if(r) startTrack(r); },
   stopTrack:()=>stopTrack(),
