@@ -19,6 +19,11 @@ service cloud.firestore {
       allow update: if isStaff();
       allow delete: if isMe(uid) || isOwner();
     }
+    // health log, family members, and any future personal lists
+    match /users/{uid}/{sub}/{id} {
+      allow read: if isMe(uid) || canView();
+      allow write: if isMe(uid) || isStaff();
+    }
 
     // home visits & clinic bookings
     match /requests/{id} {
@@ -28,7 +33,7 @@ service cloud.firestore {
       allow read: if canView();
       allow update, delete: if isStaff();
       allow read: if isEmployee() && resource.data.nurseEmail == request.auth.token.email;
-      allow update: if isEmployee() && resource.data.nurseEmail == request.auth.token.email && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedMs', 'handledBy', 'tracking']);
+      allow update: if isEmployee() && resource.data.nurseEmail == request.auth.token.email && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedMs', 'handledBy', 'tracking', 'visitNote', 'signature']);
     }
 
     // chat with reception
@@ -95,11 +100,29 @@ service cloud.firestore {
       allow update, delete: if isOwner();
     }
 
+    // complaints & suggestions: only the owner (and Manar) can read
+    match /complaints/{id} {
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+      allow read: if isOwner() || isViewer();
+      allow delete: if isOwner();
+    }
+
     // owner-only (Manar can see)
     match /salaries/{id} { allow read: if isOwner() || isViewer(); allow write: if isOwner(); }
 
-    // management app data
+    // management app data + future-proof prefixes:
+    //  o_*  = patient requests (pharmacy, rentals, packages...)  q_* = live public boards (queue)
+    //  m_*  = management data   pub_* = public pages edited by the owner
     match /{col}/{id} {
+      allow create: if col.matches('o_.+') && signedIn() && request.resource.data.uid == request.auth.uid;
+      allow read, delete: if col.matches('o_.+') && signedIn() && resource.data.uid == request.auth.uid;
+      allow read: if col.matches('o_.+') && canView();
+      allow update, delete: if col.matches('o_.+') && isStaff();
+      allow read: if col.matches('q_.+') || col.matches('pub_.+');
+      allow write: if col.matches('q_.+') && isStaff();
+      allow write: if col.matches('pub_.+') && isOwner();
+      allow read: if col.matches('m_.+') && canView();
+      allow write: if col.matches('m_.+') && isStaff();
       allow read: if canView() && col in ['patients', 'visits', 'payments', 'expenses', 'stock', 'stockMoves', 'staff', 'debts'];
       allow write: if isStaff() && col in ['patients', 'visits', 'payments', 'expenses', 'stock', 'stockMoves', 'staff', 'debts'];
     }
