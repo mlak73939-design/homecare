@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1d4e7e">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="آرتو حكمت">
+<title>مجمع آرتو حكمت – الرعاية المنزلية</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--bg:#f4f8fc;--card:#fff;--ink:#132433;--mut:#5f7183;--line:#dfe7ef;--pri:#1d4e7e;--pri2:#e6f0fa;--gold:#c9a24e;--gold2:#f6edd8;--ok:#1f7a52;--warn:#b7791f;--bad:#c0392b;--wa:#1faa59}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Cairo",Tahoma,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+.hide{display:none!important}
+#app{max-width:640px;margin:0 auto;min-height:100vh;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;gap:12px;padding:calc(14px + env(safe-area-inset-top)) 18px 14px;background:var(--pri);color:#fff;border-radius:0 0 22px 22px}
+.top img{width:46px;height:46px;border-radius:50%;background:#fff;object-fit:cover;flex:none;border:2px solid var(--gold)}
+.top h1{margin:0;font-size:18px;line-height:1.3}
+.top p{margin:0;font-size:13px;opacity:.85}
+.wrap{padding:16px}
+h2{font-size:18px;margin:6px 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.banner{background:var(--gold2);border:1px solid #ecd9ad;color:#6b5220;border-radius:14px;padding:12px 14px;margin-bottom:14px;font-size:15px}
+.note{background:#fdf0ef;border:1px solid #f3d0cc;color:#8a2b22;border-radius:14px;padding:10px 14px;font-size:13px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.svc{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px 12px;text-align:center;cursor:pointer;transition:transform .15s,border-color .15s;min-height:150px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.svc:active{transform:scale(.97)}.svc:hover{border-color:var(--gold)}
+.svc .ic{width:58px;height:58px;border-radius:50%;background:var(--pri2);display:grid;place-items:center;color:var(--pri)}
+.svc .ic svg{width:30px;height:30px}
+.svc b{font-size:16px}.svc small{color:var(--mut);font-size:12.5px;line-height:1.5}
+label{display:flex;flex-direction:column;gap:5px;font-size:14px;color:var(--mut);margin-bottom:12px}
+input,select,textarea{border:1px solid var(--line);border-radius:12px;padding:11px 13px;background:#fff;font-size:16px;min-height:48px;width:100%}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--pri);outline-offset:1px}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;border:0;border-radius:14px;padding:13px 16px;min-height:52px;font-weight:700;font-size:16px;cursor:pointer;background:var(--pri);color:#fff}
+.btn.sec{background:var(--pri2);color:var(--pri)}
+.btn.line{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn.wa{background:var(--wa)}
+.btn.red{background:#fdecea;color:var(--bad)}
+.btn.sm{min-height:38px;padding:6px 12px;font-size:14px;width:auto;border-radius:10px;font-weight:600}
+.btn svg{width:22px;height:22px;flex:none}
+.btn+.btn{margin-top:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:22px;padding:8px 14px;cursor:pointer;font-size:14px;min-height:40px}
+.chip.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.row{display:flex;gap:10px}.row>*{flex:1}
+#map,.map{height:240px;border-radius:14px;border:1px solid var(--line);overflow:hidden;margin-bottom:8px;background:#e8eef4;z-index:0}
+.hint{font-size:12.5px;color:var(--mut);margin:-4px 0 12px}
+.check{flex-direction:row;align-items:flex-start;gap:10px;color:var(--ink);font-size:14px}
+.check input{width:22px;height:22px;min-height:0;flex:none;margin-top:2px}
+.tabs{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:20}
+.tabs button{flex:1;max-width:160px;border:0;background:none;padding:10px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12.5px;color:var(--mut);cursor:pointer;min-height:60px}
+.tabs button svg{width:24px;height:24px}
+.tabs button.on{color:var(--pri);font-weight:700}
+.req{border:1px solid var(--line);border-radius:16px;padding:14px;background:#fff;margin-bottom:12px}
+.req .h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.req .h b{font-size:16px}
+.st{font-size:12px;padding:3px 10px;border-radius:20px;white-space:nowrap}
+.st.new{background:#e6f0fa;color:var(--pri)}.st.contacted{background:#fdf3dc;color:var(--warn)}.st.done{background:#e6f5ee;color:var(--ok)}.st.cancelled{background:#f1f1f1;color:#777}
+.kv{font-size:14px;color:var(--mut);margin:2px 0}.kv b{color:var(--ink);font-weight:600}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.login{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:28px 22px calc(28px + env(safe-area-inset-bottom));background:linear-gradient(180deg,#e9f2fb 0%,#f8fbfe 45%,#fff 100%)}
+.login .lg{width:118px;height:118px;border-radius:50%;margin:0 auto 14px;display:block;border:3px solid var(--gold);background:#fff;object-fit:cover}
+.login h1{text-align:center;font-size:24px;margin:0;color:var(--pri)}
+.login p.s{text-align:center;color:var(--mut);margin:4px 0 24px}
+.or{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:13px;margin:16px 0}.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.small{font-size:12.5px;color:var(--mut);text-align:center;margin-top:18px;line-height:1.7}
+a{color:var(--pri)}
+a.btn{text-decoration:none}
+.link{background:none;border:0;color:var(--pri);cursor:pointer;font-size:14px;padding:8px}
+.empty{text-align:center;color:var(--mut);padding:34px 10px}
+.empty svg{width:54px;height:54px;color:#b8c7d6}
+#sheet{position:fixed;inset:0;background:rgba(10,25,40,.5);display:flex;align-items:flex-end;justify-content:center;z-index:40}
+#sheet .in{background:#fff;width:min(640px,100%);border-radius:22px 22px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto}
+#toast{position:fixed;bottom:calc(92px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#132433;color:#fff;padding:10px 18px;border-radius:12px;z-index:50;font-size:15px;max-width:90vw;text-align:center}
+.ok-ic{width:86px;height:86px;border-radius:50%;background:#e6f5ee;color:var(--ok);display:grid;place-items:center;margin:10px auto 12px}
+.ok-ic svg{width:46px;height:46px}
+.filters{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px}
+.filters .chip{flex:none}
+.err{color:var(--bad);font-size:14px;min-height:20px;margin-bottom:6px}
+.svcedit{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:10px 0}
+.svcedit input[type=checkbox]{width:24px;height:24px;min-height:0}
+
+/* ---------- intro (patient app) ---------- */
+#intro{position:fixed;inset:0;z-index:100;overflow:hidden;display:grid;place-items:center;color:var(--pri);
+  background:radial-gradient(ellipse at 50% 35%,#ffffff 0%,#eaf3fc 45%,#cfe2f5 100%);transition:opacity .9s}
+#intro.out{opacity:0;pointer-events:none}
+#intro .bub{position:absolute;bottom:-40px;left:var(--x);width:var(--z);height:var(--z);border-radius:50%;background:rgba(29,78,126,.07);border:1px solid rgba(29,78,126,.10);animation:bub var(--d) linear var(--w) infinite}
+@keyframes bub{to{transform:translateY(-120vh)}}
+.ecg{position:absolute;left:0;right:0;top:calc(40% - 60px);height:120px;width:100%;transition:opacity 1s}
+.ecg path{fill:none;stroke:#2b78c2;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1600;stroke-dashoffset:1600;filter:drop-shadow(0 0 6px rgba(43,120,194,.45))}
+#intro.a1 .ecg path{animation:draw 2.4s linear forwards}
+#intro.a2 .ecg{opacity:0}
+@keyframes draw{to{stroke-dashoffset:0}}
+.ib{position:relative;width:min(88vw,440px);text-align:center;margin-top:-6vh}
+.house{position:relative;width:min(62vw,250px);aspect-ratio:1;margin:0 auto 18px}
+.house svg{position:absolute;inset:-14%;width:128%;height:128%;overflow:visible}
+.house svg path{fill:none;stroke:var(--gold);stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:900;stroke-dashoffset:900;transition:stroke-dashoffset 2.2s cubic-bezier(.6,.1,.2,1)}
+#intro.a2 .house svg path{stroke-dashoffset:0}
+.house .lgw{position:absolute;inset:6%;border-radius:50%;overflow:hidden;opacity:0;transform:scale(.4);transition:opacity 1.2s,transform 1.4s cubic-bezier(.2,.9,.3,1.2);box-shadow:0 10px 30px rgba(29,78,126,.25);background:#fff;border:3px solid #fff}
+.house .lgw img{width:100%;height:100%;object-fit:cover;display:block}
+#intro.a3 .house .lgw{opacity:1;transform:none}
+.house .lgw::after{content:"";position:absolute;inset:-20%;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.9) 50%,transparent 60%);transform:translateX(-120%)}
+#intro.a3 .house .lgw::after{animation:shn 1.6s .8s ease-in-out}
+@keyframes shn{to{transform:translateX(120%)}}
+.pulse{position:absolute;inset:6%;border-radius:50%;border:2px solid rgba(43,120,194,.35);opacity:0}
+#intro.a3 .pulse{animation:pls 2s ease-out infinite}#intro.a3 .pulse.p2{animation-delay:1s}
+@keyframes pls{0%{opacity:.8;transform:scale(1)}100%{opacity:0;transform:scale(1.45)}}
+.it{font-size:clamp(25px,6.6vw,36px);font-weight:800;margin:0;color:var(--pri);opacity:0;transform:translateY(14px);transition:opacity 1s,transform 1s}
+.is{font-size:clamp(15px,4vw,18px);color:var(--gold);font-weight:700;margin:2px 0 0;opacity:0;transition:opacity 1s .4s}
+#intro.a4 .it{opacity:1;transform:none}#intro.a4 .is{opacity:1}
+.isv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:22px}
+.isv div{opacity:0;transform:translateY(18px) scale(.8);transition:opacity .6s,transform .6s cubic-bezier(.2,.9,.3,1.3);transition-delay:calc(var(--i)*.6s);font-size:12.5px;font-weight:700;color:var(--pri)}
+.isv i{width:56px;height:56px;margin:0 auto 6px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 6px 16px rgba(29,78,126,.15);color:var(--pri)}
+.isv i svg{width:28px;height:28px}
+#intro.a5 .isv div{opacity:1;transform:none}
+#intro.a6 .isv{opacity:0;transition:opacity .6s}
+.islo{position:absolute;left:0;right:0;top:calc(100% - 64px);opacity:0;transform:translateY(12px);transition:opacity 1s,transform 1s}
+.islo b{display:block;font-size:21px;color:var(--pri)}.islo small{color:var(--mut);font-size:14px}
+#intro.a6 .islo{opacity:1;transform:none}
+.iskip{position:absolute;top:calc(16px + env(safe-area-inset-top));left:16px;background:rgba(29,78,126,.08);color:var(--pri);border:1px solid rgba(29,78,126,.2);border-radius:20px;padding:6px 16px;font-weight:700;cursor:pointer;min-height:40px}
+.imute{left:auto;right:16px}
+.ibar{position:absolute;bottom:0;right:0;height:4px;width:0;background:linear-gradient(90deg,var(--gold),#2b78c2)}
+#intro.go .ibar{width:100%;transition:width var(--tt) linear}
+#intro.fast .isv,#intro.fast .islo{display:none}
+@media (prefers-reduced-motion:reduce){#intro *{animation:none!important;transition-duration:.01s!important}}
+.leaflet-container{font-family:"Cairo",Tahoma,sans-serif}
+</style>
+</head>
+<body>
+
+<div id="intro" class="hide" aria-label="مقدمة">
+  <div id="bubs"></div>
+  <svg class="ecg" viewBox="0 0 400 120" preserveAspectRatio="none"><path d="M0 60 L90 60 L105 60 L115 40 L125 60 L140 60 L150 100 L165 8 L180 112 L192 60 L210 60 L222 46 L236 60 L300 60 L312 60 L320 50 L328 60 L400 60"/></svg>
+  <button class="iskip" id="iskip">تخطي ›</button>
+  <button class="iskip imute" id="imute">🔊 الصوت</button>
+  <div class="ib">
+    <div class="house">
+      <svg viewBox="0 0 250 250"><path d="M20 120 L125 25 L230 120 M45 100 L45 232 L205 232 L205 100 M175 70 L175 40 L195 40 L195 88"/></svg>
+      <span class="pulse"></span><span class="pulse p2"></span>
+      <div class="lgw"><img src="icon-512.png" alt=""></div>
+    </div>
+    <h1 class="it">مجمع آرتو حكمت الطبي</h1>
+    <p class="is">الرعاية المنزلية</p>
+    <div class="isv" id="isv"></div>
+    <div class="islo"><b>صحتك تهمنا</b><small>نوصلك لباب بيتك</small></div>
+  </div>
+  <div class="ibar"></div>
+</div>
+
+<div id="app"></div>
+<nav class="tabs hide" id="tabs"></nav>
+<div id="sheet" class="hide"><div class="in" id="sheetIn"></div></div>
+<div id="toast" class="hide"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged, signOut, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult,
+  createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, deleteUser,
+  reauthenticateWithPopup, reauthenticateWithCredential, EmailAuthProvider } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, getDoc, setDoc, updateDoc, deleteDoc,
+  collection, query, where, onSnapshot, serverTimestamp, writeBatch, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+/* ================= settings ================= */
+const firebaseConfig = {
+  apiKey: "AIzaSyBNiFCa27T8CdmzEcRyCZ903z7FPLRtG_o",
+  authDomain: "arto-hikmat-complex.firebaseapp.com",
+  projectId: "arto-hikmat-complex",
+  storageBucket: "arto-hikmat-complex.firebasestorage.app",
+  messagingSenderId: "362065503238",
+  appId: "1:362065503238:web:f9ef6aeecd94a003020f87"
+};
+const WHATSAPP = "9647880001013";
+const OWNER = "mlak73939@gmail.com";
+const SECRETARY = "secretary@artohikmat.com";
+const APPLE_ENABLED = false;   // يتفعل بعد فتح حساب مطوّر آبل
+const PHONE_ENABLED = false;   // يتفعل بعد تفعيل الخطة المدفوعة لرسائل الرمز
+const VERSION = "1.0 تجريبي";
+
+const ICONS = {
+  nurse:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2l4 4M17 7l3-3M19 9l-8.7 8.7a2 2 0 0 1-2.8 0l-1.2-1.2a2 2 0 0 1 0-2.8L15 5M9 11l4 4M5 19l-3 3M14 4l6 6"/></svg>',
+  lab:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2h6M10 2v6.5L4.6 18.2A2.5 2.5 0 0 0 6.8 22h10.4a2.5 2.5 0 0 0 2.2-3.8L14 8.5V2M7 15h10"/></svg>',
+  women:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="M12 13v9M9 18h6"/></svg>',
+  beauty:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8zM5 15l.6 1.4L7 17l-1.4.6L5 19l-.6-1.4L3 17l1.4-.6z"/></svg>',
+  men:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="14" r="5"/><path d="M14 10l6-6M15 4h5v5"/></svg>',
+  heart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21.2l8.8-8.8a5.5 5.5 0 0 0 0-7.8z"/><path d="M3.5 12h4l2-3 3 6 2-3h6"/></svg>',
+  other:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>',
+  home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8M5 9.5V21h14V9.5"/></svg>',
+  list:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>',
+  user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
+  gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
+  wa:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.8 14.1c-.2.7-1.4 1.3-2 1.4-.5.1-1.2.1-1.9-.1-.4-.1-1-.3-1.8-.7-3.1-1.3-5.1-4.4-5.3-4.6-.1-.2-1.2-1.6-1.2-3.1s.8-2.2 1.1-2.5c.3-.3.6-.4.8-.4h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.3 0 .5l-.3.5-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.6 2.1 1.1 1 2.1 1.3 2.4 1.4.3.2.5.1.6 0l.9-1c.2-.3.4-.2.6-.1l2 1c.3.1.5.2.5.3.1.2.1.7-.1 1.4z"/></svg>',
+  google:'<svg viewBox="0 0 24 24"><path fill="#4285F4" d="M22.5 12.3c0-.8-.1-1.5-.2-2.2H12v4.2h5.9a5 5 0 0 1-2.2 3.3v2.7h3.5c2.1-1.9 3.3-4.7 3.3-8z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.2-2.7l-3.5-2.7c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.2v2.8A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.8 14.2a6.6 6.6 0 0 1 0-4.3V7.1H2.2a11 11 0 0 0 0 9.9z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.1-3.1A11 11 0 0 0 2.2 7.1l3.6 2.8C6.7 7.3 9.1 5.4 12 5.4z"/></svg>',
+  apple:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9a4.8 4.8 0 0 0-3.8-2c-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9a5 5 0 0 0-4.2 2.6c-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.6-1-2.6-4.1zM13.9 5c.7-.8 1.2-2 1-3.1-1 0-2.2.7-2.9 1.5-.6.7-1.2 1.9-1 3 1.1.1 2.2-.6 2.9-1.4z"/></svg>',
+  phone:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg>',
+  mail:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>',
+  pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
+};
+const DEFAULT_SERVICES = [
+  {id:"nursing",name:"تمريض منزلي",desc:"زرق إبر، مغذي، تضميد جروح، قياس ضغط وسكر، رعاية كبار السن",icon:"nurse",pref:true,on:true},
+  {id:"lab",name:"تحاليل منزلية",desc:"سحب عينات الدم والتحاليل من البيت",icon:"lab",pref:true,on:true},
+  {id:"women",name:"خدمات نسائية",desc:"رعاية واستشارة نسائية بكادر نسائي",icon:"women",female:true,on:true},
+  {id:"beauty",name:"تجميل منزلي",desc:"جلسات العناية بالبشرة والتجميل في البيت",icon:"beauty",pref:true,on:true},
+  {id:"other",name:"خدمة أخرى",desc:"اكتب احتياجك وراح نتواصل وياك",icon:"other",pref:true,on:true}
+];
+const STATUS = {new:"جديد",contacted:"تم التواصل",done:"تمت الزيارة",cancelled:"ملغي"};
+
+/* ================= setup ================= */
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+let db; try { db = initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})}); } catch(e){ db = initializeFirestore(app,{}); }
+
+const St = { user:null, role:"guest", profile:null, config:{services:DEFAULT_SERVICES,banner:""}, mine:[], all:[], view:"login", arg:null, filter:"new", unsub:[] };
+const $ = id => document.getElementById(id);
+const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const digits = s => String(s||"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[^\d]/g,"");
+const val = id => ($(id)?.value ?? "").trim();
+const today = () => new Date().toLocaleDateString("en-CA");
+function toast(t,ms=2800){ const el=$("toast"); el.textContent=t; el.classList.remove("hide"); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.add("hide"),ms); }
+function sheet(html){ $("sheetIn").innerHTML=html; $("sheet").classList.remove("hide"); }
+function closeSheet(){ $("sheet").classList.add("hide"); $("sheetIn").innerHTML=""; }
+$("sheet").addEventListener("click",e=>{ if(e.target.id==="sheet") closeSheet(); });
+const svcList = () => (St.config.services||DEFAULT_SERVICES).filter(s=>s.on!==false);
+const svcById = id => (St.config.services||DEFAULT_SERVICES).find(s=>s.id===id);
+const fmtTime = r => { const d=r.createdMs?new Date(r.createdMs):null; return d? d.toLocaleDateString("ar-IQ",{day:"numeric",month:"long"})+" – "+d.toLocaleTimeString("ar-IQ",{hour:"numeric",minute:"2-digit"}) : ""; };
+const roleOf = u => { const e=(u?.email||"").toLowerCase(); return e===OWNER?"owner":e===SECRETARY?"secretary":"patient"; };
+const authMsg = c => ({"auth/invalid-credential":"الإيميل أو كلمة المرور غلط","auth/wrong-password":"كلمة المرور غلط","auth/user-not-found":"هذا الحساب غير موجود",
+  "auth/email-already-in-use":"هذا الإيميل مسجّل من قبل، سجّل دخول","auth/invalid-email":"الإيميل مكتوب غلط","auth/weak-password":"كلمة المرور لازم 6 أحرف أو أكثر",
+  "auth/too-many-requests":"محاولات كثيرة، انتظر شوية","auth/network-request-failed":"ماكو انترنت","auth/popup-closed-by-user":"انسدت نافذة الدخول قبل ما تكمل",
+  "auth/unauthorized-domain":"هذا الموقع بعده مو مفعّل بإعدادات الدخول","auth/operation-not-allowed":"طريقة الدخول هاي بعدها مو مفعّلة"}[c]||("صار خطأ: "+c));
+
+/* ================= intro ================= */
+function introSound(){
+  const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return {stop(){},toggle(){},unlock(){},muted:true};
+  let muted=false; try{ muted=localStorage.getItem("hcMute")==="1"; }catch(e){}
+  const ctx=new AC(), master=ctx.createGain(); master.gain.value=0; master.connect(ctx.destination);
+  const conv=ctx.createConvolver(), L=Math.floor(ctx.sampleRate*2.4), ib=ctx.createBuffer(2,L,ctx.sampleRate);
+  for(let c=0;c<2;c++){ const d=ib.getChannelData(c); for(let i=0;i<L;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/L,3); }
+  conv.buffer=ib; const wet=ctx.createGain(); wet.gain.value=.3; conv.connect(wet); wet.connect(master);
+  const bus=ctx.createGain(); bus.connect(master); bus.connect(conv);
+  const env=(g,t,a,p,h,r)=>{ g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(p,t+a); g.gain.setValueAtTime(p,t+a+h); g.gain.exponentialRampToValueAtTime(.0001,t+a+h+r); };
+  const beep=(t)=>{ const o=ctx.createOscillator(), g=ctx.createGain(); o.type="sine"; o.frequency.value=988; o.connect(g); g.connect(bus); env(g,t,.005,.09,.06,.12); o.start(t); o.stop(t+.3); };
+  const harp=(f,t,v=.07)=>{ const o=ctx.createOscillator(), o2=ctx.createOscillator(), g=ctx.createGain(); o.type="triangle"; o2.type="sine"; o.frequency.value=f; o2.frequency.value=f*2; o.connect(g); o2.connect(g); g.connect(bus); env(g,t,.008,v,0,1.4); o.start(t); o2.start(t); o.stop(t+1.6); o2.stop(t+1.6); };
+  const pad=(fs,t,dur)=>{ const g=ctx.createGain(); g.connect(bus); fs.forEach(f=>{ const o=ctx.createOscillator(); o.type="sine"; o.frequency.value=f; o.connect(g); o.start(t); o.stop(t+dur+1.5); }); env(g,t,1.2,.05,Math.max(.1,dur-1.3),1.4); };
+  const EV=[[.55,()=>beep(ctx.currentTime)],[1.45,()=>beep(ctx.currentTime)],[2.3,()=>beep(ctx.currentTime)],
+    [2.6,()=>pad([196,246.94,293.66,392],ctx.currentTime,3)],
+    ...[392,493.88,587.33,783.99].map((f,i)=>[3.0+i*.45,()=>harp(f,ctx.currentTime)]),
+    [5.2,()=>pad([164.81,246.94,329.63,392],ctx.currentTime,2.6)],[5.3,()=>harp(987.77,ctx.currentTime,.06)],
+    ...[587.33,659.25,783.99].map((f,i)=>[7.6+i*.3,()=>harp(f,ctx.currentTime)]),
+    [7.6,()=>pad([130.81,196,261.63,329.63],ctx.currentTime,2.6)],
+    [10,()=>pad([146.83,220,293.66,369.99],ctx.currentTime,4)],
+    ...[587.33,659.25,739.99,880].map((f,i)=>[10.1+i*.6,()=>harp(f,ctx.currentTime,.08)]),
+    [14,()=>pad([196,246.94,293.66,392,587.33],ctx.currentTime,3)],
+    ...[392,493.88,587.33,783.99,987.77].map((f,i)=>[14.05+i*.1,()=>harp(f,ctx.currentTime,.06)])];
+  const t0=performance.now(), timers=[]; let started=false, stopped=false;
+  const start=()=>{ if(started||stopped) return; started=true; const el=(performance.now()-t0)/1000;
+    master.gain.setValueAtTime(0,ctx.currentTime); master.gain.linearRampToValueAtTime(muted?0:.8,ctx.currentTime+.4);
+    EV.forEach(([t,fn])=>{ if(t>=el-.05) timers.push(setTimeout(()=>{ if(!stopped) fn(); },Math.max(0,(t-el)*1000))); }); };
+  const tryStart=()=>ctx.resume().then(()=>{ if(ctx.state==="running") start(); }).catch(()=>{});
+  tryStart();
+  return { unlock(){ if(!started) tryStart(); }, get muted(){ return muted; },
+    toggle(){ muted=!muted; try{ localStorage.setItem("hcMute",muted?"1":"0"); }catch(e){} master.gain.cancelScheduledValues(ctx.currentTime); master.gain.linearRampToValueAtTime(muted?0:.8,ctx.currentTime+.25); if(!muted&&!started) tryStart(); },
+    stop(){ if(stopped) return; stopped=true; timers.forEach(clearTimeout); try{ master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setValueAtTime(master.gain.value,ctx.currentTime); master.gain.linearRampToValueAtTime(0,ctx.currentTime+.7); }catch(e){} setTimeout(()=>ctx.close().catch(()=>{}),1100); } };
+}
+function playIntro(){
+  return new Promise(resolve=>{
+    const el=$("intro"); let full=true;
+    try{ full=!localStorage.getItem("hcIntroSeen"); localStorage.setItem("hcIntroSeen","1"); }catch(e){}
+    $("isv").innerHTML=[["nurse","تمريض"],["lab","تحاليل"],["women","نسائية"],["beauty","تجميل"]].map(([k,n],i)=>`<div style="--i:${i}"><i>${ICONS[k]}</i>${n}</div>`).join("");
+    $("bubs").innerHTML=Array.from({length:14},()=>`<i class="bub" style="--x:${(Math.random()*100).toFixed(0)}%;--z:${(14+Math.random()*40).toFixed(0)}px;--d:${(10+Math.random()*10).toFixed(1)}s;--w:${(-Math.random()*12).toFixed(1)}s"></i>`).join("");
+    const T= full ? [[0,"a1"],[2600,"a2"],[5000,"a3"],[7600,"a4"],[10000,"a5"],[14000,"a6"]] : [[0,"a1"],[700,"a2"],[1300,"a3"],[2200,"a4"]];
+    const total= full ? 17200 : 4200;
+    el.className = full ? "" : "fast"; el.style.setProperty("--tt",total+"ms");
+    if(!full) el.querySelector(".ecg path").style.animationDuration=".8s";
+    const snd = full ? introSound() : {stop(){},toggle(){},unlock(){},muted:true};
+    const mb=$("imute"); mb.classList.toggle("hide",!full);
+    const lab=()=>{ mb.textContent = snd.muted ? "🔇 تشغيل الصوت" : "🔊 الصوت"; }; lab();
+    mb.onclick=e=>{ e.stopPropagation(); snd.toggle(); lab(); };
+    el.onpointerdown=()=>snd.unlock();
+    const timers=[]; let done=false;
+    const end=()=>{ if(done) return; done=true; timers.forEach(clearTimeout); snd.stop(); el.classList.add("out"); setTimeout(()=>{ el.className="hide"; },900); resolve(); };
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{ el.classList.add("go"); T.forEach(([t,c])=>timers.push(setTimeout(()=>el.classList.add(c),t))); }));
+    timers.push(setTimeout(end,total)); $("iskip").onclick=end;
+  });
+}
+
+/* ================= auth & data ================= */
+const introDone = playIntro();
+getRedirectResult(auth).catch(e=>{ if(e.code) toast(authMsg(e.code)); });
+onSnapshot(doc(db,"config","app"), s=>{ if(s.exists()){ const d=s.data(); St.config={services:d.services?.length?d.services:DEFAULT_SERVICES,banner:d.banner||""}; if(["home","staff","settings"].includes(St.view)) render(); } }, ()=>{});
+
+onAuthStateChanged(auth, async u=>{
+  St.unsub.forEach(f=>f()); St.unsub=[]; St.user=u; St.mine=[]; St.all=[];
+  await introDone;
+  if(!u){ St.role="guest"; St.profile=null; go("login"); return; }
+  St.role=roleOf(u);
+  if(St.role!=="patient"){
+    St.unsub.push(onSnapshot(collection(db,"requests"), s=>{ St.all=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdMs||0)-(a.createdMs||0)); if(St.view==="staff") render(); }, e=>toast("ما كدرت أقرأ الطلبات: "+e.code)));
+    go("staff"); return;
+  }
+  try{ const p=await getDoc(doc(db,"users",u.uid)); St.profile=p.exists()?p.data():null; }catch(e){ St.profile=null; }
+  St.unsub.push(onSnapshot(query(collection(db,"requests"),where("uid","==",u.uid)), s=>{ St.mine=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdMs||0)-(a.createdMs||0)); if(St.view==="mine") render(); }, ()=>{}));
+  go(St.profile?.consent ? "home" : "profile", {first:!St.profile?.consent});
+});
+
+/* ================= router ================= */
+let map=null;
+function go(v,arg){ St.view=v; St.arg=arg||null; render(); window.scrollTo(0,0); }
+function render(){
+  if(map){ map.remove(); map=null; }
+  const V=VIEWS[St.view]; $("app").innerHTML=V(); renderTabs(); if(V.after) V.after();
+}
+function renderTabs(){
+  const t=$("tabs");
+  if(St.role==="patient" && ["home","mine","account","request","sent"].includes(St.view)){
+    t.classList.remove("hide");
+    t.innerHTML=[["home","الرئيسية","home"],["mine","طلباتي","list"],["account","حسابي","user"]].map(([k,n,i])=>`<button data-go="${k}" class="${St.view===k||(k==="home"&&["request","sent"].includes(St.view))?"on":""}">${ICONS[i]}${n}</button>`).join("");
+  } else if(St.role==="owner"||St.role==="secretary"){
+    t.classList.remove("hide");
+    t.innerHTML=[["staff","الطلبات","list"],...(St.role==="owner"?[["settings","الإعدادات","gear"]]:[]),["account","حسابي","user"]].map(([k,n,i])=>`<button data-go="${k}" class="${St.view===k?"on":""}">${ICONS[i]}${n}</button>`).join("");
+  } else t.classList.add("hide");
+}
+const top = (title,sub) => `<div class="top"><img src="icon-192.png" alt=""><div><h1>${title}</h1><p>${sub||"مجمع آرتو حكمت الطبي"}</p></div></div>`;
+const VIEWS = {};
+
+/* ---------- login ---------- */
+VIEWS.login = () => `<div class="login">
+  <img class="lg" src="icon-512.png" alt="شعار المجمع">
+  <h1>مجمع آرتو حكمت الطبي</h1><p class="s">خدماتنا الطبية توصلك لباب بيتك</p>
+  <button class="btn line" data-a="google">${ICONS.google} المتابعة بحساب Google</button>
+  <button class="btn line" data-a="apple" style="background:#000;color:#fff;border-color:#000">${ICONS.apple} المتابعة بحساب Apple</button>
+  <button class="btn line" data-a="phone">${ICONS.phone} المتابعة برقم الهاتف</button>
+  <div class="or">أو</div>
+  <button class="btn sec" data-a="emailIn">${ICONS.mail} الدخول بالإيميل</button>
+  <button class="link" data-a="emailUp" style="display:block;margin:10px auto 0">ما عندك حساب؟ سوّي حساب بالإيميل</button>
+  <p class="small">بالمتابعة إنت توافق على <a href="privacy.html" target="_blank">سياسة الخصوصية وشروط الاستخدام</a>.<br>التطبيق مخصص للأعمار 18 سنة فما فوق.</p>
+</div>`;
+VIEWS.email = () => { const up=St.arg?.mode==="up"; return `<div class="login">
+  <img class="lg" src="icon-512.png" alt="" style="width:84px;height:84px">
+  <h1>${up?"حساب جديد":"تسجيل الدخول"}</h1><p class="s">${up?"سوّي حسابك بالإيميل وكلمة مرور":"ادخل بإيميلك وكلمة المرور"}</p>
+  <form id="ef"><label>البريد الإلكتروني<input id="em" type="email" dir="ltr" autocomplete="email" required></label>
+  <label>كلمة المرور<input id="pw" type="password" dir="ltr" autocomplete="${up?"new-password":"current-password"}" minlength="6" required></label>
+  ${up?`<label>تأكيد كلمة المرور<input id="pw2" type="password" dir="ltr" autocomplete="new-password" required></label>`:""}
+  <div class="err" id="eerr"></div>
+  <button class="btn" type="submit" id="ebtn">${up?"إنشاء الحساب":"دخول"}</button></form>
+  ${up?"":`<button class="link" data-a="reset" style="display:block;margin:8px auto 0">نسيت كلمة المرور؟</button>`}
+  <button class="link" data-a="toLogin" style="display:block;margin:4px auto 0">رجوع</button></div>`; };
+VIEWS.email.after = () => { $("ef").onsubmit=async e=>{ e.preventDefault(); const up=St.arg?.mode==="up"; $("eerr").textContent="";
+  if(up && $("pw").value!==$("pw2").value){ $("eerr").textContent="كلمتين المرور مو متطابقات"; return; }
+  $("ebtn").disabled=true;
+  try{ up ? await createUserWithEmailAndPassword(auth,val("em"),$("pw").value) : await signInWithEmailAndPassword(auth,val("em"),$("pw").value); }
+  catch(err){ $("eerr").textContent=authMsg(err.code); } $("ebtn").disabled=false; }; };
+
+/* ---------- profile ---------- */
+VIEWS.profile = () => { const p=St.profile||{}, first=St.arg?.first; return `${top(first?"أهلاً بيك 👋":"معلوماتي", first?"كمّل معلوماتك حتى نكدر نخدمك":"")}
+<div class="wrap"><form id="pf" class="card">
+  <label>الاسم الكامل *<input id="pName" value="${esc(p.name||St.user?.displayName||"")}" autocomplete="name" required></label>
+  <div class="row"><label>العمر *<input id="pAge" inputmode="numeric" value="${esc(p.age||"")}" required></label>
+  <label>الجنس *<select id="pGender"><option value="">اختار</option>${["أنثى","ذكر"].map(g=>`<option ${p.gender===g?"selected":""}>${g}</option>`).join("")}</select></label></div>
+  <label>رقم الهاتف (واتساب) *<input id="pPhone" inputmode="tel" dir="ltr" placeholder="07XXXXXXXXX" value="${esc(p.phone||"")}" autocomplete="tel" required></label>
+  <label>المنطقة وأقرب نقطة دالة *<input id="pLand" placeholder="مثال: بغداد، المنصور، قرب جامع…" value="${esc(p.landmark||"")}" required></label>
+  <div style="font-size:14px;color:var(--mut);margin-bottom:6px">موقع البيت على الخريطة *</div>
+  <div id="map"></div>
+  <button type="button" class="btn sec" id="gps">${ICONS.pin} استخدم موقعي الحالي</button>
+  <p class="hint" style="margin-top:8px">نستخدم موقعك بس حتى يوصل الكادر لعنوانك. تكدر تضغط على الخريطة حتى تعدّل مكان البيت.</p>
+  ${first?`<label class="check"><input type="checkbox" id="c1"><span>عمري 18 سنة أو أكثر</span></label>
+  <label class="check"><input type="checkbox" id="c2"><span>قرأت وأوافق على <a href="privacy.html" target="_blank">سياسة الخصوصية وشروط الاستخدام</a>، وأوافق على مشاركة معلوماتي مع كادر المجمع لتقديم الخدمة</span></label>`:""}
+  <div class="err" id="perr"></div>
+  <button class="btn" type="submit">${first?"حفظ والمتابعة":"حفظ التعديلات"}</button>
+  ${first?`<button type="button" class="link" data-a="logout" style="display:block;margin:10px auto 0">خروج</button>`:`<button type="button" class="btn line" data-go="account">رجوع</button>`}
+</form></div>`; };
+VIEWS.profile.after = () => {
+  const p=St.profile||{}; let pos = p.lat ? {lat:p.lat,lng:p.lng} : null;
+  mountMap("map",pos,np=>pos=np);
+  $("gps").onclick=()=>locate(np=>{ pos=np; mountMap("map",pos,x=>pos=x); });
+  $("pf").onsubmit=async e=>{ e.preventDefault(); const err=$("perr"); err.textContent="";
+    const age=+digits(val("pAge")), phone=digits(val("pPhone")), first=St.arg?.first;
+    if(!val("pName")) return err.textContent="اكتب اسمك الكامل";
+    if(!(age>=18&&age<=110)) return err.textContent="العمر لازم يكون بين 18 و110 (صاحب الحساب لازم يكون بالغ)";
+    if(!val("pGender")) return err.textContent="اختار الجنس";
+    if(!/^07\d{9}$/.test(phone)) return err.textContent="رقم الهاتف لازم يبدي بـ 07 ويكون 11 رقم";
+    if(!val("pLand")) return err.textContent="اكتب المنطقة وأقرب نقطة دالة";
+    if(!pos) return err.textContent="حدد موقع البيت على الخريطة أو اضغط «استخدم موقعي الحالي»";
+    if(first && !($("c1").checked && $("c2").checked)) return err.textContent="لازم توافق على الشرطين حتى تكمل";
+    const data={name:val("pName"),age,gender:val("pGender"),phone,landmark:val("pLand"),lat:pos.lat,lng:pos.lng,email:St.user.email||"",
+      consent:true,consentAt:p.consentAt||new Date().toISOString(),updatedAt:serverTimestamp()};
+    try{ await setDoc(doc(db,"users",St.user.uid),data,{merge:true}); St.profile={...p,...data}; toast("انحفظت معلوماتك"); go(first?"home":"account"); }
+    catch(x){ err.textContent="ما انحفظت المعلومات: "+x.code; }
+  };
+};
+
+/* ---------- home ---------- */
+VIEWS.home = () => { const p=St.profile||{}; return `${top("أهلاً "+esc((p.name||"").split(" ")[0]),"شنو الخدمة اللي تحتاجها اليوم؟")}
+<div class="wrap">
+  ${St.config.banner?`<div class="banner">${esc(St.config.banner)}</div>`:""}
+  <div class="note">⚠️ إذا الحالة طارئة أو خطرة، لا تنتظر. اتصل بالإسعاف أو روح لأقرب مستشفى فورًا.</div>
+  <div class="grid">${svcList().map(s=>`<div class="svc" data-svc="${esc(s.id)}" role="button" tabindex="0"><div class="ic">${ICONS[s.icon]||ICONS.other}</div><b>${esc(s.name)}</b><small>${esc(s.desc)}</small></div>`).join("")}</div>
+  <p class="small">الأسعار تتحدد بعد ما يشوف الكادر حالة المريض، وراح نتواصل وياك قبل الزيارة.</p>
+</div>`; };
+
+/* ---------- request ---------- */
+VIEWS.request = () => { const s=svcById(St.arg.id)||DEFAULT_SERVICES[0], p=St.profile||{}; return `${top(esc(s.name),"طلب زيارة منزلية")}
+<div class="wrap"><form id="rf">
+  ${s.female?`<div class="banner">هاي الخدمة يقدمها كادر نسائي.</div>`:s.pref?`<div class="card"><div style="font-weight:700;margin-bottom:8px">الكادر المفضّل</div>
+    <div class="chips" data-grp="pref">${["لا يهم","ممرضة / كادر نسائي","ممرض / كادر رجالي"].map((x,i)=>`<button type="button" class="chip ${i?"":"on"}" data-v="${x}">${x}</button>`).join("")}</div></div>`:""}
+  <div class="card"><div style="font-weight:700;margin-bottom:8px">الطلب لمنو؟</div>
+    <div class="chips" data-grp="who"><button type="button" class="chip on" data-v="me">إلي (${esc((p.name||"").split(" ")[0])})</button><button type="button" class="chip" data-v="other">لشخص ثاني</button></div>
+    <div id="otherBox" class="hide"><label>اسم المريض<input id="oName"></label>
+    <div class="row"><label>العمر<input id="oAge" inputmode="numeric"></label><label>الجنس<select id="oGender"><option>أنثى</option><option>ذكر</option></select></label></div></div></div>
+  <div class="card"><div style="font-weight:700;margin-bottom:8px">الموعد</div>
+    <div class="chips" data-grp="when"><button type="button" class="chip on" data-v="asap">بأقرب وقت</button><button type="button" class="chip" data-v="pick">أحدد موعد</button></div>
+    <div id="pickBox" class="hide"><div class="row"><label>اليوم<input type="date" id="rDate" min="${today()}" value="${today()}"></label>
+    <label>الوقت<select id="rPeriod"><option>الصبح</option><option>الظهر</option><option>العصر</option><option>المساء</option></select></label></div></div></div>
+  <div class="card"><div style="font-weight:700;margin-bottom:8px">العنوان</div>
+    <label>المنطقة وأقرب نقطة دالة<input id="rLand" value="${esc(p.landmark||"")}"></label>
+    <div id="map"></div><button type="button" class="btn sec" id="gps">${ICONS.pin} استخدم موقعي الحالي</button>
+    <p class="hint" style="margin-top:8px">إذا الزيارة لعنوان ثاني، اضغط على الخريطة على مكان البيت.</p></div>
+  <div class="card"><label style="margin:0">وصف الحالة باختصار ${s.id==="other"?"*":"(اختياري)"}<textarea id="rNotes" rows="3" placeholder="مثال: مريض سكر يحتاج مغذي، كبير بالعمر وما يكدر يتحرك"></textarea></label></div>
+  <div class="err" id="rerr"></div>
+  <button class="btn" type="submit" id="rbtn">تأكيد الطلب</button>
+  <button type="button" class="btn line" data-go="home">إلغاء</button>
+</form></div>`; };
+VIEWS.request.after = () => {
+  const p=St.profile||{}; let pos=p.lat?{lat:p.lat,lng:p.lng}:null;
+  mountMap("map",pos,np=>pos=np);
+  $("gps").onclick=()=>locate(np=>{ pos=np; mountMap("map",pos,x=>pos=x); });
+  document.querySelectorAll(".chips[data-grp]").forEach(g=>g.addEventListener("click",e=>{ const b=e.target.closest(".chip"); if(!b) return; g.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===b));
+    if(g.dataset.grp==="who") $("otherBox").classList.toggle("hide",b.dataset.v!=="other"); if(g.dataset.grp==="when") $("pickBox").classList.toggle("hide",b.dataset.v!=="pick"); }));
+  const pick=grp=>document.querySelector(`.chips[data-grp="${grp}"] .chip.on`)?.dataset.v;
+  $("rf").onsubmit=async e=>{ e.preventDefault(); const err=$("rerr"); err.textContent=""; const s=svcById(St.arg.id)||DEFAULT_SERVICES[0];
+    const who=pick("who"), when=pick("when");
+    let pName=p.name, pAge=p.age, pGender=p.gender;
+    if(who==="other"){ pName=val("oName"); pAge=+digits(val("oAge")); pGender=val("oGender"); if(!pName) return err.textContent="اكتب اسم المريض"; if(!(pAge>=0&&pAge<=120)||val("oAge")==="") return err.textContent="اكتب عمر المريض"; }
+    if(!pos) return err.textContent="حدد موقع البيت على الخريطة";
+    if(s.id==="other" && !val("rNotes")) return err.textContent="اكتب شنو الخدمة اللي تحتاجها";
+    const code="AH-"+Math.random().toString(36).slice(2,7).toUpperCase();
+    const r={code,uid:St.user.uid,email:St.user.email||"",service:s.id,serviceName:s.name,staffPref:s.female?"كادر نسائي":(pick("pref")||"لا يهم"),
+      forOther:who==="other",patientName:pName,patientAge:pAge,patientGender:pGender,accountName:p.name,phone:p.phone,
+      when:when==="pick"?`${val("rDate")} – ${val("rPeriod")}`:"بأقرب وقت",landmark:val("rLand")||p.landmark,lat:pos.lat,lng:pos.lng,notes:val("rNotes"),
+      status:"new",createdMs:Date.now(),createdAt:serverTimestamp()};
+    $("rbtn").disabled=true;
+    const ref=doc(collection(db,"requests"));
+    const save=setDoc(ref,r);
+    try{ await Promise.race([save,new Promise(res=>setTimeout(res,6000))]); }catch(x){ $("rbtn").disabled=false; return err.textContent="ما انحفظ الطلب: "+x.code; }
+    save.catch(x=>toast("الطلب ما انحفظ بالسحابة: "+x.code,5000));
+    go("sent",{r});
+    try{ window.open(waLink(r),"_blank"); }catch(x){}
+  };
+};
+function waLink(r){
+  const msg=[`🩺 طلب خدمة منزلية جديد`,`رقم الطلب: ${r.code}`,``,`الخدمة: ${r.serviceName}`,`الكادر المفضّل: ${r.staffPref}`,
+    `المريض: ${r.patientName} – العمر ${r.patientAge} – ${r.patientGender}`, r.forOther?`صاحب الطلب: ${r.accountName}`:null,
+    `الهاتف: ${r.phone}`,`الموعد: ${r.when}`,`العنوان: ${r.landmark}`,`الموقع على الخريطة: https://maps.google.com/?q=${r.lat},${r.lng}`,
+    r.notes?`وصف الحالة: ${r.notes}`:null].filter(x=>x!==null).join("\n");
+  return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`;
+}
+VIEWS.sent = () => { const r=St.arg.r; return `${top("تم استلام طلبك")}<div class="wrap" style="text-align:center">
+  <div class="ok-ic">${ICONS.check}</div><h2>طلبك انحفظ ✅</h2>
+  <p style="color:var(--mut);margin-top:0">رقم الطلب: <b dir="ltr">${esc(r.code)}</b></p>
+  <div class="card" style="text-align:start"><b>خطوة أخيرة مهمة:</b> اضغط الزر الأخضر حتى ينفتح الواتساب برسالة جاهزة، وبعدين اضغط <b>إرسال</b> بالواتساب.</div>
+  <a class="btn wa" href="${esc(waLink(r))}" target="_blank" rel="noopener">${ICONS.wa} إرسال الطلب على واتساب</a>
+  <button class="btn line" data-go="mine">متابعة طلباتي</button>
+  <p class="small">راح يتواصل وياك كادر المجمع على رقمك ${esc(r.phone)} حتى يأكد الموعد.</p></div>`; };
+
+/* ---------- my requests ---------- */
+VIEWS.mine = () => `${top("طلباتي")}<div class="wrap">${St.mine.length? St.mine.map(r=>`<div class="req"><div class="h"><b>${esc(r.serviceName)}</b><span class="st ${esc(r.status)}">${STATUS[r.status]||""}</span></div>
+  <p class="kv">رقم الطلب: <b dir="ltr">${esc(r.code)}</b></p><p class="kv">المريض: <b>${esc(r.patientName)}</b></p><p class="kv">الموعد: <b>${esc(r.when)}</b></p><p class="kv">${esc(fmtTime(r))}</p>
+  ${r.status==="new"?`<div class="acts"><a class="btn sm wa" href="${esc(waLink(r))}" target="_blank" rel="noopener">${ICONS.wa} إرسال على واتساب</a><button class="btn sm red" data-a="cancelReq" data-id="${esc(r.id)}">إلغاء الطلب</button></div>`:""}</div>`).join("")
+  : `<div class="empty">${ICONS.list}<p>بعدك ما طلبت أي خدمة.</p><button class="btn" data-go="home" style="max-width:260px;margin:0 auto">اطلب خدمة</button></div>`}</div>`;
+
+/* ---------- account ---------- */
+VIEWS.account = () => { const p=St.profile||{}, staff=St.role!=="patient"; return `${top("حسابي")}<div class="wrap">
+  <div class="card"><p class="kv">الحساب: <b dir="ltr">${esc(St.user?.email||St.user?.phoneNumber||"")}</b></p>
+  ${staff?`<p class="kv">الصلاحية: <b>${St.role==="owner"?"المالك":"السكرتارية"}</b></p>`:`<p class="kv">الاسم: <b>${esc(p.name)}</b></p><p class="kv">الهاتف: <b dir="ltr">${esc(p.phone)}</b></p><p class="kv">العنوان: <b>${esc(p.landmark)}</b></p>`}</div>
+  ${staff?"":`<button class="btn sec" data-a="editProfile">تعديل معلوماتي وعنواني</button>`}
+  <a class="btn line" href="privacy.html" target="_blank">سياسة الخصوصية وشروط الاستخدام</a>
+  <a class="btn line" href="https://wa.me/${WHATSAPP}" target="_blank" rel="noopener">${ICONS.wa} تواصل ويانا على واتساب</a>
+  <button class="btn line" data-a="logout">تسجيل الخروج</button>
+  ${staff?"":`<button class="btn red" data-a="deleteAcc">حذف حسابي وكل معلوماتي</button>`}
+  <p class="small">مجمع آرتو حكمت الطبي · صانع التطبيق: الدكتور محمد جاسم الشيخلي<br>هاتف: 07880001013 · mlak73939@gmail.com<br>الإصدار ${VERSION}</p></div>`; };
+
+/* ---------- staff ---------- */
+VIEWS.staff = () => { const f=St.filter, c=k=>St.all.filter(r=>r.status===k).length, list=St.all.filter(r=>f==="all"||r.status===f);
+  return `${top("طلبات الزيارات المنزلية",St.role==="owner"?"لوحة المالك":"لوحة السكرتارية")}<div class="wrap">
+  <div class="filters">${[["new","جديد"],["contacted","تم التواصل"],["done","تمت الزيارة"],["cancelled","ملغي"],["all","الكل"]].map(([k,n])=>`<button class="chip ${f===k?"on":""}" data-filter="${k}">${n} (${k==="all"?St.all.length:c(k)})</button>`).join("")}</div>
+  ${list.length? list.map(r=>`<div class="req"><div class="h"><b>${esc(r.serviceName)}</b><span class="st ${esc(r.status)}">${STATUS[r.status]||""}</span></div>
+    <p class="kv">رقم الطلب: <b dir="ltr">${esc(r.code)}</b> · ${esc(fmtTime(r))}</p>
+    <p class="kv">المريض: <b>${esc(r.patientName)}</b> – ${esc(r.patientAge)} سنة – ${esc(r.patientGender)}</p>
+    ${r.forOther?`<p class="kv">صاحب الطلب: <b>${esc(r.accountName)}</b></p>`:""}
+    <p class="kv">الهاتف: <b dir="ltr">${esc(r.phone)}</b></p><p class="kv">الكادر: <b>${esc(r.staffPref)}</b> · الموعد: <b>${esc(r.when)}</b></p>
+    <p class="kv">العنوان: <b>${esc(r.landmark)}</b></p>${r.notes?`<p class="kv">الحالة: <b>${esc(r.notes)}</b></p>`:""}
+    <div class="acts"><a class="btn sm" href="tel:${esc(r.phone)}">اتصال</a>
+      <a class="btn sm wa" href="https://wa.me/964${esc(String(r.phone||"").replace(/^0/,""))}" target="_blank" rel="noopener">${ICONS.wa} واتساب</a>
+      <a class="btn sm sec" href="https://maps.google.com/?q=${+r.lat},${+r.lng}" target="_blank" rel="noopener">${ICONS.pin} الموقع</a>
+      <select data-status="${esc(r.id)}" style="width:auto;min-height:38px;padding:4px 10px">${Object.entries(STATUS).map(([k,n])=>`<option value="${k}" ${r.status===k?"selected":""}>${n}</option>`).join("")}</select>
+      ${St.role==="owner"?`<button class="btn sm red" data-a="delReq" data-id="${esc(r.id)}">حذف</button>`:""}</div></div>`).join("")
+  : `<div class="empty">${ICONS.list}<p>ماكو طلبات بهاي القائمة.</p></div>`}</div>`; };
+VIEWS.staff.after = () => document.querySelectorAll("[data-status]").forEach(s=>s.onchange=()=>updateDoc(doc(db,"requests",s.dataset.status),{status:s.value,handledBy:St.user.email,updatedMs:Date.now()}).then(()=>toast("انحفظت الحالة")).catch(e=>toast("ما انحفظت: "+e.code)));
+VIEWS.settings = () => { const sv=St.config.services||DEFAULT_SERVICES; return `${top("إعدادات التطبيق","تتغير عند كل المرضى مباشرة بدون تحديث")}<div class="wrap">
+  <div class="card"><label style="margin:0">إعلان يظهر للمرضى بالرئيسية (اتركه فارغ حتى يختفي)<textarea id="sBanner" rows="2" placeholder="مثال: خصم 20% على التحاليل المنزلية هذا الأسبوع">${esc(St.config.banner)}</textarea></label></div>
+  <div class="card"><div style="font-weight:700;margin-bottom:4px">الخدمات</div><p class="hint" style="margin:0 0 6px">أشّر على الخدمة حتى تظهر للمرضى، وتكدر تعدّل اسمها ووصفها.</p>
+  ${sv.map((s,i)=>`<div class="svcedit"><input type="checkbox" data-on="${i}" ${s.on!==false?"checked":""} aria-label="تفعيل"><div><input data-name="${i}" value="${esc(s.name)}" style="margin-bottom:6px"><input data-desc="${i}" value="${esc(s.desc)}"></div></div>`).join("")}
+  <button class="btn sec" data-a="addSvc" style="margin-top:12px">+ إضافة خدمة</button></div>
+  <button class="btn" data-a="saveCfg">حفظ الإعدادات</button></div>`; };
+
+/* ---------- map ---------- */
+function mountMap(id,pos,onPick){
+  if(map){ map.remove(); map=null; }
+  if(!window.L){ $(id).innerHTML=`<p class="empty" style="padding:20px">الخريطة ما اشتغلت. اضغط «استخدم موقعي الحالي».</p>`; return; }
+  const c=pos||{lat:33.3152,lng:44.3661};
+  map=L.map(id,{zoomControl:true,attributionControl:true}).setView([c.lat,c.lng],pos?16:11);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(map);
+  let mk=pos?L.circleMarker([c.lat,c.lng],{radius:11,color:"#fff",weight:3,fillColor:"#c0392b",fillOpacity:1}).addTo(map):null;
+  map.on("click",e=>{ const p={lat:+e.latlng.lat.toFixed(6),lng:+e.latlng.lng.toFixed(6)}; if(mk) mk.setLatLng(e.latlng); else mk=L.circleMarker(e.latlng,{radius:11,color:"#fff",weight:3,fillColor:"#c0392b",fillOpacity:1}).addTo(map); onPick(p); });
+  setTimeout(()=>map&&map.invalidateSize(),200);
+}
+function locate(cb){
+  if(!navigator.geolocation) return toast("جهازك ما يدعم تحديد الموقع، حدده على الخريطة");
+  toast("ديحدد موقعك…");
+  navigator.geolocation.getCurrentPosition(p=>{ cb({lat:+p.coords.latitude.toFixed(6),lng:+p.coords.longitude.toFixed(6)}); toast("انحدد موقعك ✅"); },
+    e=>toast(e.code===1?"ما سمحت بالموقع. تكدر تحدده بالضغط على الخريطة":"ما كدرت أحدد موقعك، حدده على الخريطة"),{enableHighAccuracy:true,timeout:15000});
+}
+
+/* ---------- actions ---------- */
+async function googleLogin(){ const pr=new GoogleAuthProvider(); pr.setCustomParameters({prompt:"select_account"});
+  try{ await signInWithPopup(auth,pr); }catch(e){ if(e.code==="auth/popup-blocked"||e.code==="auth/operation-not-supported-in-this-environment") return signInWithRedirect(auth,pr); if(e.code!=="auth/cancelled-popup-request") toast(authMsg(e.code),4000); } }
+async function deleteAccount(){
+  const u=St.user; if(!u) return;
+  const run=async()=>{ const s=await getDocs(query(collection(db,"requests"),where("uid","==",u.uid))); const b=writeBatch(db); s.docs.forEach(d=>b.delete(d.ref)); b.delete(doc(db,"users",u.uid)); await b.commit(); await deleteUser(u); };
+  try{ await run(); closeSheet(); toast("انحذف حسابك وكل معلوماتك",4000); }
+  catch(e){
+    if(e.code==="auth/requires-recent-login"){
+      try{ const isGoogle=u.providerData.some(p=>p.providerId==="google.com");
+        if(isGoogle) await reauthenticateWithPopup(u,new GoogleAuthProvider());
+        else { const pw=$("delPw")?.value; if(!pw){ $("delPwBox").classList.remove("hide"); toast("اكتب كلمة المرور حتى نتأكد إنه إنت"); return; } await reauthenticateWithCredential(u,EmailAuthProvider.credential(u.email,pw)); }
+        await run(); closeSheet(); toast("انحذف حسابك وكل معلوماتك",4000);
+      }catch(x){ toast("ما انحذف الحساب: "+authMsg(x.code),4000); }
+    } else toast("ما انحذف الحساب: "+(e.code||e.message),4000);
+  }
+}
+const A = {
+  google:googleLogin,
+  apple:()=>APPLE_ENABLED?null:sheet(`<h2>الدخول بحساب Apple</h2><p>هاي الطريقة راح تتفعل قريبًا ويه نزول التطبيق على App Store.</p><p>هسه تكدر تدخل بحساب Google أو بالإيميل.</p><button class="btn" data-a="close">تمام</button>`),
+  phone:()=>PHONE_ENABLED?null:sheet(`<h2>الدخول برقم الهاتف</h2><p>هاي الطريقة راح تتفعل قريبًا.</p><p>هسه تكدر تدخل بحساب Google أو بالإيميل.</p><button class="btn" data-a="close">تمام</button>`),
+  emailIn:()=>go("email",{mode:"in"}), emailUp:()=>go("email",{mode:"up"}), toLogin:()=>go("login"),
+  reset:async()=>{ const em=val("em"); if(!em) return $("eerr").textContent="اكتب إيميلك أول وبعدين اضغط «نسيت كلمة المرور»"; try{ await sendPasswordResetEmail(auth,em); $("eerr").textContent="انرسل رابط تغيير كلمة المرور لإيميلك"; }catch(e){ $("eerr").textContent=authMsg(e.code); } },
+  logout:()=>signOut(auth), close:closeSheet, editProfile:()=>go("profile",{first:false}),
+  cancelReq:d=>sheet(`<h2>إلغاء الطلب؟</h2><p>إذا ألغيت الطلب، الكادر ما راح يجيك.</p><button class="btn red" data-a="cancelYes" data-id="${esc(d.id)}">نعم، ألغي الطلب</button><button class="btn line" data-a="close">لا، رجوع</button>`),
+  cancelYes:d=>{ updateDoc(doc(db,"requests",d.id),{status:"cancelled",updatedMs:Date.now()}).then(()=>toast("انلغى الطلب")).catch(e=>toast("ما انلغى: "+e.code)); closeSheet(); },
+  deleteAcc:()=>sheet(`<h2>حذف الحساب نهائيًا</h2><p>راح ينحذف حسابك ومعلوماتك وكل طلباتك من التطبيق، وما نكدر نرجعهن.</p>
+    <div id="delPwBox" class="hide"><label>كلمة المرور<input id="delPw" type="password" dir="ltr"></label></div>
+    <button class="btn red" data-a="delYes">احذف حسابي</button><button class="btn line" data-a="close">رجوع</button>`),
+  delYes:deleteAccount,
+  delReq:d=>{ if(confirm("تحذف هذا الطلب نهائيًا؟")) deleteDoc(doc(db,"requests",d.id)).then(()=>toast("انحذف")).catch(e=>toast("ما انحذف: "+e.code)); },
+  addSvc:()=>{ const sv=[...(St.config.services||DEFAULT_SERVICES)]; sv.push({id:"s"+Date.now().toString(36),name:"خدمة جديدة",desc:"اكتب وصف الخدمة",icon:"heart",pref:true,on:true}); St.config={...St.config,services:sv}; render(); },
+  saveCfg:async()=>{ const sv=(St.config.services||DEFAULT_SERVICES).map((s,i)=>({...s,on:document.querySelector(`[data-on="${i}"]`).checked,name:document.querySelector(`[data-name="${i}"]`).value.trim()||s.name,desc:document.querySelector(`[data-desc="${i}"]`).value.trim()}));
+    try{ await setDoc(doc(db,"config","app"),{services:sv,banner:val("sBanner"),updatedBy:St.user.email,updatedMs:Date.now()}); St.config={services:sv,banner:val("sBanner")}; toast("انحفظت الإعدادات، وصارت تبين عند المرضى"); }catch(e){ toast("ما انحفظت: "+e.code); } }
+};
+document.addEventListener("click",e=>{
+  const g=e.target.closest("[data-go]"); if(g){ e.preventDefault(); go(g.dataset.go); return; }
+  const s=e.target.closest("[data-svc]"); if(s){ go("request",{id:s.dataset.svc}); return; }
+  const f=e.target.closest("[data-filter]"); if(f){ St.filter=f.dataset.filter; render(); return; }
+  const a=e.target.closest("[data-a]"); if(a&&A[a.dataset.a]){ e.preventDefault(); A[a.dataset.a](a.dataset); }
+});
+document.addEventListener("keydown",e=>{ if(e.key==="Enter"){ const s=e.target.closest?.("[data-svc]"); if(s) go("request",{id:s.dataset.svc}); } });
+if("serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
