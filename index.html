@@ -88,6 +88,32 @@ a.btn{text-decoration:none}
 .igi{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;color:#fff;background:linear-gradient(45deg,#f9a825,#e1306c 45%,#833ab4);flex:none}
 .card .igi{width:30px;height:30px;border-radius:9px}.ig .igi{width:38px;height:38px}
 .igi svg{width:22px;height:22px}
+.quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.quick button{position:relative;border:1px solid var(--line);background:#fff;border-radius:16px;padding:10px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12.5px;font-weight:700;color:var(--pri);cursor:pointer;min-height:78px}
+.quick button svg{width:26px;height:26px}
+.quick button.em{color:var(--bad);border-color:#f3d0cc;background:#fff8f7}
+.quick .bdg{position:absolute;top:4px;left:8px;background:var(--bad);color:#fff;border-radius:10px;font-size:11px;padding:0 6px;line-height:18px}
+.tip{background:linear-gradient(135deg,#e6f0fa,#f6edd8);border-radius:16px;padding:14px;margin-bottom:14px;border:1px solid #dbe6f2}
+.tip b{display:block;color:var(--pri);margin-bottom:4px}
+.offer{border:1px solid #ecd9ad;background:linear-gradient(135deg,#fffaf0,#f6edd8);border-radius:16px;padding:14px;margin-bottom:12px}
+.offer b{font-size:17px;color:#7a5a17}.offer small{display:block;color:var(--mut);margin-top:6px}
+.svc.hl{border-color:var(--gold);background:linear-gradient(180deg,#fff,#fbf6ea)}
+.drc{display:flex;gap:14px;align-items:center;border:1px solid var(--line);background:#fff;border-radius:16px;padding:14px;margin-bottom:12px}
+.dav{width:68px;height:68px;border-radius:50%;object-fit:cover;flex:none;background:var(--pri2);display:grid;place-items:center;color:var(--pri);border:2px solid var(--gold)}
+.dav svg{width:34px;height:34px}
+.drc b{display:block;font-size:16px}.drc small{display:block;color:var(--mut)}
+.emb{display:flex;align-items:center;gap:14px;border-radius:18px;padding:16px;margin-bottom:12px;text-decoration:none;color:#fff;font-size:18px;font-weight:700;min-height:72px}
+.emb svg{width:34px;height:34px}.emb span{display:flex;flex-direction:column}.emb small{font-weight:400;font-size:13px;opacity:.9}
+.emb .n{margin-inline-start:auto;font-size:30px;direction:ltr}
+.stars{display:inline-flex;gap:2px;vertical-align:middle}.stars i{width:18px;height:18px;color:#d6dde5;display:inline-block}.stars i.on{color:#f0b429}.stars svg{width:100%;height:100%}
+.rate{border-top:1px dashed var(--line);margin-top:10px;padding-top:10px}
+.rate .pick{display:flex;gap:6px;margin:6px 0}.rate .pick button{border:0;background:none;width:40px;height:40px;color:#d6dde5;cursor:pointer;padding:4px}.rate .pick button.on{color:#f0b429}.rate .pick svg{width:100%;height:100%}
+.tg{font-size:11.5px;padding:2px 8px;border-radius:10px;background:var(--gold2);color:#7a5a17;margin-inline-start:6px}
+.ed{border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:10px;position:relative}
+.ed input,.ed textarea{margin-bottom:6px}
+.ed .rm{position:absolute;top:8px;left:8px;border:0;background:#fdecea;color:var(--bad);border-radius:10px;width:36px;height:36px;cursor:pointer;display:grid;place-items:center}
+.ed .rm svg{width:18px;height:18px}
+.ed .ph{display:flex;align-items:center;gap:10px;margin-top:4px}
 .svcedit{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:10px 0}
 .svcedit input[type=checkbox]{width:24px;height:24px;min-height:0}
 
@@ -188,7 +214,7 @@ const OWNER = "mlak73939@gmail.com";
 const SECRETARY = "secretary@artohikmat.com";
 const APPLE_ENABLED = false;   // يتفعل بعد فتح حساب مطوّر آبل
 const PHONE_ENABLED = false;   // يتفعل بعد تفعيل الخطة المدفوعة لرسائل الرمز
-const VERSION = "1.3 تجريبي";
+const VERSION = "1.4 تجريبي";
 
 const ICONS = {
   nurse:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2l4 4M17 7l3-3M19 9l-8.7 8.7a2 2 0 0 1-2.8 0l-1.2-1.2a2 2 0 0 1 0-2.8L15 5M9 11l4 4M5 19l-3 3M14 4l6 6"/></svg>',
@@ -209,6 +235,14 @@ const ICONS = {
   mail:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>',
   pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>',
   insta:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>',
+  cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18M8 14h2M14 14h2M8 18h2"/></svg>',
+  doc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v6a5 5 0 0 0 10 0V3M6 3H4M16 3h2M11 14v2a5 5 0 0 0 10 0v-2"/><circle cx="21" cy="12" r="2"/></svg>',
+  gift:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="5" rx="1"/><path d="M5 13v8h14v-8M12 8v13M12 8c-2-4-6-4-6-1.5S9 8 12 8zM12 8c2-4 6-4 6-1.5S15 8 12 8z"/></svg>',
+  bulb:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>',
+  siren:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18v-6a6 6 0 0 1 12 0v6M4 18h16v3H4zM12 2v2M4.2 5.2l1.4 1.4M19.8 5.2l-1.4 1.4"/></svg>',
+  call:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>',
+  star:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>',
+  trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15"/></svg>',
   check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
 };
 const DEFAULT_SERVICES = [
@@ -219,6 +253,10 @@ const DEFAULT_SERVICES = [
   {id:"other",name:"خدمة أخرى",desc:"اكتب احتياجك وراح نتواصل وياك",icon:"other",pref:true,on:true}
 ];
 const DEFAULT_SOCIAL = [{name:"مجمع آرتو حكمت الطبي",handle:""},{name:"د. محمد جاسم الشيخلي",handle:""},{name:"منار",handle:""}];
+const DEFAULT_DOCTORS = [{name:"د. فليح حسن طخاخ",spec:"",hours:"",photo:""},{name:"د. أشواق",spec:"نسائية وتوليد",hours:"",photo:""}];
+const CLINIC_SECTIONS = ["عيادة التجميل","المختبر الطبي","العيادة التمريضية"];
+const normCfg = d => ({services:d.services?.length?d.services:DEFAULT_SERVICES,banner:d.banner||"",social:d.social?.length?d.social:DEFAULT_SOCIAL,
+  offers:Array.isArray(d.offers)?d.offers:[],tips:Array.isArray(d.tips)?d.tips:[],doctors:Array.isArray(d.doctors)&&d.doctors.length?d.doctors:DEFAULT_DOCTORS});
 const STATUS = {new:"جديد",contacted:"تم التواصل",done:"تمت الزيارة",cancelled:"ملغي"};
 
 /* ================= setup ================= */
@@ -226,7 +264,7 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 let db; try { db = initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})}); } catch(e){ db = initializeFirestore(app,{}); }
 
-const St = { user:null, role:"guest", profile:null, config:{services:DEFAULT_SERVICES,banner:"",social:DEFAULT_SOCIAL}, mine:[], all:[], view:"login", arg:null, filter:"new", unsub:[] };
+const St = { user:null, role:"guest", profile:null, config:normCfg({}), cfgDraft:null, rateTmp:{}, mine:[], all:[], view:"login", arg:null, filter:"new", unsub:[] };
 const $ = id => document.getElementById(id);
 const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const digits = s => String(s||"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[^\d]/g,"");
@@ -307,7 +345,7 @@ function playIntro(force){
 /* ================= auth & data ================= */
 const introDone = playIntro();
 getRedirectResult(auth).catch(e=>{ if(e.code) toast(authMsg(e.code)); });
-onSnapshot(doc(db,"config","app"), s=>{ if(s.exists()){ const d=s.data(); St.config={services:d.services?.length?d.services:DEFAULT_SERVICES,banner:d.banner||"",social:d.social?.length?d.social:DEFAULT_SOCIAL}; if(["home","staff","settings","account"].includes(St.view)) render(); } }, ()=>{});
+onSnapshot(doc(db,"config","app"), s=>{ if(s.exists()){ const d=s.data(); St.config=normCfg(d); if(["home","staff","account","doctors","offers","tips","clinic"].includes(St.view)) render(); } }, ()=>{});
 
 onAuthStateChanged(auth, async u=>{
   St.unsub.forEach(f=>f()); St.unsub=[]; St.user=u; St.mine=[]; St.all=[];
@@ -325,16 +363,17 @@ onAuthStateChanged(auth, async u=>{
 
 /* ================= router ================= */
 let map=null;
-function go(v,arg){ St.view=v; St.arg=arg||null; render(); window.scrollTo(0,0); }
+function go(v,arg){ if(v!=="settings") St.cfgDraft=null; St.view=v; St.arg=arg||null; render(); window.scrollTo(0,0); }
 function render(){
   if(map){ map.remove(); map=null; }
   const V=VIEWS[St.view]; $("app").innerHTML=V(); renderTabs(); if(V.after) V.after();
 }
+const HOME_SUB=["request","sent","clinic","doctors","offers","tips","emergency"], PATIENT_VIEWS=["home","mine","account",...HOME_SUB];
 function renderTabs(){
   const t=$("tabs");
-  if(St.role==="patient" && ["home","mine","account","request","sent"].includes(St.view)){
+  if(St.role==="patient" && PATIENT_VIEWS.includes(St.view)){
     t.classList.remove("hide");
-    t.innerHTML=[["home","الرئيسية","home"],["mine","طلباتي","list"],["account","حسابي","user"]].map(([k,n,i])=>`<button data-go="${k}" class="${St.view===k||(k==="home"&&["request","sent"].includes(St.view))?"on":""}">${ICONS[i]}${n}</button>`).join("");
+    t.innerHTML=[["home","الرئيسية","home"],["mine","طلباتي","list"],["account","حسابي","user"]].map(([k,n,i])=>`<button data-go="${k}" class="${St.view===k||(k==="home"&&HOME_SUB.includes(St.view))?"on":""}">${ICONS[i]}${n}</button>`).join("");
   } else if(St.role==="owner"||St.role==="secretary"){
     t.classList.remove("hide");
     t.innerHTML=[["staff","الطلبات","list"],...(St.role==="owner"?[["settings","الإعدادات","gear"]]:[]),["account","حسابي","user"]].map(([k,n,i])=>`<button data-go="${k}" class="${St.view===k?"on":""}">${ICONS[i]}${n}</button>`).join("");
@@ -345,6 +384,11 @@ const cleanHandle = h => String(h||"").trim().replace(/^https?:\/\/(www\.)?insta
 const socialBox = () => { const L=(St.config.social||[]).filter(x=>cleanHandle(x.handle)); if(!L.length) return "";
   return `<div class="card"><div style="font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:8px"><span class="igi">${ICONS.insta}</span>تابعونا على انستغرام</div>
   ${L.map(x=>{ const h=cleanHandle(x.handle); return `<a class="ig" href="https://instagram.com/${encodeURIComponent(h)}" target="_blank" rel="noopener"><span class="igi">${ICONS.insta}</span><span><b>${esc(x.name)}</b><small dir="ltr">@${esc(h)}</small></span></a>`; }).join("")}</div>`; };
+const activeOffers = () => (St.config.offers||[]).filter(o=>o.title&&(!o.until||o.until>=today()));
+const seenOffersMs = () => { try{ return +localStorage.getItem("hcOffersSeen")||0; }catch(e){ return 0; } };
+const newOffers = () => activeOffers().filter(o=>(o.ms||0)>seenOffersMs()).length;
+const stars = n => `<span class="stars">${[1,2,3,4,5].map(i=>`<i class="${i<=n?"on":""}">${ICONS.star}</i>`).join("")}</span>`;
+const avatar = d => d.photo ? `<img class="dav" src="${esc(d.photo)}" alt="">` : `<span class="dav">${ICONS.doc}</span>`;
 const VIEWS = {};
 
 /* ---------- login ---------- */
@@ -418,8 +462,15 @@ VIEWS.profile.after = () => {
 VIEWS.home = () => { const p=St.profile||{}; return `${top("أهلاً "+esc((p.name||"").split(" ")[0]),"شنو الخدمة اللي تحتاجها اليوم؟")}
 <div class="wrap">
   ${St.config.banner?`<div class="banner">${esc(St.config.banner)}</div>`:""}
-  <div class="note">⚠️ إذا الحالة طارئة أو خطرة، لا تنتظر. اتصل بالإسعاف أو روح لأقرب مستشفى فورًا.</div>
-  <div class="grid">${svcList().map(s=>`<div class="svc" data-svc="${esc(s.id)}" role="button" tabindex="0"><div class="ic">${ICONS[s.icon]||ICONS.other}</div><b>${esc(s.name)}</b><small>${esc(s.desc)}</small></div>`).join("")}</div>
+  <div class="quick">
+    <button data-go="doctors">${ICONS.doc}الأطباء</button>
+    <button data-go="offers">${newOffers()?`<span class="bdg">${newOffers()}</span>`:""}${ICONS.gift}العروض</button>
+    <button data-go="tips">${ICONS.bulb}نصائح</button>
+    <button class="em" data-go="emergency">${ICONS.siren}طوارئ</button>
+  </div>
+  ${activeOffers()[0]?`<div class="offer" data-go="offers" role="button"><b>🎁 ${esc(activeOffers()[0].title)}</b><div>${esc(activeOffers()[0].body||"")}</div></div>`:""}
+  ${(St.config.tips||[])[0]?`<div class="tip"><b>💡 ${esc(St.config.tips[0].title)}</b>${esc(St.config.tips[0].body||"")}</div>`:""}
+  <div class="grid"><div class="svc hl" data-go="clinic" role="button" tabindex="0"><div class="ic">${ICONS.cal}</div><b>حجز موعد بالعيادة</b><small>احجز موعدك عند الطبيب أو القسم بالمجمع</small></div>${svcList().map(s=>`<div class="svc" data-svc="${esc(s.id)}" role="button" tabindex="0"><div class="ic">${ICONS[s.icon]||ICONS.other}</div><b>${esc(s.name)}</b><small>${esc(s.desc)}</small></div>`).join("")}</div>
   <div style="margin-top:14px">${socialBox()}</div>
   <p class="small">الأسعار تتحدد بعد ما يشوف الكادر حالة المريض، وراح نتواصل وياك قبل الزيارة.</p>
 </div>`; };
@@ -474,6 +525,8 @@ VIEWS.request.after = () => {
   };
 };
 function waLink(r){
+  if(r.type==="clinic"){ const m=[`📅 حجز موعد بالعيادة`,`رقم الحجز: ${r.code}`,``,`عند: ${r.target}`,`المريض: ${r.patientName} – العمر ${r.patientAge} – ${r.patientGender}`, r.forOther?`صاحب الطلب: ${r.accountName}`:null,
+    `الهاتف: ${r.phone}`,`الموعد المفضّل: ${r.when}`, r.notes?`سبب الزيارة: ${r.notes}`:null].filter(x=>x!==null).join("\n"); return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(m)}`; }
   const msg=[`🩺 طلب خدمة منزلية جديد`,`رقم الطلب: ${r.code}`,``,`الخدمة: ${r.serviceName}`,`الكادر المفضّل: ${r.staffPref}`,
     `المريض: ${r.patientName} – العمر ${r.patientAge} – ${r.patientGender}`, r.forOther?`صاحب الطلب: ${r.accountName}`:null,
     `الهاتف: ${r.phone}`,`الموعد: ${r.when}`,`العنوان: ${r.landmark}`,`الموقع على الخريطة: https://maps.google.com/?q=${r.lat},${r.lng}`,
@@ -488,10 +541,63 @@ VIEWS.sent = () => { const r=St.arg.r; return `${top("تم استلام طلبك
   <button class="btn line" data-go="mine">متابعة طلباتي</button>
   <p class="small">راح يتواصل وياك كادر المجمع على رقمك ${esc(r.phone)} حتى يأكد الموعد.</p></div>`; };
 
+/* ---------- clinic booking ---------- */
+VIEWS.clinic = () => { const p=St.profile||{}, targets=[...(St.config.doctors||[]).map(d=>d.name+(d.spec?" – "+d.spec:"")),...CLINIC_SECTIONS];
+  return `${top("حجز موعد بالعيادة","بالمجمع، مو زيارة منزلية")}<div class="wrap"><form id="cf">
+  <div class="card"><label style="margin:0">عند منو تريد الموعد؟<select id="cTarget">${targets.map(t=>`<option>${esc(t)}</option>`).join("")}</select></label></div>
+  <div class="card"><div style="font-weight:700;margin-bottom:8px">الموعد لمنو؟</div>
+    <div class="chips" data-grp="who"><button type="button" class="chip on" data-v="me">إلي (${esc((p.name||"").split(" ")[0])})</button><button type="button" class="chip" data-v="other">لشخص ثاني</button></div>
+    <div id="otherBox" class="hide"><label>اسم المريض<input id="oName"></label>
+    <div class="row"><label>العمر<input id="oAge" inputmode="numeric"></label><label>الجنس<select id="oGender"><option>أنثى</option><option>ذكر</option></select></label></div></div></div>
+  <div class="card"><div class="row"><label>اليوم<input type="date" id="cDate" min="${today()}" value="${today()}"></label>
+    <label>الوقت المفضّل<select id="cPeriod"><option>الصبح</option><option>الظهر</option><option>العصر</option><option>المساء</option></select></label></div>
+    <p class="hint">الاستقبال راح يتواصل وياك حتى يأكد الساعة بالضبط.</p></div>
+  <div class="card"><label style="margin:0">سبب الزيارة (اختياري)<textarea id="cNotes" rows="3" placeholder="مثال: مراجعة، فحص دوري، استشارة"></textarea></label></div>
+  <div class="err" id="cerr"></div>
+  <button class="btn" type="submit" id="cbtn">تأكيد الحجز</button><button type="button" class="btn line" data-go="home">إلغاء</button>
+</form></div>`; };
+VIEWS.clinic.after = () => {
+  const p=St.profile||{};
+  document.querySelectorAll(".chips[data-grp]").forEach(g=>g.addEventListener("click",e=>{ const b=e.target.closest(".chip"); if(!b) return; g.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===b)); $("otherBox").classList.toggle("hide",b.dataset.v!=="other"); }));
+  $("cf").onsubmit=async e=>{ e.preventDefault(); const err=$("cerr"); err.textContent="";
+    const who=document.querySelector('.chips[data-grp="who"] .chip.on').dataset.v; let pName=p.name,pAge=p.age,pGender=p.gender;
+    if(who==="other"){ pName=val("oName"); pAge=+digits(val("oAge")); pGender=val("oGender"); if(!pName) return err.textContent="اكتب اسم المريض"; if(val("oAge")==="") return err.textContent="اكتب عمر المريض"; }
+    if(!val("cDate")) return err.textContent="اختار اليوم";
+    const code="AH-"+Math.random().toString(36).slice(2,7).toUpperCase(), target=val("cTarget");
+    const r={type:"clinic",code,uid:St.user.uid,email:St.user.email||"",service:"clinic",serviceName:"موعد بالعيادة – "+target,target,staffPref:"",
+      forOther:who==="other",patientName:pName,patientAge:pAge,patientGender:pGender,accountName:p.name,phone:p.phone,
+      when:`${val("cDate")} – ${val("cPeriod")}`,date:val("cDate"),landmark:p.landmark||"",notes:val("cNotes"),status:"new",createdMs:Date.now(),createdAt:serverTimestamp()};
+    $("cbtn").disabled=true; const save=setDoc(doc(collection(db,"requests")),r);
+    try{ await Promise.race([save,new Promise(res=>setTimeout(res,6000))]); }catch(x){ $("cbtn").disabled=false; return err.textContent="ما انحفظ الحجز: "+x.code; }
+    save.catch(x=>toast("الحجز ما انحفظ بالسحابة: "+x.code,5000));
+    go("sent",{r}); try{ window.open(waLink(r),"_blank"); }catch(x){}
+  };
+};
+
+/* ---------- doctors / offers / tips / emergency ---------- */
+VIEWS.doctors = () => `${top("أطباؤنا","الأطباء وأوقات الدوام")}<div class="wrap">
+  ${(St.config.doctors||[]).map(d=>`<div class="drc">${avatar(d)}<div style="flex:1"><b>${esc(d.name)}</b>${d.spec?`<small>${esc(d.spec)}</small>`:""}<small>🕒 ${esc(d.hours||"أوقات الدوام تتحدد قريبًا")}</small></div></div>`).join("")}
+  <button class="btn" data-go="clinic">${ICONS.cal} احجز موعد</button><button class="btn line" data-go="home">رجوع</button></div>`;
+VIEWS.offers = () => { const L=activeOffers(); try{ localStorage.setItem("hcOffersSeen",String(Date.now())); }catch(e){}
+  return `${top("العروض والخصومات")}<div class="wrap">${L.length? L.map(o=>`<div class="offer"><b>🎁 ${esc(o.title)}</b><div>${esc(o.body||"")}</div>${o.until?`<small>العرض ساري لحد ${esc(o.until)}</small>`:""}</div>`).join("")
+  : `<div class="empty">${ICONS.gift}<p>ماكو عروض هسه. تابعنا، العروض تنزل هنا أول بأول.</p></div>`}<button class="btn line" data-go="home">رجوع</button></div>`; };
+VIEWS.tips = () => { const L=St.config.tips||[]; return `${top("نصائح صحية","من أطباء المجمع")}<div class="wrap">${L.length? L.map(t=>`<div class="tip"><b>💡 ${esc(t.title)}</b>${esc(t.body||"")}</div>`).join("")
+  : `<div class="empty">${ICONS.bulb}<p>النصائح الصحية راح تنزل هنا قريبًا.</p></div>`}<button class="btn line" data-go="home">رجوع</button></div>`; };
+VIEWS.emergency = () => `${top("طوارئ","بالحالات الخطرة اتصل فورًا")}<div class="wrap">
+  <div class="note">إذا الحالة خطرة (نزيف شديد، ضيق تنفس، ألم صدر، فقدان وعي)، اتصل بالإسعاف فورًا، ولا تنتظر زيارة منزلية.</div>
+  <a class="emb" style="background:#c0392b" href="tel:122">${ICONS.siren}<span>الإسعاف<small>الطوارئ الطبية</small></span><b class="n">122</b></a>
+  <a class="emb" style="background:#1d4e7e" href="tel:104">${ICONS.call}<span>الشرطة<small>النجدة</small></span><b class="n">104</b></a>
+  <a class="emb" style="background:#d35400" href="tel:115">${ICONS.siren}<span>الدفاع المدني<small>الحريق والإنقاذ</small></span><b class="n">115</b></a>
+  <a class="emb" style="background:var(--wa)" href="https://wa.me/${WHATSAPP}" target="_blank" rel="noopener">${ICONS.wa}<span>مجمع آرتو حكمت<small>واتساب وهاتف</small></span><b class="n" style="font-size:18px">07880001013</b></a>
+  <p class="small">بإقليم كردستان ممكن تختلف بعض الأرقام.</p><button class="btn line" data-go="home">رجوع</button></div>`;
+
 /* ---------- my requests ---------- */
 VIEWS.mine = () => `${top("طلباتي")}<div class="wrap">${St.mine.length? St.mine.map(r=>`<div class="req"><div class="h"><b>${esc(r.serviceName)}</b><span class="st ${esc(r.status)}">${STATUS[r.status]||""}</span></div>
   <p class="kv">رقم الطلب: <b dir="ltr">${esc(r.code)}</b></p><p class="kv">المريض: <b>${esc(r.patientName)}</b></p><p class="kv">الموعد: <b>${esc(r.when)}</b></p><p class="kv">${esc(fmtTime(r))}</p>
-  ${r.status==="new"?`<div class="acts"><a class="btn sm wa" href="${esc(waLink(r))}" target="_blank" rel="noopener">${ICONS.wa} إرسال على واتساب</a><button class="btn sm red" data-a="cancelReq" data-id="${esc(r.id)}">إلغاء الطلب</button></div>`:""}</div>`).join("")
+  ${r.status==="new"?`<div class="acts"><a class="btn sm wa" href="${esc(waLink(r))}" target="_blank" rel="noopener">${ICONS.wa} إرسال على واتساب</a><button class="btn sm red" data-a="cancelReq" data-id="${esc(r.id)}">إلغاء الطلب</button></div>`:""}
+  ${r.status==="done"?(r.rating?`<div class="rate">تقييمك: ${stars(r.rating)} ${r.ratingNote?`<p class="kv">${esc(r.ratingNote)}</p>`:""}</div>`
+    :`<div class="rate"><b>شلون جانت الخدمة؟</b><div class="pick" data-rid="${esc(r.id)}">${[1,2,3,4,5].map(i=>`<button type="button" data-a="star" data-id="${esc(r.id)}" data-v="${i}" class="${i<=(St.rateTmp[r.id]||0)?"on":""}" aria-label="${i} نجوم">${ICONS.star}</button>`).join("")}</div>
+      <textarea id="rn-${esc(r.id)}" rows="2" placeholder="ملاحظتك (اختياري)"></textarea><button class="btn sm" data-a="rateSend" data-id="${esc(r.id)}" style="margin-top:8px">إرسال التقييم</button></div>`):""}</div>`).join("")
   : `<div class="empty">${ICONS.list}<p>بعدك ما طلبت أي خدمة.</p><button class="btn" data-go="home" style="max-width:260px;margin:0 auto">اطلب خدمة</button></div>`}</div>`;
 
 /* ---------- account ---------- */
@@ -508,30 +614,51 @@ VIEWS.account = () => { const p=St.profile||{}, staff=St.role!=="patient"; retur
   <p class="small">مجمع آرتو حكمت الطبي · صانع التطبيق: الدكتور محمد جاسم الشيخلي<br>هاتف: 07880001013 · mlak73939@gmail.com<br>الإصدار ${VERSION}</p></div>`; };
 
 /* ---------- staff ---------- */
-VIEWS.staff = () => { const f=St.filter, c=k=>St.all.filter(r=>r.status===k).length, list=St.all.filter(r=>f==="all"||r.status===f);
-  return `${top("طلبات الزيارات المنزلية",St.role==="owner"?"لوحة المالك":"لوحة السكرتارية")}<div class="wrap">
+VIEWS.staff = () => { const rated=St.all.filter(r=>r.rating), avg=rated.length?(rated.reduce((t,r)=>t+r.rating,0)/rated.length):0; const f=St.filter, c=k=>St.all.filter(r=>r.status===k).length, list=St.all.filter(r=>f==="all"||r.status===f);
+  return `${top("الطلبات والمواعيد",St.role==="owner"?"لوحة المالك":"لوحة السكرتارية")}<div class="wrap">
+  ${rated.length?`<div class="card" style="display:flex;align-items:center;gap:10px">متوسط تقييم المرضى: ${stars(Math.round(avg))} <b>${avg.toFixed(1)}</b> <small style="color:var(--mut)">(${rated.length} تقييم)</small></div>`:""}
   <div class="filters">${[["new","جديد"],["contacted","تم التواصل"],["done","تمت الزيارة"],["cancelled","ملغي"],["all","الكل"]].map(([k,n])=>`<button class="chip ${f===k?"on":""}" data-filter="${k}">${n} (${k==="all"?St.all.length:c(k)})</button>`).join("")}</div>
-  ${list.length? list.map(r=>`<div class="req"><div class="h"><b>${esc(r.serviceName)}</b><span class="st ${esc(r.status)}">${STATUS[r.status]||""}</span></div>
+  ${list.length? list.map(r=>`<div class="req"><div class="h"><b>${esc(r.serviceName)}<span class="tg">${r.type==="clinic"?"بالعيادة":"منزلية"}</span></b><span class="st ${esc(r.status)}">${STATUS[r.status]||""}</span></div>
     <p class="kv">رقم الطلب: <b dir="ltr">${esc(r.code)}</b> · ${esc(fmtTime(r))}</p>
     <p class="kv">المريض: <b>${esc(r.patientName)}</b> – ${esc(r.patientAge)} سنة – ${esc(r.patientGender)}</p>
     ${r.forOther?`<p class="kv">صاحب الطلب: <b>${esc(r.accountName)}</b></p>`:""}
     <p class="kv">الهاتف: <b dir="ltr">${esc(r.phone)}</b></p><p class="kv">الكادر: <b>${esc(r.staffPref)}</b> · الموعد: <b>${esc(r.when)}</b></p>
-    <p class="kv">العنوان: <b>${esc(r.landmark)}</b></p>${r.notes?`<p class="kv">الحالة: <b>${esc(r.notes)}</b></p>`:""}
+    ${r.type==="clinic"?"":`<p class="kv">العنوان: <b>${esc(r.landmark)}</b></p>`}${r.notes?`<p class="kv">الملاحظات: <b>${esc(r.notes)}</b></p>`:""}
+    ${r.rating?`<p class="kv">التقييم: ${stars(r.rating)} ${r.ratingNote?esc(r.ratingNote):""}</p>`:""}
     <div class="acts"><a class="btn sm" href="tel:${esc(r.phone)}">اتصال</a>
       <a class="btn sm wa" href="https://wa.me/964${esc(String(r.phone||"").replace(/^0/,""))}" target="_blank" rel="noopener">${ICONS.wa} واتساب</a>
-      <a class="btn sm sec" href="https://maps.google.com/?q=${+r.lat},${+r.lng}" target="_blank" rel="noopener">${ICONS.pin} الموقع</a>
+      ${r.lat?`<a class="btn sm sec" href="https://maps.google.com/?q=${+r.lat},${+r.lng}" target="_blank" rel="noopener">${ICONS.pin} الموقع</a>`:""}
       <select data-status="${esc(r.id)}" style="width:auto;min-height:38px;padding:4px 10px">${Object.entries(STATUS).map(([k,n])=>`<option value="${k}" ${r.status===k?"selected":""}>${n}</option>`).join("")}</select>
       ${St.role==="owner"?`<button class="btn sm red" data-a="delReq" data-id="${esc(r.id)}">حذف</button>`:""}</div></div>`).join("")
   : `<div class="empty">${ICONS.list}<p>ماكو طلبات بهاي القائمة.</p></div>`}</div>`; };
 VIEWS.staff.after = () => document.querySelectorAll("[data-status]").forEach(s=>s.onchange=()=>updateDoc(doc(db,"requests",s.dataset.status),{status:s.value,handledBy:St.user.email,updatedMs:Date.now()}).then(()=>toast("انحفظت الحالة")).catch(e=>toast("ما انحفظت: "+e.code)));
-VIEWS.settings = () => { const sv=St.config.services||DEFAULT_SERVICES; return `${top("إعدادات التطبيق","تتغير عند كل المرضى مباشرة بدون تحديث")}<div class="wrap">
-  <div class="card"><label style="margin:0">إعلان يظهر للمرضى بالرئيسية (اتركه فارغ حتى يختفي)<textarea id="sBanner" rows="2" placeholder="مثال: خصم 20% على التحاليل المنزلية هذا الأسبوع">${esc(St.config.banner)}</textarea></label></div>
-  <div class="card"><div style="font-weight:700;margin-bottom:4px">الخدمات</div><p class="hint" style="margin:0 0 6px">أشّر على الخدمة حتى تظهر للمرضى، وتكدر تعدّل اسمها ووصفها.</p>
-  ${sv.map((s,i)=>`<div class="svcedit"><input type="checkbox" data-on="${i}" ${s.on!==false?"checked":""} aria-label="تفعيل"><div><input data-name="${i}" value="${esc(s.name)}" style="margin-bottom:6px"><input data-desc="${i}" value="${esc(s.desc)}"></div></div>`).join("")}
-  <button class="btn sec" data-a="addSvc" style="margin-top:12px">+ إضافة خدمة</button></div>
+VIEWS.settings = () => { if(!St.cfgDraft) St.cfgDraft=JSON.parse(JSON.stringify(St.config)); const D=St.cfgDraft;
+  const rm=(k,i)=>`<button type="button" class="rm" data-a="cfgDel" data-k="${k}" data-i="${i}" aria-label="حذف">${ICONS.trash}</button>`;
+  return `${top("إعدادات التطبيق","تتغير عند كل المرضى مباشرة بدون تحديث")}<div class="wrap">
+  <div class="card"><label style="margin:0">إعلان يظهر للمرضى بالرئيسية (اتركه فارغ حتى يختفي)<textarea data-f="banner" rows="2" placeholder="مثال: المجمع مفتوح يوم الجمعة">${esc(D.banner)}</textarea></label></div>
+  <div class="card"><div style="font-weight:700;margin-bottom:4px">🎁 العروض والخصومات</div><p class="hint" style="margin:0 0 8px">العرض يطلع بالرئيسية وبصفحة العروض، ويختفي وحده بعد تاريخ الانتهاء.</p>
+  ${D.offers.map((o,i)=>`<div class="ed">${rm("offers",i)}<input data-f="offers.${i}.title" value="${esc(o.title)}" placeholder="عنوان العرض" style="width:calc(100% - 44px)"><textarea data-f="offers.${i}.body" rows="2" placeholder="تفاصيل العرض">${esc(o.body||"")}</textarea><label style="margin:0">ينتهي بتاريخ (اختياري)<input type="date" data-f="offers.${i}.until" value="${esc(o.until||"")}"></label></div>`).join("")}
+  <button class="btn sec" data-a="cfgAdd" data-k="offers">+ إضافة عرض</button></div>
+  <div class="card"><div style="font-weight:700;margin-bottom:4px">💡 النصائح الصحية</div><p class="hint" style="margin:0 0 8px">أول نصيحة بالقائمة تطلع بالرئيسية كـ«نصيحة الأسبوع».</p>
+  ${D.tips.map((t,i)=>`<div class="ed">${rm("tips",i)}<input data-f="tips.${i}.title" value="${esc(t.title)}" placeholder="عنوان النصيحة" style="width:calc(100% - 44px)"><textarea data-f="tips.${i}.body" rows="3" placeholder="نص النصيحة">${esc(t.body||"")}</textarea></div>`).join("")}
+  <button class="btn sec" data-a="cfgAdd" data-k="tips">+ إضافة نصيحة</button></div>
+  <div class="card"><div style="font-weight:700;margin-bottom:4px">👨‍⚕️ الأطباء</div>
+  ${D.doctors.map((d,i)=>`<div class="ed">${rm("doctors",i)}<input data-f="doctors.${i}.name" value="${esc(d.name)}" placeholder="اسم الطبيب" style="width:calc(100% - 44px)"><input data-f="doctors.${i}.spec" value="${esc(d.spec||"")}" placeholder="الاختصاص"><input data-f="doctors.${i}.hours" value="${esc(d.hours||"")}" placeholder="أوقات الدوام، مثال: السبت–الخميس 4–8 مساءً">
+    <div class="ph">${avatar(d)}<label class="btn sm sec" style="margin:0;cursor:pointer">📷 صورة<input type="file" accept="image/*" data-photo="${i}" style="display:none"></label></div></div>`).join("")}
+  <button class="btn sec" data-a="cfgAdd" data-k="doctors">+ إضافة طبيب</button></div>
+  <div class="card"><div style="font-weight:700;margin-bottom:4px">الخدمات المنزلية</div><p class="hint" style="margin:0 0 6px">أشّر على الخدمة حتى تظهر للمرضى، وتكدر تعدّل اسمها ووصفها.</p>
+  ${D.services.map((x,i)=>`<div class="svcedit"><input type="checkbox" data-f="services.${i}.on" ${x.on!==false?"checked":""} aria-label="تفعيل"><div><input data-f="services.${i}.name" value="${esc(x.name)}" style="margin-bottom:6px"><input data-f="services.${i}.desc" value="${esc(x.desc)}"></div></div>`).join("")}
+  <button class="btn sec" data-a="cfgAdd" data-k="services" style="margin-top:12px">+ إضافة خدمة</button></div>
   <div class="card"><div style="font-weight:700;margin-bottom:4px">حسابات الانستغرام</div><p class="hint" style="margin:0 0 6px">اكتب اسم الحساب (اليوزر) بدون @. اترك الخانة فارغة حتى ما يطلع.</p>
-  ${(St.config.social||DEFAULT_SOCIAL).map((x,i)=>`<div class="svcedit" style="grid-template-columns:1fr"><div><input data-sname="${i}" value="${esc(x.name)}" style="margin-bottom:6px"><input data-shandle="${i}" value="${esc(x.handle)}" dir="ltr" placeholder="instagram username"></div></div>`).join("")}</div>
+  ${D.social.map((x,i)=>`<div class="svcedit" style="grid-template-columns:1fr"><div><input data-f="social.${i}.name" value="${esc(x.name)}" style="margin-bottom:6px"><input data-f="social.${i}.handle" value="${esc(x.handle)}" dir="ltr" placeholder="instagram username"></div></div>`).join("")}</div>
   <button class="btn" data-a="saveCfg">حفظ الإعدادات</button></div>`; };
+VIEWS.settings.after = () => {
+  $("app").oninput=$("app").onchange=e=>{ const el=e.target, f=el.dataset?.f; if(!f||!St.cfgDraft) return; const parts=f.split("."); let o=St.cfgDraft; for(let k=0;k<parts.length-1;k++) o=o[parts[k]]; o[parts.at(-1)] = el.type==="checkbox"?el.checked:el.value; };
+  document.querySelectorAll("[data-photo]").forEach(inp=>inp.onchange=()=>{ const f=inp.files[0]; if(!f) return; const img=new Image(), url=URL.createObjectURL(f);
+    img.onload=()=>{ const c=document.createElement("canvas"), S=240, k=Math.max(S/img.width,S/img.height); c.width=c.height=S; const g=c.getContext("2d"); g.drawImage(img,(S-img.width*k)/2,(S-img.height*k)/2,img.width*k,img.height*k);
+      St.cfgDraft.doctors[+inp.dataset.photo].photo=c.toDataURL("image/jpeg",.82); URL.revokeObjectURL(url); render(); };
+    img.onerror=()=>toast("ما كدرت أقرأ الصورة"); img.src=url; });
+};
 
 /* ---------- map ---------- */
 function mountMap(id,pos,onPick){
@@ -582,9 +709,20 @@ const A = {
     <button class="btn red" data-a="delYes">احذف حسابي</button><button class="btn line" data-a="close">رجوع</button>`),
   delYes:deleteAccount, replay:()=>playIntro(true),
   delReq:d=>{ if(confirm("تحذف هذا الطلب نهائيًا؟")) deleteDoc(doc(db,"requests",d.id)).then(()=>toast("انحذف")).catch(e=>toast("ما انحذف: "+e.code)); },
+  cfgAdd:d=>{ const D=St.cfgDraft, k=d.k; const blank={offers:{title:"",body:"",until:"",ms:Date.now()},tips:{title:"",body:""},doctors:{name:"",spec:"",hours:"",photo:""},services:{id:"s"+Date.now().toString(36),name:"خدمة جديدة",desc:"",icon:"heart",pref:true,on:true}}[k];
+    if(k==="offers"||k==="tips") D[k].unshift(blank); else D[k].push(blank); render(); },
+  cfgDel:d=>{ if(!confirm("تحذفه؟")) return; St.cfgDraft[d.k].splice(+d.i,1); render(); },
+  star:d=>{ St.rateTmp[d.id]=+d.v; document.querySelectorAll(`.pick[data-rid="${CSS.escape(d.id)}"] button`).forEach((b,i)=>b.classList.toggle("on",i<+d.v)); },
+  rateSend:d=>{ const n=St.rateTmp[d.id]; if(!n) return toast("اختار عدد النجوم أول"); updateDoc(doc(db,"requests",d.id),{rating:n,ratingNote:($("rn-"+d.id)?.value||"").trim().slice(0,500),ratedMs:Date.now()}).then(()=>toast("شكرًا على تقييمك 🌟")).catch(e=>toast("ما انحفظ التقييم: "+e.code)); },
   addSvc:()=>{ const sv=[...(St.config.services||DEFAULT_SERVICES)]; sv.push({id:"s"+Date.now().toString(36),name:"خدمة جديدة",desc:"اكتب وصف الخدمة",icon:"heart",pref:true,on:true}); St.config={...St.config,services:sv}; render(); },
-  saveCfg:async()=>{ const sv=(St.config.services||DEFAULT_SERVICES).map((s,i)=>({...s,on:document.querySelector(`[data-on="${i}"]`).checked,name:document.querySelector(`[data-name="${i}"]`).value.trim()||s.name,desc:document.querySelector(`[data-desc="${i}"]`).value.trim()}));
-    try{ const so=(St.config.social||DEFAULT_SOCIAL).map((x,i)=>({name:document.querySelector(`[data-sname="${i}"]`).value.trim()||x.name,handle:cleanHandle(document.querySelector(`[data-shandle="${i}"]`).value)})); await setDoc(doc(db,"config","app"),{services:sv,banner:val("sBanner"),social:so,updatedBy:St.user.email,updatedMs:Date.now()}); St.config={services:sv,banner:val("sBanner"),social:so}; toast("انحفظت الإعدادات، وصارت تبين عند المرضى"); }catch(e){ toast("ما انحفظت: "+e.code); } }
+  saveCfg:async()=>{ const D=St.cfgDraft; if(!D) return;
+    D.social=D.social.map(x=>({name:(x.name||"").trim(),handle:cleanHandle(x.handle)}));
+    D.offers=D.offers.filter(o=>(o.title||"").trim()).map(o=>({...o,title:o.title.trim(),ms:o.ms||Date.now()}));
+    D.tips=D.tips.filter(t=>(t.title||"").trim()); D.doctors=D.doctors.filter(x=>(x.name||"").trim());
+    D.services=D.services.map(x=>({...x,name:(x.name||"").trim()||"خدمة",desc:(x.desc||"").trim()}));
+    const data={services:D.services,banner:(D.banner||"").trim(),social:D.social,offers:D.offers,tips:D.tips,doctors:D.doctors,updatedBy:St.user.email,updatedMs:Date.now()};
+    if(JSON.stringify(data).length>900000) return toast("صور الأطباء كبيرة، قلل عددها");
+    try{ await setDoc(doc(db,"config","app"),data); St.config=normCfg(data); St.cfgDraft=null; render(); toast("انحفظت الإعدادات، وصارت تبين عند المرضى"); }catch(e){ toast("ما انحفظت: "+e.code); } }
 };
 document.addEventListener("click",e=>{
   const g=e.target.closest("[data-go]"); if(g){ e.preventDefault(); go(g.dataset.go); return; }
