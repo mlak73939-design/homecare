@@ -9,6 +9,7 @@ service cloud.firestore {
     function canView() { return isStaff() || isViewer(); }
     function isMe(uid) { return signedIn() && request.auth.uid == uid; }
     function isEmployee() { return signedIn() && request.auth.token.email in get(/databases/$(database)/documents/staffcfg/list).data.emails; }
+    function myDept() { return get(/databases/$(database)/documents/staffcfg/list).data.depts[request.auth.token.email]; }
     function untouched(keys) { return !request.resource.data.diff(resource.data).affectedKeys().hasAny(keys); }
 
     // patient profiles (points can only be changed by staff)
@@ -34,6 +35,9 @@ service cloud.firestore {
       allow update, delete: if isStaff();
       allow read: if isEmployee() && resource.data.nurseEmail == request.auth.token.email;
       allow update: if isEmployee() && resource.data.nurseEmail == request.auth.token.email && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedMs', 'handledBy', 'tracking', 'visitNote', 'signature']);
+      // employees of a department (lab, nursing, beauty...) see that department's requests and can take them
+      allow read: if isEmployee() && resource.data.dept == myDept();
+      allow update: if isEmployee() && resource.data.dept == myDept() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedMs', 'handledBy', 'tracking', 'nurseEmail', 'nurseName']);
     }
 
     // chat with reception
@@ -108,7 +112,11 @@ service cloud.firestore {
     }
 
     // owner-only (Manar can see)
-    match /salaries/{id} { allow read: if isOwner() || isViewer(); allow write: if isOwner(); }
+    match /salaries/{id} {
+      allow read: if isOwner() || isViewer();
+      allow read: if isEmployee() && resource.data.email == request.auth.token.email;
+      allow write: if isOwner();
+    }
 
     // management app data + future-proof prefixes:
     //  o_*  = patient requests (pharmacy, rentals, packages...)  q_* = live public boards (queue)
@@ -126,6 +134,9 @@ service cloud.firestore {
       allow write: if col.matches('pub_.+') && isOwner();
       allow read: if col.matches('m_.+') && canView();
       allow write: if col.matches('m_.+') && isStaff();
+      // each employee sees only their own shifts, leaves, advances and profile, and can request a leave
+      allow read: if col.matches('m_.+') && isEmployee() && resource.data.email == request.auth.token.email;
+      allow create: if col == 'm_leaves' && isEmployee() && request.resource.data.email == request.auth.token.email && request.resource.data.status == '';
       allow read: if canView() && col in ['patients', 'visits', 'payments', 'expenses', 'stock', 'stockMoves', 'staff', 'debts'];
       allow write: if isStaff() && col in ['patients', 'visits', 'payments', 'expenses', 'stock', 'stockMoves', 'staff', 'debts'];
     }
