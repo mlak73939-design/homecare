@@ -4,13 +4,16 @@ service cloud.firestore {
     function signedIn() { return request.auth != null; }
     function isOwner() { return signedIn() && request.auth.token.email == 'mlak73939@gmail.com'; }
     function isStaff() { return signedIn() && request.auth.token.email in ['mlak73939@gmail.com', 'secretary@artohikmat.com']; }
+    // Manar: sees everything, can change nothing
+    function isViewer() { return signedIn() && request.auth.token.email == 'manar@artohikmat.com'; }
+    function canView() { return isStaff() || isViewer(); }
     function isMe(uid) { return signedIn() && request.auth.uid == uid; }
     function isEmployee() { return signedIn() && request.auth.token.email in get(/databases/$(database)/documents/staffcfg/list).data.emails; }
     function untouched(keys) { return !request.resource.data.diff(resource.data).affectedKeys().hasAny(keys); }
 
     // patient profiles (points can only be changed by staff)
     match /users/{uid} {
-      allow read: if isMe(uid) || isStaff();
+      allow read: if isMe(uid) || canView();
       allow create: if isMe(uid) && !('points' in request.resource.data) && !('refRewarded' in request.resource.data) && !('linkedPatientId' in request.resource.data);
       allow update: if isMe(uid) && untouched(['points', 'referredBy', 'refRewarded', 'linkedPatientId']);
       allow update: if isStaff();
@@ -22,16 +25,18 @@ service cloud.firestore {
       allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
       allow read, delete: if signedIn() && resource.data.uid == request.auth.uid;
       allow update: if signedIn() && resource.data.uid == request.auth.uid && request.resource.data.uid == request.auth.uid && untouched(['pointsAwarded']) && (untouched(['status']) || request.resource.data.status == 'cancelled');
-      allow read, update, delete: if isStaff();
+      allow read: if canView();
+      allow update, delete: if isStaff();
       allow read: if isEmployee() && resource.data.nurseEmail == request.auth.token.email;
       allow update: if isEmployee() && resource.data.nurseEmail == request.auth.token.email && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedMs', 'handledBy', 'tracking']);
     }
 
     // chat with reception
     match /chats/{uid} {
-      allow read, write: if isMe(uid) || isStaff();
+      allow read: if isMe(uid) || canView();
+      allow write: if isMe(uid) || isStaff();
       match /messages/{mid} {
-        allow read: if isMe(uid) || isStaff();
+        allow read: if isMe(uid) || canView();
         allow create: if (isMe(uid) && request.resource.data.from == 'user') || (isStaff() && request.resource.data.from == 'staff');
         allow delete: if isMe(uid) || isStaff();
       }
@@ -40,7 +45,8 @@ service cloud.firestore {
     // medical file: results, prescriptions, invoices (patient reads own, staff writes)
     match /records/{id} {
       allow read, delete: if signedIn() && resource.data.uid == request.auth.uid;
-      allow read, write: if isStaff();
+      allow read: if canView();
+      allow write: if isStaff();
     }
 
     // public pages edited by the owner
@@ -53,37 +59,49 @@ service cloud.firestore {
     match /courseRegs/{id} {
       allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
       allow read, delete: if signedIn() && resource.data.uid == request.auth.uid;
-      allow read, update, delete: if isStaff();
+      allow read: if canView();
+      allow update, delete: if isStaff();
     }
     match /jobApps/{id} {
       allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
       allow read, delete: if signedIn() && resource.data.uid == request.auth.uid;
-      allow read, update, delete: if isStaff();
+      allow read: if canView();
+      allow update, delete: if isStaff();
     }
 
     // employees list (emails only; salaries are separate)
     match /staffcfg/{docId} {
-      allow read: if isStaff() || (signedIn() && request.auth.token.email in resource.data.emails);
+      allow read: if canView() || (signedIn() && request.auth.token.email in resource.data.emails);
       allow write: if isOwner();
     }
     // staff attendance by location
     match /attendance/{id} {
       allow create: if isEmployee() && request.resource.data.uid == request.auth.uid;
       allow read: if signedIn() && resource.data.uid == request.auth.uid;
-      allow read, write: if isStaff();
+      allow read: if canView();
+      allow write: if isStaff();
     }
     // nurse live location during a home visit
     match /tracking/{reqId} {
-      allow read: if isStaff() || (signedIn() && resource.data.patientUid == request.auth.uid) || (signedIn() && resource.data.uid == request.auth.uid);
+      allow read: if canView() || (signedIn() && resource.data.patientUid == request.auth.uid) || (signedIn() && resource.data.uid == request.auth.uid);
       allow write: if isStaff() || (isEmployee() && request.resource.data.uid == request.auth.uid);
     }
 
-    // owner-only
-    match /salaries/{id} { allow read, write: if isOwner(); }
+    // devices that logged in to staff accounts (owner can kick them out)
+    match /sessions/{id} {
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid && request.resource.data.revoked == false;
+      allow read: if isOwner() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow update: if signedIn() && resource.data.uid == request.auth.uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastMs', 'device']);
+      allow update, delete: if isOwner();
+    }
+
+    // owner-only (Manar can see)
+    match /salaries/{id} { allow read: if isOwner() || isViewer(); allow write: if isOwner(); }
 
     // management app data
     match /{col}/{id} {
-      allow read, write: if isStaff() && col in ['patients', 'visits', 'payments', 'expenses', 'stock', 'stockMoves', 'staff', 'debts'];
+      allow read: if canView() && col in ['patients', 'visits', 'payments', 'expenses', 'stock', 'stockMoves', 'staff', 'debts'];
+      allow write: if isStaff() && col in ['patients', 'visits', 'payments', 'expenses', 'stock', 'stockMoves', 'staff', 'debts'];
     }
   }
 }
