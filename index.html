@@ -202,7 +202,7 @@ canvas.sig{width:100%;height:170px;border:2px dashed var(--line);border-radius:1
 #tvui footer{text-align:center;padding:14px;font-size:22px;background:#071827}
 .langbar{display:flex;gap:6px;justify-content:center;margin:10px 0}.langbar button{flex:1;border:1px solid var(--line);background:#fff;border-radius:12px;padding:9px 6px;font:inherit;font-weight:700;cursor:pointer;color:var(--ink)}.langbar button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
 body.ltr .backb svg{transform:scaleX(-1)}body.ltr .pres .pi{text-align:left}
-#ringbar{position:fixed;bottom:calc(66px + env(safe-area-inset-bottom));inset-inline:10px;border-radius:16px;z-index:250;background:#c0392b;color:#fff;display:none;align-items:center;gap:8px;padding:10px 12px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.25);animation:rg 1s infinite alternate}#ringbar.on{display:flex}@keyframes rg{from{background:#c0392b}to{background:#8e1b10}}body.ring{padding-bottom:70px}
+#ringbar{position:fixed;bottom:calc(66px + env(safe-area-inset-bottom));inset-inline:10px;border-radius:16px;z-index:250;background:#c0392b;color:#fff;display:none;align-items:center;gap:8px;padding:10px 12px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.25);animation:rg 1s infinite alternate}#ringbar.on{display:flex}#sheet:not(.hide)~#ringbar{display:none}@keyframes rg{from{background:#c0392b}to{background:#8e1b10}}body.ring{padding-bottom:70px}
 #ringbar span{flex:1}#ringbar button{border:0;border-radius:10px;padding:7px 12px;font:inherit;font-weight:800;background:#fff;color:#c0392b;cursor:pointer}#ringbar button.m{background:rgba(255,255,255,.2);color:#fff}
 .svcedit{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:10px 0}
 .svcedit input[type=checkbox]{width:24px;height:24px;min-height:0}
@@ -304,7 +304,7 @@ const OWNER = "mlak73939@gmail.com";
 const SECRETARY = "secretary@artohikmat.com";
 const APPLE_ENABLED = false;   // يتفعل بعد فتح حساب مطوّر آبل
 const PHONE_ENABLED = false;   // يتفعل بعد تفعيل الخطة المدفوعة لرسائل الرمز
-const VERSION = "3.2";
+const VERSION = "3.3";
 
 const ICONS = {
   nurse:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2l4 4M17 7l3-3M19 9l-8.7 8.7a2 2 0 0 1-2.8 0l-1.2-1.2a2 2 0 0 1 0-2.8L15 5M9 11l4 4M5 19l-3 3M14 4l6 6"/></svg>',
@@ -403,7 +403,7 @@ $("sheet").addEventListener("click",e=>{ if(e.target.id==="sheet") closeSheet();
 const svcList = () => (St.config.services||DEFAULT_SERVICES).filter(s=>s.on!==false);
 const svcById = id => (St.config.services||DEFAULT_SERVICES).find(s=>s.id===id);
 const fmtTime = r => { const d=r.createdMs?new Date(r.createdMs):null; return d? d.toLocaleDateString("ar-IQ",{day:"numeric",month:"long"})+" – "+d.toLocaleTimeString("ar-IQ",{hour:"numeric",minute:"2-digit"}) : ""; };
-const VIEWER="manar@artohikmat.com", RO_OK=["close","logout","tvMode","botAsk","copyTopic","setLang","openChat","openP","openTrack","viewFile","recF","reloadP","replay","toLogin","trackAsk","shopCat","back","askF","hT","peEdit"];
+const VIEWER="manar@artohikmat.com", RO_OK=["close","logout","tvMode","botAsk","copyTopic","mapPick","setLang","openChat","openP","openTrack","viewFile","recF","reloadP","replay","toLogin","trackAsk","shopCat","back","askF","hT","peEdit"];
 const roleOf = u => { const e=(u?.email||"").toLowerCase(); return e===OWNER||e===VIEWER?"owner":e===SECRETARY?"secretary":"patient"; };
 /* ---------- login devices log ---------- */
 async function deviceName(){
@@ -759,7 +759,7 @@ function waLink(r){
     `الهاتف: ${r.phone}`,`الموعد المفضّل: ${r.when}`, r.notes?`سبب الزيارة: ${r.notes}`:null].filter(x=>x!==null).join("\n"); return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(m)}`; }
   const msg=[`🩺 طلب خدمة منزلية جديد`,`رقم الطلب: ${r.code}`,``,`الخدمة: ${r.serviceName}`,`الكادر المفضّل: ${r.staffPref}`,
     `المريض: ${r.patientName} – العمر ${r.patientAge} – ${r.patientGender}`, r.forOther?`صاحب الطلب: ${r.accountName}`:null,
-    `الهاتف: ${r.phone}`,`الموعد: ${r.when}`,`العنوان: ${r.landmark}`,`الموقع على الخريطة: https://waze.com/ul?ll=${r.lat},${r.lng}&navigate=yes`,
+    `الهاتف: ${r.phone}`,`الموعد: ${r.when}`,`العنوان: ${r.landmark}`,`الموقع (Google): https://maps.google.com/?q=${r.lat},${r.lng}\nالموقع (Waze): https://waze.com/ul?ll=${r.lat},${r.lng}&navigate=yes`,
     r.notes?`وصف الحالة: ${r.notes}`:null].filter(x=>x!==null).join("\n");
   return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`;
 }
@@ -1145,12 +1145,12 @@ VIEWS.attend = () => { const td=St.att.filter(a=>a.date===today()), last=td[0], 
 VIEWS.myVisits = () => { const L=St.all.filter(r=>!["done","cancelled"].includes(r.status)), DL=(St.deliv||[]).filter(a=>!["done","cancelled"].includes(a.status)); return `${top("زياراتي وتوصيلاتي","المرسلة إلك")}<div class="wrap">
   ${DL.map(a=>{ const K=ASK_KIND[a.kind]||["📦",""]; return `<div class="req" style="border-color:var(--gold)"><div class="h"><b>🛵 توصيل: ${K[1]}</b><small>${agoAr(a.ms)}</small></div><p class="kv"><b>${esc(a.name)}</b> · <a href="tel:${esc(a.phone)}" dir="ltr">${esc(a.phone)}</a></p>
     <p class="kv" style="white-space:pre-wrap">${esc(a.text||a.title||"")}</p><p class="kv">العنوان: <b>${esc(a.address||a.landmark||"")}</b> · ${esc(a.when||"")}</p>
-    <div class="acts">${a.lat?`<a class="btn sm sec" href="https://waze.com/ul?ll=${+a.lat},${+a.lng}&navigate=yes" target="_blank" rel="noopener">${ICONS.pin} ويز</a>`:""}
+    <div class="acts">${a.lat?`<button type="button" class="btn sm sec" data-a="mapPick" data-lat="${+a.lat}" data-lng="${+a.lng}">${ICONS.pin} الموقع</button>`:""}
     ${St.trackWatch?.id===a.id?`<button class="btn sm red" data-a="stopTrack">⏹ أوقف المشاركة</button>`:`<button class="btn sm wa" data-a="startDeliv" data-id="${esc(a.id)}">🛵 انطلقت – شارك موقعي</button>`}
     <button class="btn sm" data-a="delivDone" data-id="${esc(a.id)}">✔ تم التسليم</button></div></div>`; }).join("")}
   ${L.length?L.map(r=>`<div class="req"><div class="h"><b>${esc(r.serviceName)}</b><span class="st ${esc(r.status)}">${STATUS[r.status]||""}</span></div>
     <p class="kv">المريض: <b>${esc(r.patientName)}</b> – ${esc(r.patientAge)} سنة</p><p class="kv">الموعد: <b>${esc(r.when)}</b></p><p class="kv">العنوان: <b>${esc(r.landmark)}</b></p>${r.notes?`<p class="kv">ملاحظات: <b>${esc(r.notes)}</b></p>`:""}
-    <div class="acts"><a class="btn sm" href="tel:${esc(r.phone)}">اتصال</a>${r.lat?`<a class="btn sm sec" href="https://waze.com/ul?ll=${+r.lat},${+r.lng}&navigate=yes" target="_blank" rel="noopener">${ICONS.pin} ويز</a>`:""}
+    <div class="acts"><a class="btn sm" href="tel:${esc(r.phone)}">اتصال</a>${r.lat?`<button type="button" class="btn sm sec" data-a="mapPick" data-lat="${+r.lat}" data-lng="${+r.lng}">${ICONS.pin} الموقع</button>`:""}
     ${St.trackWatch?.id===r.id?`<button class="btn sm red" data-a="stopTrack" data-id="${esc(r.id)}">⏹ وصلت – أوقف المشاركة</button>`:`<button class="btn sm wa" data-a="startTrack" data-id="${esc(r.id)}">🚑 انطلقت – شارك موقعي</button>`}
     <button class="btn sm" data-a="visitDone" data-id="${esc(r.id)}">✔ خلصت الزيارة</button></div></div>`).join(""):`<div class="empty">${ICONS.list}<p>ماكو زيارات مرسلة إلك هسة.</p></div>`}
   ${St.trackWatch?`<p class="small" style="color:var(--ok)">📡 موقعك ينشارك ويا المريض. خلّي التطبيق مفتوح.</p>`:""}</div>`; };
@@ -1220,10 +1220,10 @@ function loadEmpPhones(){ if(St.empPhones) return; St.empPhones={}; getDocs(quer
 const ASK_DEPT={pharmacy:"delivery",shop:"delivery",rental:"delivery",gift:"delivery",package:"other",report:"other",alert:"nursing"};
 function notifyTeam(dept,title,msg){ const c=St.config; if(dept&&dept!=="other") ntfy((c.ntfyDept||{})[dept],title,msg,{prio:5,click:APP_URL,tags:"bell"}); }
 function reqText(r,isAsk,head){ const K=isAsk?(ASK_KIND[r.kind]||["📦",""])[1]:r.serviceName;
-  return `${head}\n${K}${r.code?` (${r.code})`:""}\nالمريض: ${r.patientName||r.name||""}${r.patientAge?` – ${r.patientAge} سنة`:""}\nالهاتف: ${r.phone||""}\nالعنوان: ${r.landmark||r.address||""}\n${r.when?`الموعد: ${r.when}\n`:""}${r.notes||r.text?`المطلوب: ${r.notes||r.text}\n`:""}${r.lat?`الموقع: https://waze.com/ul?ll=${r.lat},${r.lng}&navigate=yes\n`:""}${r.nurseName||r.driverName?`المسؤول: ${r.nurseName||r.driverName}\n`:""}`; }
+  return `${head}\n${K}${r.code?` (${r.code})`:""}\nالمريض: ${r.patientName||r.name||""}${r.patientAge?` – ${r.patientAge} سنة`:""}\nالهاتف: ${r.phone||""}\nالعنوان: ${r.landmark||r.address||""}\n${r.when?`الموعد: ${r.when}\n`:""}${r.notes||r.text?`المطلوب: ${r.notes||r.text}\n`:""}${r.lat?`الموقع (Google): https://maps.google.com/?q=${r.lat},${r.lng}\nالموقع (Waze): https://waze.com/ul?ll=${r.lat},${r.lng}&navigate=yes\n`:""}${r.nurseName||r.driverName?`المسؤول: ${r.nurseName||r.driverName}\n`:""}`; }
 const waGroup = (r,isAsk) => "https://wa.me/?text="+encodeURIComponent(reqText(r,isAsk,"🔔 طلب جديد – مجمع آرتو حكمت الطبي")+"اللي يستلمه يكتب «أستلمه» ويدخل التطبيق ← قسمي");
 function sendToEmployee(e,r,isAsk){ if(!e) return; const K=isAsk?(ASK_KIND[r.kind]||["📦",""])[1]:r.serviceName;
-  const txt=`🔔 طلب جديد إلك من مجمع آرتو حكمت الطبي\n${K}\nالمريض: ${r.patientName||r.name||""}${r.patientAge?` – ${r.patientAge} سنة`:""}\nالهاتف: ${r.phone||""}\nالعنوان: ${r.landmark||r.address||""}\n${r.when?`الموعد: ${r.when}\n`:""}${r.notes||r.text?`المطلوب: ${r.notes||r.text}\n`:""}${r.lat?`الموقع: https://waze.com/ul?ll=${r.lat},${r.lng}&navigate=yes\n`:""}افتح التطبيق ← زياراتي`;
+  const txt=`🔔 طلب جديد إلك من مجمع آرتو حكمت الطبي\n${K}\nالمريض: ${r.patientName||r.name||""}${r.patientAge?` – ${r.patientAge} سنة`:""}\nالهاتف: ${r.phone||""}\nالعنوان: ${r.landmark||r.address||""}\n${r.when?`الموعد: ${r.when}\n`:""}${r.notes||r.text?`المطلوب: ${r.notes||r.text}\n`:""}${r.lat?`الموقع (Google): https://maps.google.com/?q=${r.lat},${r.lng}\nالموقع (Waze): https://waze.com/ul?ll=${r.lat},${r.lng}&navigate=yes\n`:""}افتح التطبيق ← زياراتي`;
   ntfy(e.ntfy,"طلب جديد إلك: "+K,`${r.patientName||r.name||""} – ${r.landmark||r.address||""}`,{prio:5,click:APP_URL,tags:"ambulance"});
   const ph=empPhone(e); if(ph){ const w=window.open(`https://wa.me/964${ph.replace(/^0/,"")}?text=${encodeURIComponent(txt)}`,"_blank"); if(!w) toast("اسمح بفتح الواتساب"); } else toast(`ماكو رقم لـ${e.name}، ضيفه من الموظفين حتى ينرسل بالواتساب`,4500); }
 
@@ -1236,7 +1236,7 @@ VIEWS.deptReqs = () => { const L=St.deptReqs||[], t0=new Date(today()).getTime()
     ${r.type!=="clinic"?`<p class="kv">العنوان: <b>${esc(r.landmark||"")}</b></p>`:""}${r.notes?`<p class="kv">المطلوب: <b>${esc(r.notes)}</b></p>`:""}
     ${r.nurseName?`<p class="kv">مستلمه: <b>${esc(r.nurseName)}</b></p>`:""}
     <div class="acts"><a class="btn sm" href="tel:${esc(r.phone)}">اتصال</a><a class="btn sm wa" href="${esc(waTo(r.phone))}" target="_blank" rel="noopener">${ICONS.wa} واتساب</a>
-    ${r.lat?`<a class="btn sm sec" href="https://waze.com/ul?ll=${+r.lat},${+r.lng}&navigate=yes" target="_blank" rel="noopener">${ICONS.pin} الخريطة</a>`:""}
+    ${r.lat?`<button type="button" class="btn sm sec" data-a="mapPick" data-lat="${+r.lat}" data-lng="${+r.lng}">${ICONS.pin} الموقع</button>`:""}
     ${!r.nurseEmail&&!["done","cancelled"].includes(r.status)?`<button class="btn sm" data-a="takeReq" data-id="${esc(r.id)}">✋ أستلمه</button>`:""}</div></div>`).join("")||`<div class="empty">${ICONS.list}<p>ماكو طلبات هنا.</p></div>`}
   <p class="small">لمن تستلم طلب، يروح لـ«زياراتي» حتى تشارك موقعك وتكتب التقرير.</p></div>`; };
 
@@ -1565,7 +1565,7 @@ VIEWS.tools = () => `${top("أدوات وتعليمات صحية")}<div class="w
     <div class="rd"><span>سكر تراكمي HbA1c</span><b class="ok">ما يحتاج صيام</b></div><div class="rd"><span>وظائف كلى وكبد</span><b>يفضّل صيام 8 ساعات</b></div>
     <div class="rd"><span>هرمونات الغدة الدرقية</span><b class="ok">الصبح، بدون صيام</b></div><div class="rd"><span>فحص الإدرار</span><b>أول إدرار الصبح، منتصف الجريان</b></div>
     <p class="kv" style="margin-top:6px">أثناء الصيام تكدر تشرب ماي عادي. لا توكف أدويتك بدون ما تسأل طبيبك، وكلّنا إذا تاخذ أدوية تمييع الدم.</p></div>
-  <div class="card"><b>📍 الوصول للمجمع</b>${St.config.clinicLat?`<a class="btn sec" href="https://maps.google.com/?q=${+St.config.clinicLat},${+St.config.clinicLng}" target="_blank" rel="noopener">${ICONS.pin} افتح الطريق بالخريطة</a>`:`<p class="kv">اتصل بينا ونوصفلك الطريق: 07880001013</p>`}</div>
+  <div class="card"><b>📍 الوصول للمجمع</b>${St.config.clinicLat?`<button type="button" class="btn sec" data-a="mapPick" data-lat="${+St.config.clinicLat}" data-lng="${+St.config.clinicLng}">${ICONS.pin} افتح الطريق بالخريطة</button>`:`<p class="kv">اتصل بينا ونوصفلك الطريق: 07880001013</p>`}</div>
   <div class="card"><b>👁️ الشاشة</b><div class="acts"><button class="btn sm sec" data-a="bigFont">${document.documentElement.classList.contains("big")?"خط عادي":"🔠 خط كبير"}</button><button class="btn sm sec" data-a="darkMode">${document.documentElement.classList.contains("dark")?"☀️ وضع نهاري":"🌙 وضع ليلي"}</button></div></div>
   <button class="btn line" data-go="hub">رجوع</button></div>`;
 
@@ -1595,7 +1595,7 @@ VIEWS.asksStaff = () => { const f=St.arg?.f||"new", L=(St.asks||[]).filter(a=>f=
     ${a.toName?`<p class="kv">للشخص: ${esc(a.toName)} <span dir="ltr">${esc(a.toPhone)}</span></p>`:""}${a.address?`<p class="kv">العنوان: ${esc(a.address)} · ${esc(a.when||"")}</p>`:""}${a.repeat?`<p class="kv" style="color:var(--warn)">🔁 أدوية دائمة – ذكّروه كل شهر</p>`:""}
     ${a.photo?`<img class="att" src="${a.photo}" alt="روشتة" style="width:100%;border-radius:12px;margin-top:8px">`:""}
     <div class="acts">${St.ro?"":`<a class="btn sm wa" style="background:#075e54" href="${esc(waGroup(a,true))}" target="_blank" rel="noopener">${ICONS.wa} للجروب</a>`}<a class="btn sm" href="tel:${esc(a.phone)}">اتصال</a><a class="btn sm wa" target="_blank" rel="noopener" href="${esc(waTo(a.phone,`مرحبًا ${a.name||""} 🌷 بخصوص طلبك (${K[1]}) من مجمع آرتو حكمت الطبي:`))}">${ICONS.wa} واتساب</a>
-      ${a.lat?`<a class="btn sm sec" target="_blank" rel="noopener" href="https://waze.com/ul?ll=${+a.lat},${+a.lng}&navigate=yes">${ICONS.pin} ويز</a>`:""}
+      ${a.lat?`<button type="button" class="btn sm sec" data-a="mapPick" data-lat="${+a.lat}" data-lng="${+a.lng}">${ICONS.pin} الموقع</button>`:""}
       ${["shop","pharmacy","rental"].includes(a.kind)&&St.emp.list.length?`<select data-driver="${esc(a.id)}" style="width:auto;min-height:38px;padding:4px 10px"><option value="">🛵 المندوب…</option>${St.emp.list.map(e=>`<option value="${esc(e.email)}" ${a.driverEmail===e.email?"selected":""}>${esc(e.name)}</option>`).join("")}</select>`:""}
       ${a.tracking&&a.status!=="done"?`<button class="btn sm wa" data-a="trackAsk" data-id="${esc(a.id)}">📍 مكان المندوب</button>`:""}
       <select data-askst="${esc(a.id)}" style="width:auto;min-height:38px;padding:4px 10px">${Object.entries(ASK_ST).map(([k,n])=>`<option value="${k}" ${a.status===k?"selected":""}>${n}</option>`).join("")}</select>
@@ -1767,7 +1767,7 @@ VIEWS.staff = () => { const rated=St.all.filter(r=>r.rating), avg=rated.length?(
     <div class="acts"><a class="btn sm" href="tel:${esc(r.phone)}">اتصال</a>
       <a class="btn sm wa" href="https://wa.me/964${esc(String(r.phone||"").replace(/^0/,""))}" target="_blank" rel="noopener">${ICONS.wa} واتساب</a>${St.ro?"":`<a class="btn sm wa" style="background:#075e54" href="${esc(waGroup(r,false))}" target="_blank" rel="noopener">${ICONS.wa} للجروب</a>`}
       ${["new","contacted"].includes(r.status)?`<a class="btn sm sec" href="${esc(remindLink(r))}" target="_blank" rel="noopener">⏰ تذكير بالموعد</a>`:""}
-      ${r.lat?`<a class="btn sm sec" href="https://waze.com/ul?ll=${+r.lat},${+r.lng}&navigate=yes" target="_blank" rel="noopener">${ICONS.pin} ويز</a>`:""}
+      ${r.lat?`<button type="button" class="btn sm sec" data-a="mapPick" data-lat="${+r.lat}" data-lng="${+r.lng}">${ICONS.pin} الموقع</button>`:""}
       ${r.type!=="clinic"&&St.emp.list.length?`<select data-nurse="${esc(r.id)}" style="width:auto;min-height:38px;padding:4px 10px"><option value="">👩‍⚕️ الكادر…</option>${St.emp.list.map(e=>`<option value="${esc(e.email)}" ${r.nurseEmail===e.email?"selected":""}>${esc(e.name)}</option>`).join("")}</select>`:""}
       ${r.tracking&&r.status!=="done"?`<button class="btn sm wa" data-a="openTrack" data-id="${esc(r.id)}">📍 مكان الكادر</button>`:""}
       ${r.visitNote||r.signature?`<button class="btn sm line" data-a="showVisit" data-id="${esc(r.id)}">📝 تقرير الزيارة</button>`:""}
@@ -1996,6 +1996,10 @@ const A = {
   salDel:async d=>{ if(!confirm("تحذف هذا السجل؟")) return; try{ await deleteDoc(doc(db,"salaries",d.id)); St.inbox.L=St.inbox.L.filter(x=>x.id!==d.id); render(); }catch(e){ toast("ما انحذف: "+e.code); } },
   albDel:async d=>{ if(!confirm("تحذفها من الألبوم؟")) return; try{ await deleteDoc(doc(db,"album",d.id)); St.album=St.album.filter(x=>x.id!==d.id); render(); }catch(e){ toast("ما انحذف: "+e.code); } },
   hT:d=>go("health",{t:d.k},true),
+  mapPick:d=>{ const la=+d.lat, ln=+d.lng; if(!isFinite(la)||!isFinite(ln)) return; const last=localStorage.getItem("mapApp")||"";
+    const apps=[["google","🗺️ خرائط Google",`https://www.google.com/maps/search/?api=1&query=${la},${ln}`],["waze","🚗 Waze",`https://waze.com/ul?ll=${la},${ln}&navigate=yes`],["apple","🍎 خرائط آبل",`https://maps.apple.com/?daddr=${la},${ln}`]].sort((a,b)=>(b[0]===last)-(a[0]===last));
+    sheet(`<h2>📍 افتح الموقع بـ…</h2>${apps.map(([k,n,u])=>`<a class="btn ${k===last?"":"sec"}" style="margin-bottom:8px" href="${esc(u)}" target="_blank" rel="noopener" data-map="${k}">${n}${k===last?" (آخر اختيار)":""}</a>`).join("")}<button class="btn line" data-a="close">إلغاء</button>`);
+    document.querySelectorAll("#sheetIn [data-map]").forEach(a=>a.addEventListener("click",()=>{ try{ localStorage.setItem("mapApp",a.dataset.map); }catch(e){} setTimeout(()=>$("sheet").classList.add("hide"),300); })); },
   ringOpen:()=>{ const nr=(St.all||[]).some(r=>r.status==="new"); go(nr?"staff":"asksStaff",nr?null:{f:"new"}); },
   ringMute:()=>{ RING.muteUntil=Date.now()+5*60000; ringCheck(); toast("🔕 انسكت الرنين 5 دقائق"); },
   copyTopic:d=>{ if(!d.t) return; navigator.clipboard?.writeText(d.t).then(()=>toast("انسخ ✔ الصقه بتطبيق ntfy")).catch(()=>toast(d.t,6000)); },
