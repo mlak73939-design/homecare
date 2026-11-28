@@ -302,7 +302,7 @@ const OWNER = "mlak73939@gmail.com";
 const SECRETARY = "secretary@artohikmat.com";
 const APPLE_ENABLED = false;   // يتفعل بعد فتح حساب مطوّر آبل
 const PHONE_ENABLED = false;   // يتفعل بعد تفعيل الخطة المدفوعة لرسائل الرمز
-const VERSION = "2.7";
+const VERSION = "2.8";
 
 const ICONS = {
   nurse:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2l4 4M17 7l3-3M19 9l-8.7 8.7a2 2 0 0 1-2.8 0l-1.2-1.2a2 2 0 0 1 0-2.8L15 5M9 11l4 4M5 19l-3 3M14 4l6 6"/></svg>',
@@ -631,6 +631,7 @@ VIEWS.email.after = () => { $("ef").onsubmit=async e=>{ e.preventDefault(); cons
 /* ---------- profile ---------- */
 VIEWS.profile = () => { const p=St.profile||{}, first=St.arg?.first; return `${top(first?"أهلاً بيك 👋":"معلوماتي", first?"كمّل معلوماتك حتى نكدر نخدمك":"")}
 <div class="wrap"><form id="pf" class="card">
+  ${photoPick("pPh",p.photo)}<p class="hint" style="text-align:center;margin-top:0">صورتك الشخصية * – تساعد الكادر يتعرف عليك وقت الزيارة</p>
   <label>الاسم الكامل *<input id="pName" value="${esc(p.name||St.user?.displayName||"")}" autocomplete="name" required></label>
   <div class="row"><label>العمر *<input id="pAge" inputmode="numeric" value="${esc(p.age||"")}" required></label>
   <label>الجنس *<select id="pGender"><option value="">اختار</option>${["أنثى","ذكر"].map(g=>`<option ${p.gender===g?"selected":""}>${g}</option>`).join("")}</select></label></div>
@@ -648,11 +649,13 @@ VIEWS.profile = () => { const p=St.profile||{}, first=St.arg?.first; return `${t
   ${first?`<button type="button" class="link" data-a="logout" style="display:block;margin:10px auto 0">خروج</button>`:`<button type="button" class="btn line" data-go="account">رجوع</button>`}
 </form></div>`; };
 VIEWS.profile.after = () => {
-  const p=St.profile||{}; let pos = p.lat ? {lat:p.lat,lng:p.lng} : null;
+  const p=St.profile||{}; let pos = p.lat ? {lat:p.lat,lng:p.lng} : null, photo=p.photo||"";
+  bindPhoto("pPh",x=>photo=x,200,22000);
   mountMap("map",pos,np=>pos=np);
   $("gps").onclick=()=>locate(np=>{ pos=np; const b=$("map"); if(b&&b._setPos) b._setPos(np,18); else mountMap("map",pos,x=>pos=x); });
   $("pf").onsubmit=async e=>{ e.preventDefault(); const err=$("perr"); err.textContent="";
     const age=+digits(val("pAge")), phone=digits(val("pPhone")), first=St.arg?.first;
+    if(!photo) return err.textContent="ضيف صورتك الشخصية (صوّر أو اختار من الاستوديو)";
     if(!val("pName")) return err.textContent="اكتب اسمك الكامل";
     if(!(age>=18&&age<=110)) return err.textContent="العمر لازم يكون بين 18 و110 (صاحب الحساب لازم يكون بالغ)";
     if(!val("pGender")) return err.textContent="اختار الجنس";
@@ -660,7 +663,7 @@ VIEWS.profile.after = () => {
     if(!val("pLand")) return err.textContent="اكتب المنطقة وأقرب نقطة دالة";
     if(!pos) return err.textContent="حدد موقع البيت على الخريطة أو اضغط «استخدم موقعي الحالي»";
     if(first && !($("c1").checked && $("c2").checked)) return err.textContent="لازم توافق على الشرطين حتى تكمل";
-    const data={name:val("pName"),age,gender:val("pGender"),phone,landmark:val("pLand"),lat:pos.lat,lng:pos.lng,email:St.user.email||"",
+    const data={photo,name:val("pName"),age,gender:val("pGender"),phone,landmark:val("pLand"),lat:pos.lat,lng:pos.lng,email:St.user.email||"",
       consent:true,consentAt:p.consentAt||new Date().toISOString(),updatedAt:serverTimestamp(),refCode:myRefCode()};
     if(first){ const rc=(val("pRef")||"").toUpperCase().replace(/[^A-Z0-9]/g,""); if(rc && rc!==myRefCode()) data.referredBy=rc; }
     try{ await setDoc(doc(db,"users",St.user.uid),data,{merge:true}); St.profile={...p,...data}; toast("انحفظت معلوماتك"); go(first?"home":"account"); }
@@ -684,6 +687,7 @@ VIEWS.home = () => { const p=St.profile||{}; return `${top("أهلاً "+esc((p.
   </div>
   ${activeOffers()[0]?`<div class="offer" data-go="offers" role="button"><b>🎁 ${esc(activeOffers()[0].title)}</b><div>${esc(activeOffers()[0].body||"")}</div></div>`:""}
   ${(St.config.tips||[])[0]?`<div class="tip"><b>💡 ${esc(St.config.tips[0].title)}</b>${esc(St.config.tips[0].body||"")}</div>`:""}
+  ${St.role==="patient"&&St.profile&&!St.profile.photo?`<div class="card" style="border:2px solid var(--gold);cursor:pointer" data-a="editProfile">📷 <b>ضيف صورتك الشخصية</b><p class="kv" style="margin:4px 0 0">صارت مطلوبة حتى يتعرف عليك الكادر وقت الزيارة. اضغط هنا.</p></div>`:""}
   <button class="hubbtn" data-go="assistant" style="background:linear-gradient(135deg,#0f6b5c,#1faa8a)">${ICONS.bot}<span>اسأل المساعد 🤖<small>أوقات الدوام · الصيام قبل التحليل · الخدمات · الحجز… جواب فوري</small></span></button>
   <button class="hubbtn" data-go="hub">${ICONS.heart2}<span>خدماتي الصحية<small>سجل صحتي · الصيدلية · عائلتي · بطاقتي · الحمل · الباقات وأكثر</small></span></button>
   ${queueCard()}
@@ -993,7 +997,7 @@ const candsHtml = a => a.cands.length ? `لكيت ملف بنفس رقم اله�
 VIEWS.pfile = () => { const a=St.arg||{}, u=a.u||{}, R=a.recs, d=St.recDraft||{type:"lab",date:today(),items:[{name:"",price:""}],meds:[{name:"",dose:"",count:"2",days:"7"}]}; St.recDraft=d;
   const opt=(k,n)=>`<option value="${k}" ${d.type===k?"selected":""}>${n}</option>`;
   return `${top(esc(u.name||"مريض"),`<span dir="ltr">${esc(u.phone||"")}</span>`)}<div class="wrap">
-  <div class="card"><p class="kv">العمر: <b>${esc(u.age||"")}</b> · ${esc(u.gender||"")} · نقاطه: <b>${+u.points||0}</b>${u.blood?` · فصيلة <b>${esc(u.blood)}</b>`:""}</p><p class="kv">العنوان: <b>${esc(u.landmark||"")}</b></p>
+  <div class="card">${u.photo?`<img src="${u.photo}" style="width:80px;height:80px;border-radius:50%;object-fit:cover;float:left;border:3px solid var(--gold)">`:""}<p class="kv">العمر: <b>${esc(u.age||"")}</b> · ${esc(u.gender||"")} · نقاطه: <b>${+u.points||0}</b>${u.blood?` · فصيلة <b>${esc(u.blood)}</b>`:""}</p><p class="kv">العنوان: <b>${esc(u.landmark||"")}</b></p>
     ${u.allergies?`<p class="kv" style="color:var(--bad)">⚠️ حساسية: <b>${esc(u.allergies)}</b></p>`:""}${u.chronic?`<p class="kv">أمراض مزمنة: <b>${esc(u.chronic)}</b></p>`:""}${u.chronicMeds?`<p class="kv">أدوية دائمة: <b>${esc(u.chronicMeds)}</b></p>`:""}${u.emergPhone?`<p class="kv">للطوارئ: ${esc(u.emergName||"")} <a href="tel:${esc(u.emergPhone)}" dir="ltr">${esc(u.emergPhone)}</a></p>`:""}
     <div id="pHealth"></div>
     <div style="margin-top:10px;font-weight:700">🔗 ربط بملفه بتطبيق الإدارة</div>
@@ -1108,8 +1112,7 @@ const distM=(a,b,c,d)=>{ const R=6371000,t=x=>x*Math.PI/180,dl=t(c-a),dn=t(d-b),
 /* ---------- employee: attendance & visits ---------- */
 const hm = ms => new Date(ms).toLocaleTimeString("ar-IQ",{hour:"numeric",minute:"2-digit"});
 VIEWS.empProfile = () => { const P=St.empProf||{}, D=St.epDraft||(St.epDraft={photo:P.photo||""}); return `${top("ملفي كموظف","سجّل معلوماتك حتى تكمل")}<div class="wrap"><form id="epf" class="card">
-  <div style="text-align:center">${D.photo?`<img src="${D.photo}" style="width:120px;height:120px;border-radius:50%;object-fit:cover;border:3px solid var(--gold)">`:`<div style="width:120px;height:120px;border-radius:50%;background:var(--pri2);display:grid;place-items:center;font-size:48px;margin:auto">👤</div>`}
-  <label class="btn sec" style="margin-top:10px;display:inline-flex">📷 صورتي<input id="epImg" type="file" accept="image/*" capture="user" style="display:none"></label></div>
+  ${photoPick("epPh",D.photo)}
   <label>الاسم الكامل *<input id="epN" value="${esc(P.name||St.me?.name||"")}"></label>
   <label>رقم الهاتف *<input id="epP" dir="ltr" inputmode="tel" placeholder="07XXXXXXXXX" value="${esc(P.phone||St.me?.phone||"")}"></label>
   <label>تاريخ الميلاد *<input id="epD" type="date" max="${today()}" value="${esc(P.dob||"")}"></label>
@@ -1117,7 +1120,7 @@ VIEWS.empProfile = () => { const P=St.empProf||{}, D=St.epDraft||(St.epDraft={ph
   <div class="err" id="eperr"></div><button class="btn" type="submit">حفظ والمتابعة</button></form>
   <p class="small">معلوماتك يشوفها صاحب المجمع والإدارة بس.</p></div>`; };
 VIEWS.empProfile.after = () => { const D=St.epDraft;
-  $("epImg").onchange=()=>shrinkImg($("epImg").files[0],320,60000).then(x=>{ D.photo=x; D.n=val("epN"); D.p=val("epP"); D.d=val("epD"); render(); setTimeout(()=>{ if(D.n) $("epN").value=D.n; if(D.p) $("epP").value=D.p; if(D.d) $("epD").value=D.d; },0); }).catch(()=>$("eperr").textContent="ما كدرت أقرأ الصورة");
+  bindPhoto("epPh",x=>D.photo=x);
   $("epf").onsubmit=async e=>{ e.preventDefault(); const n=val("epN"), ph=digits(val("epP")), dob=val("epD");
     if(!D.photo) return $("eperr").textContent="ضيف صورتك"; if(n.length<3) return $("eperr").textContent="اكتب اسمك الكامل"; if(!/^07\d{9}$/.test(ph)) return $("eperr").textContent="رقم الهاتف لازم يبدي بـ07 ويكون 11 رقم"; if(!dob) return $("eperr").textContent="اختار تاريخ ميلادك";
     const data={empProfile:true,email:(St.user.email||"").toLowerCase(),name:n,phone:ph,dob,photo:D.photo,empId:St.me?.empId||"",updatedMs:Date.now()};
@@ -1159,6 +1162,11 @@ let seeding=false;
 async function seedEmployees(d){ if(seeding) return; const done=d.seeded||[], list=[...(d.list||[])]; const add=SEED_EMP.filter(e=>!done.includes(e.email)&&!list.some(x=>x.email===e.email)); const mark=SEED_EMP.map(e=>e.email).filter(e=>!done.includes(e)); if(!mark.length) return;
   seeding=true; let mx=Math.max(0,...list.map(e=>+String(e.empId||"").replace(/\D/g,"")||0)); add.forEach(e=>list.push({...e,phone:"",empId:"E"+String(++mx).padStart(3,"0")}));
   try{ await setDoc(doc(db,"staffcfg","list"),{list,emails:list.map(e=>e.email),depts:Object.fromEntries(list.map(e=>[e.email,e.dept||"other"])),seeded:[...done,...mark],updatedMs:Date.now()}); if(add.length) toast("انضاف للموظفين: "+add.map(e=>e.name).join("، ")+" ✔",4000); }catch(e){} seeding=false; }
+
+/* ---------- photo picker: camera or gallery ---------- */
+const photoPick = (id,cur,size=120) => `<div style="text-align:center" class="ppk">${cur?`<img id="${id}Prev" src="${cur}" style="width:${size}px;height:${size}px;border-radius:50%;object-fit:cover;border:3px solid var(--gold)">`:`<div id="${id}Prev" style="width:${size}px;height:${size}px;border-radius:50%;background:var(--pri2);display:grid;place-items:center;font-size:${Math.round(size*.4)}px;margin:auto">👤</div>`}
+  <div class="acts" style="justify-content:center"><label class="btn sm sec">📷 صوّر هسة<input id="${id}Cam" type="file" accept="image/*" capture="user" style="display:none"></label><label class="btn sm sec">🖼️ من الاستوديو<input id="${id}Gal" type="file" accept="image/*" style="display:none"></label></div></div>`;
+function bindPhoto(id,onImg,M=320,max=60000){ [id+"Cam",id+"Gal"].forEach(k=>{ const i=$(k); if(i) i.onchange=()=>shrinkImg(i.files[0],M,max).then(x=>{ const pv=$(id+"Prev"); if(pv){ pv.outerHTML=`<img id="${id}Prev" src="${x}" style="width:${pv.offsetWidth||120}px;height:${pv.offsetWidth||120}px;border-radius:50%;object-fit:cover;border:3px solid var(--gold)">`; } onImg(x); }).catch(()=>toast("ما كدرت أقرأ الصورة")); }); }
 
 /* ---------- employee: department requests ---------- */
 VIEWS.deptReqs = () => { const L=St.deptReqs||[], t0=new Date(today()).getTime(), f=St.arg?.f||"open", F=L.filter(r=>f==="all"||(f==="open"?!["done","cancelled"].includes(r.status):r.status===f));
@@ -1222,11 +1230,16 @@ VIEWS.employees = () => { const L=St.empDraft||(St.empDraft=JSON.parse(JSON.stri
     <p class="hint">إنت داخل المجمع؟ اضغط الزر حتى ينحفظ موقعك الحالي كموقع المجمع.</p><button class="btn sec" data-a="setClinicLoc">📍 موقعي الحالي هو موقع المجمع</button>
     <label>المسافة المسموحة للحضور (متر)<input id="attR" inputmode="numeric" value="${+c.attRadius}"></label></div>
   <div class="card"><b>الموظفين</b><p class="hint">كل موظف يسجّل دخول بالتطبيق بنفس الإيميل المكتوب هنا (Google أو إيميل وكلمة سر)، ويطلعله تسجيل الحضور وزياراته بدل صفحة المرضى.</p>
-  ${L.map((e,i)=>`<div class="ed"><button type="button" class="rm" data-a="empDel" data-i="${i}" aria-label="حذف">${ICONS.trash}</button><input data-e="${i}.name" value="${esc(e.name)}" placeholder="الاسم" style="width:calc(100% - 44px)"><input data-e="${i}.email" value="${esc(e.email)}" placeholder="الإيميل" dir="ltr" inputmode="email"><div class="row"><input data-e="${i}.job" value="${esc(e.job||"")}" placeholder="العمل، مثال: ممرضة"><input data-e="${i}.phone" value="${esc(e.phone||"")}" placeholder="رقم الهاتف" dir="ltr" inputmode="tel"></div>
+  ${L.map((e,i)=>`<div class="ed"><button type="button" class="rm" data-a="empDel" data-i="${i}" aria-label="حذف">${ICONS.trash}</button>
+    ${e.email?`<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">${(St.empPhotos||{})[e.email]?`<img src="${St.empPhotos[e.email]}" style="width:54px;height:54px;border-radius:50%;object-fit:cover;border:2px solid var(--gold)">`:`<span style="width:54px;height:54px;border-radius:50%;background:var(--pri2);display:grid;place-items:center;font-size:24px">👤</span>`}
+      <label class="btn sm sec">📷 صوّر<input type="file" accept="image/*" capture="environment" data-ephoto="${esc(e.email)}" style="display:none"></label><label class="btn sm sec">🖼️ الاستوديو<input type="file" accept="image/*" data-ephoto="${esc(e.email)}" style="display:none"></label></div>`:""}<input data-e="${i}.name" value="${esc(e.name)}" placeholder="الاسم" style="width:calc(100% - 44px)"><input data-e="${i}.email" value="${esc(e.email)}" placeholder="الإيميل" dir="ltr" inputmode="email"><div class="row"><input data-e="${i}.job" value="${esc(e.job||"")}" placeholder="العمل، مثال: ممرضة"><input data-e="${i}.phone" value="${esc(e.phone||"")}" placeholder="رقم الهاتف" dir="ltr" inputmode="tel"></div>
     <div class="row" style="align-items:center"><label style="margin:0">القسم (يشوف كل طلباته)<select data-e="${i}.dept">${Object.entries(DEPTS).map(([k,n])=>`<option value="${k}" ${(e.dept||"other")===k?"selected":""}>${n}</option>`).join("")}</select></label><span class="lk" style="font-size:14px">🆔 ${esc(e.empId||"يتولد بعد الحفظ")}</span></div></div>`).join("")}
   <button class="btn sec" data-a="empAdd">+ إضافة موظف</button></div>
   <div class="err" id="eerr"></div><button class="btn" data-a="empSave">حفظ</button><button class="btn line" data-go="more">رجوع</button></div>`; };
-VIEWS.employees.after = () => { $("app").oninput=$("app").onchange=e=>{ const f=e.target.dataset?.e; if(!f||!St.empDraft) return; const [i,k]=f.split("."); St.empDraft[+i][k]=e.target.value; }; };
+VIEWS.employees.after = () => {
+  if(!St.empPhotos){ St.empPhotos={}; Promise.all([getDocs(collection(db,"m_emp")).catch(()=>({docs:[]})),getDocs(query(collection(db,"users"),where("empProfile","==",true))).catch(()=>({docs:[]}))]).then(([a,b])=>{ b.docs.forEach(d=>{ const x=d.data(); if(x.email&&x.photo) St.empPhotos[x.email]=x.photo; }); a.docs.forEach(d=>{ const x=d.data(); if(x.photo) St.empPhotos[d.id]=x.photo; }); if(St.view==="employees") render(); }); }
+  document.querySelectorAll("[data-ephoto]").forEach(inp=>inp.onchange=()=>shrinkImg(inp.files[0],320,60000).then(async x=>{ const em=inp.dataset.ephoto; try{ await setDoc(doc(db,"m_emp",em),{email:em,photo:x,ms:Date.now()},{merge:true}); St.empPhotos[em]=x; toast("انحفظت الصورة ✔"); render(); }catch(err){ toast("ما انحفظت: "+err.code); } }).catch(()=>toast("ما كدرت أقرأ الصورة")));
+  $("app").oninput=$("app").onchange=e=>{ const f=e.target.dataset?.e; if(!f||!St.empDraft) return; const [i,k]=f.split("."); St.empDraft[+i][k]=e.target.value; }; };
 
 VIEWS.salaries = () => { const L=inboxOf("salaries"), m=St.salMonth||today().slice(0,7), att=St.salAtt||[]; if(L===null) return `${top("الرواتب")}<div class="wrap"><div class="empty">ديحمّل…</div></div>`;
   const S=attSummary(att,m), base=St.salBase||{};
@@ -1669,6 +1682,7 @@ VIEWS.account = () => { const p=St.profile||{}, staff=St.role!=="patient"; retur
   <a class="btn line" href="https://wa.me/${WHATSAPP}" target="_blank" rel="noopener">${ICONS.wa} تواصل ويانا على واتساب</a>
   <div style="margin-top:10px">${socialBox()}</div>
   <button class="btn line" data-a="suggest">${ICONS.bulb} اقترح ميزة للتطبيق</button>
+  ${St.role==="patient"&&p.photo?`<div style="text-align:center;margin-bottom:8px"><img src="${p.photo}" style="width:84px;height:84px;border-radius:50%;object-fit:cover;border:3px solid var(--gold)"></div>`:""}
   ${St.role==="employee"?`<button class="btn sec" data-go="empProfile">👤 تعديل ملفي (الصورة، الرقم، المواليد)</button>`:""}
   ${staff?`<button class="btn line" data-go="guide">${ICONS.help} دليل الاستخدام</button>`:`<button class="btn line" data-go="tools">👁️ خط كبير / وضع ليلي</button>`}
   <div style="margin:10px 0 4px;font-weight:700">🌐 اللغة · Language · زمان</div>${langBar()}
