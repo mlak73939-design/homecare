@@ -302,7 +302,7 @@ const OWNER = "mlak73939@gmail.com";
 const SECRETARY = "secretary@artohikmat.com";
 const APPLE_ENABLED = false;   // يتفعل بعد فتح حساب مطوّر آبل
 const PHONE_ENABLED = false;   // يتفعل بعد تفعيل الخطة المدفوعة لرسائل الرمز
-const VERSION = "2.8.1";
+const VERSION = "2.8.2";
 
 const ICONS = {
   nurse:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2l4 4M17 7l3-3M19 9l-8.7 8.7a2 2 0 0 1-2.8 0l-1.2-1.2a2 2 0 0 1 0-2.8L15 5M9 11l4 4M5 19l-3 3M14 4l6 6"/></svg>',
@@ -1159,7 +1159,7 @@ function stopTrack(silent){ const t=St.trackWatch; if(!t) return; navigator.geol
 /* ---------- employees the owner asked Claude to add (added once, on the owner's next login) ---------- */
 const SEED_EMP=[{name:"زهراء",email:"zahraalafta@gmail.com",job:"محللة",dept:"lab"}];
 let seeding=false;
-const SEED_FIX=[{email:"zahraalafta@gmail.com",name:"زهراء سعد"}];
+const SEED_FIX=[{email:"zahraalafta@gmail.com",name:"زهراء"}];
 async function seedEmployees(d){ if(seeding) return; const done=d.seeded||[], list=[...(d.list||[])]; const add=SEED_EMP.filter(e=>!done.includes(e.email)&&!list.some(x=>x.email===e.email)); const mark=SEED_EMP.map(e=>e.email).filter(e=>!done.includes(e));
   const fixes=SEED_FIX.filter(f=>!done.includes("fix:"+f.email+":"+f.name)); fixes.forEach(f=>{ const x=list.find(e=>e.email===f.email); if(x) x.name=f.name; }); fixes.forEach(f=>mark.push("fix:"+f.email+":"+f.name)); if(!mark.length) return;
   seeding=true; let mx=Math.max(0,...list.map(e=>+String(e.empId||"").replace(/\D/g,"")||0)); add.forEach(e=>list.push({...e,phone:"",empId:"E"+String(++mx).padStart(3,"0")}));
