@@ -302,7 +302,7 @@ const OWNER = "mlak73939@gmail.com";
 const SECRETARY = "secretary@artohikmat.com";
 const APPLE_ENABLED = false;   // يتفعل بعد فتح حساب مطوّر آبل
 const PHONE_ENABLED = false;   // يتفعل بعد تفعيل الخطة المدفوعة لرسائل الرمز
-const VERSION = "2.8.4";
+const VERSION = "2.9";
 
 const ICONS = {
   nurse:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2l4 4M17 7l3-3M19 9l-8.7 8.7a2 2 0 0 1-2.8 0l-1.2-1.2a2 2 0 0 1 0-2.8L15 5M9 11l4 4M5 19l-3 3M14 4l6 6"/></svg>',
@@ -379,7 +379,7 @@ const DEFAULT_DOCTORS = [{name:"د. فليح حسن طخاخ",spec:"",hours:"",p
 const CLINIC_SECTIONS = ["عيادة التجميل","المختبر الطبي","العيادة التمريضية"];
 const DEFAULT_PACKAGES=[{title:"باقة مريض السكر الشهرية",body:"زيارة تمريضية أسبوعية بالبيت + فحص سكر تراكمي كل 3 أشهر + متابعة على الواتساب."},{title:"باقة كبار السن",body:"زيارتين تمريض بالأسبوع + قياس ضغط وسكر + تحاليل شهرية بالبيت."},{title:"باقة ما بعد العمليات",body:"تضميد وتغيير جروح + إعطاء الإبر والمغذيات حسب الحاجة لمدة شهر."}];
 const DEFAULT_RENTALS=["كرسي متحرك","جهاز أوكسجين (مولّد)","سرير طبي","ووكر / مشاية","جهاز قياس ضغط","جهاز نبلايزر (بخاخ)"];
-const normCfg = d => ({bdayGift:d.bdayGift||"",faq:Array.isArray(d.faq)?d.faq:[],hours:d.hours||"",showPrices:d.showPrices===true,packages:Array.isArray(d.packages)?d.packages:DEFAULT_PACKAGES,rentals:Array.isArray(d.rentals)&&d.rentals.length?d.rentals:DEFAULT_RENTALS,courses:Array.isArray(d.courses)?d.courses:[],jobs:Array.isArray(d.jobs)?d.jobs:[],clinicLat:d.clinicLat||null,clinicLng:d.clinicLng||null,attRadius:+d.attRadius||150,pointsVisit:+d.pointsVisit||10,pointsRef:+d.pointsRef||20,pointsNote:d.pointsNote||"اجمع النقاط وبدّلها بخصم على زيارتك الجاية. كلّم الاستقبال حتى تستبدلها.",services:d.services?.length?d.services:DEFAULT_SERVICES,banner:d.banner||"",social:d.social?.length?d.social:DEFAULT_SOCIAL,
+const normCfg = d => ({googleReview:d.googleReview||"",bdayGift:d.bdayGift||"",faq:Array.isArray(d.faq)?d.faq:[],hours:d.hours||"",showPrices:d.showPrices===true,packages:Array.isArray(d.packages)?d.packages:DEFAULT_PACKAGES,rentals:Array.isArray(d.rentals)&&d.rentals.length?d.rentals:DEFAULT_RENTALS,courses:Array.isArray(d.courses)?d.courses:[],jobs:Array.isArray(d.jobs)?d.jobs:[],clinicLat:d.clinicLat||null,clinicLng:d.clinicLng||null,attRadius:+d.attRadius||150,pointsVisit:+d.pointsVisit||10,pointsRef:+d.pointsRef||20,pointsNote:d.pointsNote||"اجمع النقاط وبدّلها بخصم على زيارتك الجاية. كلّم الاستقبال حتى تستبدلها.",services:d.services?.length?d.services:DEFAULT_SERVICES,banner:d.banner||"",social:d.social?.length?d.social:DEFAULT_SOCIAL,
   offers:Array.isArray(d.offers)?d.offers:[],tips:Array.isArray(d.tips)?d.tips:[],doctors:Array.isArray(d.doctors)&&d.doctors.length?d.doctors:DEFAULT_DOCTORS});
 const STATUS = {new:"جديد",contacted:"تم التواصل",done:"تمت الزيارة",cancelled:"ملغي"};
 
@@ -546,9 +546,9 @@ onAuthStateChanged(auth, async u=>{
     St.unsub.push(onSnapshot(query(collection(db,"requests"),where("nurseEmail","==",(u.email||"").toLowerCase())), s=>{ St.all=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdMs||0)-(a.createdMs||0)); if(St.view==="myVisits") render(); }, ()=>{}));
     if(St.me.dept&&!["delivery","other"].includes(St.me.dept)) St.unsub.push(onSnapshot(query(collection(db,"requests"),where("dept","==",St.me.dept)), s=>{ St.deptReqs=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdMs||0)-(a.createdMs||0)); renderTabs(); if(St.view==="deptReqs") render(); }, ()=>{}));
     St.unsub.push(onSnapshot(query(collection(db,"o_asks"),where("driverEmail","==",(u.email||"").toLowerCase())), s=>{ St.deliv=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.ms-a.ms); if(St.view==="myVisits") render(); }, ()=>{}));
-    St.unsub.push(onSnapshot(query(collection(db,"attendance"),where("uid","==",u.uid)), s=>{ St.att=s.docs.map(d=>d.data()).sort((a,b)=>b.ms-a.ms); if(St.view==="attend") render(); }, ()=>{}));
+    St.unsub.push(onSnapshot(query(collection(db,"attendance"),where("uid","==",u.uid)), s=>{ St.att=s.docs.map(d=>d.data()).sort((a,b)=>b.ms-a.ms); St.attLoaded=true; if(St.view==="attend") render(); }, ()=>{}));
     try{ const pd=await getDoc(doc(db,"users",u.uid)); St.empProf=pd.exists()?pd.data():{}; }catch(e){ St.empProf={}; }
-    go(St.empProf.phone&&St.empProf.photo&&St.empProf.dob?"attend":"empProfile"); return; } }catch(e){}
+    go(St.empProf.phone&&St.empProf.photo&&St.empProf.dob?"attend":"empProfile"); setTimeout(autoAttend,2500); return; } }catch(e){}
   try{ const p=await getDoc(doc(db,"users",u.uid)); St.profile=p.exists()?p.data():null; }catch(e){ St.profile=null; }
   St.unsub.push(onSnapshot(query(collection(db,"requests"),where("uid","==",u.uid)), s=>{ St.mine=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdMs||0)-(a.createdMs||0)); if(St.view==="mine") render(); }, ()=>{}));
   St.unsub.push(onSnapshot(doc(db,"users",u.uid), s=>{ if(!s.exists()) return; St.profile=s.data(); if(St.profile.consent&&!St.profile.refCode) updateDoc(doc(db,"users",u.uid),{refCode:myRefCode()}).catch(()=>{}); if(["account","points"].includes(St.view)) render(); }, ()=>{}));
@@ -1131,7 +1131,7 @@ VIEWS.attend = () => { const td=St.att.filter(a=>a.date===today()), last=td[0], 
   <div class="card" style="text-align:center"><div style="font-size:15px;color:var(--mut)">${new Date().toLocaleDateString("ar-IQ",{weekday:"long",day:"numeric",month:"long"})}</div>
     <div style="font-size:18px;margin:8px 0">${last?(last.type==="in"?`أنت <b style="color:var(--ok)">حاضر</b> من ${hm(last.ms)}`:`سجّلت انصراف ${hm(last.ms)}`):"ما سجّلت حضور اليوم"}</div></div>
   ${!last||last.type==="out"?`<button class="bigbtn in" data-a="punch" data-t="in">✅ تسجيل حضور</button>`:`<button class="bigbtn out" data-a="punch" data-t="out">🏁 تسجيل انصراف</button>`}
-  <p class="small">التسجيل يشتغل بس إذا كنت داخل المجمع (ضمن ${c.attRadius} متر). لازم تسمح للتطبيق بالموقع.</p>
+  <p class="small">📍 <b>تلقائي:</b> لمن توصل المجمع وتفتح التطبيق، ينسجل حضورك وحده. والانصراف تضغطه إنت قبل ما تطلع. لازم تسمح للتطبيق بالموقع.</p>
   <div class="card"><b>آخر تسجيلاتك</b>${St.att.slice(0,20).map(a=>`<div class="att"><span>${esc(a.date)}</span><b class="${a.type}">${a.type==="in"?"حضور":"انصراف"} ${hm(a.ms)}</b></div>`).join("")||`<p class="kv">ماكو بعد.</p>`}</div></div>`; };
 VIEWS.myVisits = () => { const L=St.all.filter(r=>!["done","cancelled"].includes(r.status)), DL=(St.deliv||[]).filter(a=>!["done","cancelled"].includes(a.status)); return `${top("زياراتي وتوصيلاتي","المرسلة إلك")}<div class="wrap">
   ${DL.map(a=>{ const K=ASK_KIND[a.kind]||["📦",""]; return `<div class="req" style="border-color:var(--gold)"><div class="h"><b>🛵 توصيل: ${K[1]}</b><small>${agoAr(a.ms)}</small></div><p class="kv"><b>${esc(a.name)}</b> · <a href="tel:${esc(a.phone)}" dir="ltr">${esc(a.phone)}</a></p>
@@ -1169,6 +1169,22 @@ async function seedEmployees(d){ if(seeding) return; const done=d.seeded||[], li
 const photoPick = (id,cur,size=120) => `<div style="text-align:center" class="ppk">${cur?`<img id="${id}Prev" src="${cur}" style="width:${size}px;height:${size}px;border-radius:50%;object-fit:cover;border:3px solid var(--gold)">`:`<div id="${id}Prev" style="width:${size}px;height:${size}px;border-radius:50%;background:var(--pri2);display:grid;place-items:center;font-size:${Math.round(size*.4)}px;margin:auto">👤</div>`}
   <div class="acts" style="justify-content:center"><label class="btn sm sec">📷 صوّر هسة<input id="${id}Cam" type="file" accept="image/*" capture="user" style="display:none"></label><label class="btn sm sec">🖼️ من الاستوديو<input id="${id}Gal" type="file" accept="image/*" style="display:none"></label></div></div>`;
 function bindPhoto(id,onImg,M=320,max=60000){ [id+"Cam",id+"Gal"].forEach(k=>{ const i=$(k); if(i) i.onchange=()=>shrinkImg(i.files[0],M,max).then(x=>{ const pv=$(id+"Prev"); if(pv){ pv.outerHTML=`<img id="${id}Prev" src="${x}" style="width:${pv.offsetWidth||120}px;height:${pv.offsetWidth||120}px;border-radius:50%;object-fit:cover;border:3px solid var(--gold)">`; } onImg(x); }).catch(()=>toast("ما كدرت أقرأ الصورة")); }); }
+
+/* ---------- attendance: manual & automatic on opening the app inside the complex ---------- */
+async function doPunch(type,auto){ const c=St.config; if(!c.clinicLat){ if(!auto) toast("موقع المجمع بعده ما متحدد"); return; } if(!navigator.geolocation){ if(!auto) toast("التلفون ما يدعم الموقع"); return; }
+  if(!auto) toast("ديحدد موقعك…",6000);
+  navigator.geolocation.getCurrentPosition(async p=>{ const dist=distM(p.coords.latitude,p.coords.longitude,c.clinicLat,c.clinicLng), acc=p.coords.accuracy||0;
+    if(dist-Math.min(acc,100)>c.attRadius){ if(!auto) toast(`إنت بعيد عن المجمع (${Math.round(dist)} متر). لازم تكون داخل المجمع.`,5000); return; }
+    const td=St.att.filter(a=>a.date===today()), last=td[0]; if(auto&&last?.type==="in") return; if(type==="in"&&last?.type==="in"&&!auto) return toast("إنت مسجّل حضور من قبل");
+    const data={uid:St.user.uid,email:(St.user.email||"").toLowerCase(),name:St.me?.name||"",type,ms:Date.now(),date:today(),dist:Math.round(dist),acc:Math.round(acc),auto:!!auto};
+    try{ await addDoc(collection(db,"attendance"),data); toast(type==="in"?(auto?"✅ وصلت المجمع – انسجّل حضورك تلقائياً "+hm(data.ms):"✅ انسجّل حضورك"):"🏁 انسجّل انصرافك",4500); }catch(e){ if(!auto) toast("ما انسجّل: "+e.code); } },
+  e=>{ if(!auto) toast(e.code===1?"لازم تسمح للتطبيق بالموقع من إعدادات التلفون":"ما كدرت أحدد موقعك، جرّب مرة ثانية",5000); },{enableHighAccuracy:true,timeout:20000,maximumAge:0}); }
+let autoAttT=0;
+async function autoAttend(){ if(St.role!=="employee"||!St.config.clinicLat||Date.now()-autoAttT<120000) return; if(!St.attLoaded){ setTimeout(autoAttend,1500); return; } autoAttT=Date.now();
+  const td=St.att.filter(a=>a.date===today()); if(td[0]?.type==="in") return;
+  try{ const st=await navigator.permissions?.query({name:"geolocation"}); if(st&&st.state==="denied") return; }catch(e){}
+  doPunch("in",true); }
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") setTimeout(autoAttend,800); });
 
 /* ---------- employee: department requests ---------- */
 VIEWS.deptReqs = () => { const L=St.deptReqs||[], t0=new Date(today()).getTime(), f=St.arg?.f||"open", F=L.filter(r=>f==="all"||(f==="open"?!["done","cancelled"].includes(r.status):r.status===f));
@@ -1667,7 +1683,7 @@ VIEWS.mine = () => `${top("طلباتي")}<div class="wrap">${St.mine.length? St
   ${r.tracking&&r.status!=="done"&&r.status!=="cancelled"?`<div class="acts"><button class="btn sm wa" data-a="openTrack" data-id="${esc(r.id)}">📍 تابع وصول الكادر على الخريطة</button></div>`:""}
   ${r.date&&["new","contacted"].includes(r.status)?`<div class="acts"><button class="btn sm sec" data-a="reqCal" data-id="${esc(r.id)}">${ICONS.cal} أضف الموعد للتقويم</button></div>`:""}
   ${r.status==="new"?`<div class="acts"><a class="btn sm wa" href="${esc(waLink(r))}" target="_blank" rel="noopener">${ICONS.wa} إرسال على واتساب</a><button class="btn sm red" data-a="cancelReq" data-id="${esc(r.id)}">إلغاء الطلب</button></div>`:""}
-  ${r.status==="done"?(r.rating?`<div class="rate">تقييمك: ${stars(r.rating)} ${r.ratingNote?`<p class="kv">${esc(r.ratingNote)}</p>`:""}</div>`
+  ${r.status==="done"?(r.rating?`<div class="rate">تقييمك: ${stars(r.rating)} ${r.ratingNote?`<p class="kv">${esc(r.ratingNote)}</p>`:""}${r.rating>=4&&St.config.googleReview?`<a class="btn sm" style="margin-top:8px;background:#fff;color:#1a73e8;border:1px solid #c6dafc" href="${esc(St.config.googleReview)}" target="_blank" rel="noopener">⭐ قيّمنا على Google</a><p class="hint" style="margin:4px 0 0">تقييمك يساعد غيرك يلكانا 💙</p>`:""}</div>`
     :`<div class="rate"><b>شلون جانت الخدمة؟</b><div class="pick" data-rid="${esc(r.id)}">${[1,2,3,4,5].map(i=>`<button type="button" data-a="star" data-id="${esc(r.id)}" data-v="${i}" class="${i<=(St.rateTmp[r.id]||0)?"on":""}" aria-label="${i} نجوم">${ICONS.star}</button>`).join("")}</div>
       <textarea id="rn-${esc(r.id)}" rows="2" placeholder="ملاحظتك (اختياري)"></textarea><button class="btn sm" data-a="rateSend" data-id="${esc(r.id)}" style="margin-top:8px">إرسال التقييم</button></div>`):""}</div>`).join("")
   : `<div class="empty">${ICONS.list}<p>بعدك ما طلبت أي خدمة.</p><button class="btn" data-go="home" style="max-width:260px;margin:0 auto">اطلب خدمة</button></div>`}</div>`;
@@ -1744,6 +1760,7 @@ VIEWS.settings = () => { if(!St.cfgDraft) St.cfgDraft=JSON.parse(JSON.stringify(
   ${D.courses.map((c,i)=>`<div class="ed">${rm("courses",i)}<input data-f="courses.${i}.title" value="${esc(c.title)}" placeholder="اسم الدورة" style="width:calc(100% - 44px)"><div class="row"><input type="date" data-f="courses.${i}.date" value="${esc(c.date||"")}"><input data-f="courses.${i}.time" value="${esc(c.time||"")}" placeholder="الوقت، مثال: 5 مساءً"></div><textarea data-f="courses.${i}.body" rows="2" placeholder="التفاصيل والمدة والمكان">${esc(c.body||"")}</textarea></div>`).join("")}
   <button class="btn sec" data-a="cfgAdd" data-k="courses">+ إضافة دورة</button></div>
   <div class="card"><div style="font-weight:700;margin-bottom:4px">🤖 المساعد: الأوقات والأسئلة الشائعة</div><p class="hint" style="margin:0 0 8px">المساعد يجاوب من هنا ومن الخدمات والأطباء والعروض. كل ما تضيف أسئلة، يصير أذكى.</p>
+  <label>رابط تقييم المجمع على Google (من Google Business ← «اطلب تقييمات»)<input data-f="googleReview" dir="ltr" value="${esc(D.googleReview||"")}" placeholder="https://g.page/r/..."></label>
   <label>أوقات الدوام<input data-f="hours" value="${esc(D.hours||"")}" placeholder="مثال: يومياً من 9 الصبح لـ 9 بالليل، الجمعة من 4 العصر"></label>
   <label>هدية عيد الميلاد للمرضى<input data-f="bdayGift" value="${esc(D.bdayGift||"")}" placeholder="مثال: 10%"></label>
   ${D.faq.map((f,i)=>`<div class="ed">${rm("faq",i)}<input data-f="faq.${i}.q" value="${esc(f.q)}" placeholder="السؤال (اكتب أكثر من طريقة: يعني، شكد، كم…)" style="width:calc(100% - 44px)"><textarea data-f="faq.${i}.a" rows="2" placeholder="الجواب">${esc(f.a||"")}</textarea></div>`).join("")}
@@ -1903,7 +1920,8 @@ const A = {
   sigClear:()=>{ const c=$("sig"); c.getContext("2d").clearRect(0,0,c.width,c.height); c.dataset.empty="1"; },
   visitDoneSave:async d=>{ const c=$("sig"), data={status:"done",updatedMs:Date.now(),handledBy:St.user.email,visitNote:val("vnote")}; if(c.dataset.empty==="0") data.signature=c.toDataURL("image/png");
     if(St.trackWatch?.id===d.id) stopTrack(true); try{ await updateDoc(doc(db,"requests",d.id),data); closeSheet(); toast("انحفظ، الله يعطيك العافية"); }catch(e){ toast("ما انحفظ: "+e.code); } },
-  punch:d=>{ const c=St.config; if(!c.clinicLat) return toast("موقع المجمع بعده ما متحدد"); if(!navigator.geolocation) return toast("التلفون ما يدعم الموقع"); toast("ديحدد موقعك…",6000);
+  punch:d=>doPunch(d.t),
+  punchOld:d=>{ const c=St.config; if(!c.clinicLat) return toast("موقع المجمع بعده ما متحدد"); if(!navigator.geolocation) return toast("التلفون ما يدعم الموقع"); toast("ديحدد موقعك…",6000);
     navigator.geolocation.getCurrentPosition(async p=>{ const dist=distM(p.coords.latitude,p.coords.longitude,c.clinicLat,c.clinicLng), acc=p.coords.accuracy||0;
       if(dist-Math.min(acc,100)>c.attRadius) return toast(`إنت بعيد عن المجمع (${Math.round(dist)} متر). لازم تكون داخل المجمع.`,5000);
       const data={uid:St.user.uid,email:(St.user.email||"").toLowerCase(),name:St.me?.name||"",type:d.t,ms:Date.now(),date:today(),dist:Math.round(dist),acc:Math.round(acc)};
@@ -1979,7 +1997,7 @@ const A = {
     D.offers=D.offers.filter(o=>(o.title||"").trim()).map(o=>({...o,title:o.title.trim(),ms:o.ms||Date.now()}));
     D.tips=D.tips.filter(t=>(t.title||"").trim()); D.courses=D.courses.filter(c=>(c.title||"").trim()); D.faq=D.faq.filter(f=>(f.q||"").trim()&&(f.a||"").trim()); D.packages=D.packages.filter(c=>(c.title||"").trim()).map(c=>({...c,price:+digits(c.price)||""})); if(D.rentalsTxt!=null) D.rentals=String(D.rentalsTxt).split("\n").map(x=>x.trim()).filter(Boolean); D.jobs=D.jobs.filter(j=>(j.title||"").trim()); D.doctors=D.doctors.filter(x=>(x.name||"").trim());
     D.services=D.services.map(x=>({...x,name:(x.name||"").trim()||"خدمة",desc:(x.desc||"").trim(),price:+digits(x.price)||""}));
-    const data={faq:D.faq,hours:(D.hours||"").trim(),bdayGift:(D.bdayGift||"").trim(),showPrices:!!D.showPrices,services:D.services,banner:(D.banner||"").trim(),social:D.social,offers:D.offers,tips:D.tips,doctors:D.doctors,courses:D.courses,jobs:D.jobs,packages:D.packages,rentals:D.rentals,pointsVisit:+digits(D.pointsVisit)||10,pointsRef:+digits(D.pointsRef)||20,pointsNote:(D.pointsNote||"").trim(),updatedBy:St.user.email,updatedMs:Date.now()};
+    const data={googleReview:(D.googleReview||"").trim(),faq:D.faq,hours:(D.hours||"").trim(),bdayGift:(D.bdayGift||"").trim(),showPrices:!!D.showPrices,services:D.services,banner:(D.banner||"").trim(),social:D.social,offers:D.offers,tips:D.tips,doctors:D.doctors,courses:D.courses,jobs:D.jobs,packages:D.packages,rentals:D.rentals,pointsVisit:+digits(D.pointsVisit)||10,pointsRef:+digits(D.pointsRef)||20,pointsNote:(D.pointsNote||"").trim(),updatedBy:St.user.email,updatedMs:Date.now()};
     if(JSON.stringify(data).length>900000) return toast("صور الأطباء كبيرة، قلل عددها");
     try{ await setDoc(doc(db,"config","app"),data,{merge:true}); St.config=normCfg({...St.config,...data}); St.cfgDraft=null; render(); toast("انحفظت الإعدادات، وصارت تبين عند المرضى"); }catch(e){ toast("ما انحفظت: "+e.code); } }
 };
