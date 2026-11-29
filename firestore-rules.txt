@@ -14,11 +14,15 @@ service cloud.firestore {
     function isPharmMgr() { return signedIn() && request.auth.token.email in get(/databases/$(database)/documents/staffcfg/list).data.get('pharmMgrs', []); }
     // department managers (set in the staff page): read and edit their own department's materials, see their room camera
     function isDeptMgr() { return signedIn() && request.auth.token.email in get(/databases/$(database)/documents/staffcfg/list).data.get('mgrs', []); }
+    // permissions the owner chooses per employee (management app → صلاحيات الموظفين). No record yet = the old defaults.
+    function hasPermRec() { return signedIn() && exists(/databases/$(database)/documents/staffcfg/perms) && request.auth.token.email in get(/databases/$(database)/documents/staffcfg/perms).data.get('map', {}); }
+    function can(p) { return hasPermRec() && p in get(/databases/$(database)/documents/staffcfg/perms).data.map[request.auth.token.email]; }
+    function canDef(p) { return signedIn() && (!hasPermRec() || p in get(/databases/$(database)/documents/staffcfg/perms).data.map[request.auth.token.email]); }
     function untouched(keys) { return !request.resource.data.diff(resource.data).affectedKeys().hasAny(keys); }
 
     // patient profiles (points can only be changed by staff)
     match /users/{uid} {
-      allow read: if isMe(uid) || canView();
+      allow read: if isMe(uid) || canView() || can('files');
       allow create: if isMe(uid) && !('points' in request.resource.data) && !('refRewarded' in request.resource.data) && !('linkedPatientId' in request.resource.data);
       allow update: if isMe(uid) && untouched(['points', 'referredBy', 'refRewarded', 'linkedPatientId']);
       allow update: if isStaff();
@@ -26,7 +30,7 @@ service cloud.firestore {
     }
     // health log, family members, and any future personal lists
     match /users/{uid}/{sub}/{id} {
-      allow read: if isMe(uid) || canView();
+      allow read: if isMe(uid) || canView() || can('files');
       allow write: if isMe(uid) || isStaff();
     }
 
@@ -37,20 +41,21 @@ service cloud.firestore {
       allow update: if signedIn() && resource.data.uid == request.auth.uid && request.resource.data.uid == request.auth.uid && untouched(['pointsAwarded']) && (untouched(['status']) || request.resource.data.status == 'cancelled');
       allow read: if canView();
       allow update, delete: if isStaff();
-      allow read: if isEmployee() && resource.data.nurseEmail == request.auth.token.email;
-      allow update: if isEmployee() && resource.data.nurseEmail == request.auth.token.email && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedMs', 'handledBy', 'tracking', 'visitNote', 'signature']);
+      allow read: if isEmployee() && canDef('visits') && resource.data.nurseEmail == request.auth.token.email;
+      allow update: if isEmployee() && canDef('visits') && resource.data.nurseEmail == request.auth.token.email && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedMs', 'handledBy', 'tracking', 'visitNote', 'signature']);
       // employees of a department (lab, nursing, beauty...) see that department's requests and can take them
-      allow read: if isEmployee() && resource.data.dept == myDept();
-      allow update: if isEmployee() && resource.data.dept == myDept() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedMs', 'handledBy', 'tracking', 'nurseEmail', 'nurseName']);
+      allow read: if isEmployee() && canDef('deptReqs') && resource.data.dept == myDept();
+      allow update: if isEmployee() && canDef('deptReqs') && resource.data.dept == myDept() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedMs', 'handledBy', 'tracking', 'nurseEmail', 'nurseName']);
     }
 
     // chat with reception
     match /chats/{uid} {
-      allow read: if isMe(uid) || canView();
+      allow read: if isMe(uid) || canView() || can('chat');
       allow write: if isMe(uid) || isStaff();
+      allow create, update: if can('chat');
       match /messages/{mid} {
-        allow read: if isMe(uid) || canView();
-        allow create: if (isMe(uid) && request.resource.data.from == 'user') || (isStaff() && request.resource.data.from == 'staff');
+        allow read: if isMe(uid) || canView() || can('chat');
+        allow create: if (isMe(uid) && request.resource.data.from == 'user') || ((isStaff() || can('chat')) && request.resource.data.from == 'staff');
         allow delete: if isMe(uid) || isStaff();
       }
     }
@@ -58,8 +63,9 @@ service cloud.firestore {
     // medical file: results, prescriptions, invoices (patient reads own, staff writes)
     match /records/{id} {
       allow read, delete: if signedIn() && resource.data.uid == request.auth.uid;
-      allow read: if canView();
+      allow read: if canView() || can('files');
       allow write: if isStaff();
+      allow create: if can('files') && request.resource.data.type in ['lab', 'rx', 'session', 'report'] && request.resource.data.by == request.auth.token.email;
     }
 
     // public pages edited by the owner
@@ -89,10 +95,12 @@ service cloud.firestore {
     }
     // staff attendance by location
     match /attendance/{id} {
-      allow create: if isEmployee() && request.resource.data.uid == request.auth.uid;
+      allow create: if isEmployee() && canDef('att') && request.resource.data.uid == request.auth.uid;
       allow read: if signedIn() && resource.data.uid == request.auth.uid;
       allow read: if canView();
-      allow read: if isPharmMgr() && resource.data.dept == 'pharmacy';
+      allow read: if can('deptAtt') && resource.data.dept == myDept();
+      allow read: if !hasPermRec() && isPharmMgr() && resource.data.dept == 'pharmacy';
+      allow read: if !hasPermRec() && isDeptMgr() && resource.data.dept == myDept();
       allow write: if isStaff();
     }
     // nurse live location during a home visit
@@ -124,7 +132,7 @@ service cloud.firestore {
 
     // room camera assigned to each manager: the owner sets it, Manar sees all, each manager reads only his own
     match /camassign/{email} {
-      allow read: if isOwner() || isViewer() || (signedIn() && request.auth.token.email == email);
+      allow read: if isOwner() || isViewer() || (signedIn() && request.auth.token.email == email && (can('cam') || !hasPermRec()));
       allow write: if isOwner();
     }
 
@@ -144,20 +152,23 @@ service cloud.firestore {
       allow read: if col.matches('o_.+') && canView();
       allow update, delete: if col.matches('o_.+') && isStaff();
       // delivery driver (an employee) sees and updates only the orders sent to them
-      allow read: if col.matches('o_.+') && isEmployee() && resource.data.driverEmail == request.auth.token.email;
-      allow update: if col.matches('o_.+') && isEmployee() && resource.data.driverEmail == request.auth.token.email && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'tracking', 'updMs', 'deliveryNote']);
+      allow read: if col.matches('o_.+') && isEmployee() && canDef('visits') && resource.data.driverEmail == request.auth.token.email;
+      allow update: if col.matches('o_.+') && isEmployee() && canDef('visits') && resource.data.driverEmail == request.auth.token.email && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'tracking', 'updMs', 'deliveryNote']);
       // pharmacist sees medicine orders, approves them, marks them ready, notes the video was sent
-      allow read: if col == 'o_asks' && isEmployee() && myDept() == 'pharmacy' && resource.data.kind == 'pharmacy';
-      allow update: if col == 'o_asks' && isEmployee() && myDept() == 'pharmacy' && resource.data.kind == 'pharmacy' && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'phStage', 'phNote', 'phBy', 'phMs', 'phVideo', 'updMs']);
+      allow read: if col == 'o_asks' && isEmployee() && canDef('pharmQ') && myDept() == 'pharmacy' && resource.data.kind == 'pharmacy';
+      allow update: if col == 'o_asks' && isEmployee() && canDef('pharmQ') && myDept() == 'pharmacy' && resource.data.kind == 'pharmacy' && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'phStage', 'phNote', 'phBy', 'phMs', 'phVideo', 'updMs']);
       // pharmacy manager: pharmacy stock and details
-      allow read, write: if col.matches('m_pharm_.+') && isPharmMgr();
+      allow read, write: if col.matches('m_pharm_.+') && (can('pharm') || (!hasPermRec() && isPharmMgr()));
       allow read: if col.matches('q_.+') || col.matches('pub_.+');
       allow write: if col.matches('q_.+') && isStaff();
+      allow write: if col == 'q_queue' && can('queue');
       allow write: if col.matches('pub_.+') && isOwner();
-      // department managers (not pharmacy): only their own department's materials, no delete
-      allow read: if col == 'm_mat' && isDeptMgr() && myDept() != 'pharmacy' && resource.data.dept == myDept();
-      allow create: if col == 'm_mat' && isDeptMgr() && myDept() != 'pharmacy' && request.resource.data.dept == myDept();
-      allow update: if col == 'm_mat' && isDeptMgr() && myDept() != 'pharmacy' && resource.data.dept == myDept() && request.resource.data.dept == myDept();
+      // department materials (جرد): what each employee may see, add, edit or delete is set in the permissions page
+      allow read: if col == 'm_mat' && ((can('mat') && resource.data.dept == myDept()) || can('matAll'));
+      allow read: if col == 'm_mat' && !hasPermRec() && isDeptMgr() && myDept() != 'pharmacy' && resource.data.dept == myDept();
+      allow create: if col == 'm_mat' && request.resource.data.dept == myDept() && (can('mat') || (!hasPermRec() && isDeptMgr() && myDept() != 'pharmacy'));
+      allow update: if col == 'm_mat' && resource.data.dept == myDept() && request.resource.data.dept == myDept() && (can('mat') || (!hasPermRec() && isDeptMgr() && myDept() != 'pharmacy'));
+      allow delete: if col == 'm_mat' && can('matDel') && resource.data.dept == myDept();
       allow read: if col.matches('m_.+') && canView();
       allow write: if col.matches('m_.+') && isStaff();
       // each employee sees only their own shifts, leaves, advances and profile, and can request a leave

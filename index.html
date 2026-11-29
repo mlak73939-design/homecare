@@ -307,7 +307,7 @@ const OWNER = "mlak73939@gmail.com";
 const SECRETARY = "secretary@artohikmat.com";
 const APPLE_ENABLED = false;   // يتفعل بعد فتح حساب مطوّر آبل
 const PHONE_ENABLED = false;   // يتفعل بعد تفعيل الخطة المدفوعة لرسائل الرمز
-const VERSION = "3.7";
+const VERSION = "3.8";
 
 const ICONS = {
   nurse:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2l4 4M17 7l3-3M19 9l-8.7 8.7a2 2 0 0 1-2.8 0l-1.2-1.2a2 2 0 0 1 0-2.8L15 5M9 11l4 4M5 19l-3 3M14 4l6 6"/></svg>',
@@ -372,6 +372,33 @@ const ICONS = {
 };
 const DEPTS={nursing:"التمريض المنزلي",lab:"التحاليل (المختبر)",women:"الخدمات النسائية",beauty:"التجميل",dental:"الأسنان",delivery:"التوصيل (مندوب)",pharmacy:"الصيدلية",other:"عام / كل الأقسام"};
 const clinicDept = t => /مختبر/.test(t)?"lab":/تجميل/.test(t)?"beauty":/تمريض/.test(t)?"nursing":/أشواق|نسائي/.test(t)?"women":/أسنان|اسنان/.test(t)?"dental":"other";
+/* ---------- صلاحيات الموظفين (تنحدد من تطبيق الإدارة ← صلاحيات الموظفين) ---------- */
+const PERMS=[
+ {k:"att",a:"p",ic:"🕘",t:"تسجيل الحضور والانصراف",def:1},
+ {k:"visits",a:"p",ic:"🚑",t:"الزيارات والتوصيلات المرسلة إله",def:1},
+ {k:"deptReqs",a:"p",ic:"📋",t:"طلبات قسمه",def:1,no:["pharmacy","delivery","other"]},
+ {k:"pharmQ",a:"p",ic:"💊",t:"طلبات الأدوية من المرضى",def:1,only:["pharmacy"]},
+ {k:"chat",a:"p",ic:"💬",t:"محادثات المرضى"},
+ {k:"files",a:"p",ic:"📄",t:"ملفات المرضى الطبية"},
+ {k:"queue",a:"p",ic:"🎫",t:"الدور بالعيادات"},
+ {k:"mat",a:"m",ic:"📦",t:"جرد قسمه",no:["pharmacy"]},
+ {k:"matDel",a:"m",ic:"🗑️",t:"حذف مواد من جرد قسمه",no:["pharmacy"]},
+ {k:"matAll",a:"m",ic:"🗂️",t:"يشوف جرد كل الأقسام"},
+ {k:"deptAtt",a:"m",ic:"🕒",t:"حضور موظفي قسمه"},
+ {k:"cam",a:"m",ic:"📹",t:"كاميرا غرفته"},
+ {k:"pharm",a:"m",ic:"💊",t:"جرد الصيدلية وتفاصيلها",only:["pharmacy"]}
+];
+const PK=PERMS.map(p=>p.k);
+const permFits=(p,dept)=>{ const d=dept||"other"; return !(p.only&&!p.only.includes(d))&&!(p.no&&p.no.includes(d)); };
+const MGR_SET=dept=>dept==="pharmacy"?["pharm","deptAtt","cam"]:["mat","deptAtt","cam"];
+function legacyPerms(e,ed){ const d=e.dept||"other", s=new Set(PERMS.filter(p=>p.def&&permFits(p,d)).map(p=>p.k));
+  if(d==="pharmacy"&&(e.mgr||(ed?.pharmMgrs||[]).includes(e.email))){ s.add("pharm"); s.add("deptAtt"); }
+  else if(e.mgr) MGR_SET(d).forEach(k=>s.add(k));
+  return PK.filter(k=>s.has(k)); }
+const permsOf=e=>{ const m=St.perm&&St.perm.map; return m&&Array.isArray(m[e.email])?PK.filter(k=>m[e.email].includes(k)):legacyPerms(e,St.empDoc||{}); };
+const empHome=()=>{ const c=St.can||new Set(), d=St.me?.dept; return c.has("att")?"attend":(d==="pharmacy"&&c.has("pharmQ"))?"pharmQ":c.has("visits")?"myVisits":(c.has("deptReqs")&&d&&!["delivery","other","pharmacy"].includes(d))?"deptReqs":c.has("chat")?"chats":"account"; };
+const empPermCard=()=>{ const C=St.can||new Set(), mine=PERMS.filter(p=>C.has(p.k)); return `<div class="card"><b>🔐 صلاحياتك</b><div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0">${mine.map(p=>`<span style="background:var(--pri2);color:var(--pri);border-radius:20px;padding:3px 10px;font-size:13px">${p.ic} ${p.t}</span>`).join("")||`<span class="kv">ماكو صلاحيات إضافية</span>`}</div><p class="small">صاحب المجمع يحدد صلاحياتك من تطبيق الإدارة.</p>${C.has("files")?`<button class="btn sec" data-go="patients">📄 ملفات المرضى</button>`:""}${C.has("queue")?`<button class="btn sec" data-go="queueStaff">🎫 الدور بالعيادات</button>`:""}</div>`; };
+
 const DEFAULT_SERVICES = [
   {id:"nursing",name:"تمريض منزلي",desc:"زرق إبر، مغذي، تضميد جروح، قياس ضغط وسكر، رعاية كبار السن",icon:"nurse",pref:true,on:true},
   {id:"lab",name:"تحاليل منزلية",desc:"سحب عينات الدم والتحاليل من البيت",icon:"lab",pref:true,on:true},
@@ -552,18 +579,22 @@ onAuthStateChanged(auth, async u=>{
     St.unsub.push(onSnapshot(collection(db,"chats"), s=>{ St.chats=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.lastMs||0)-(a.lastMs||0)); renderTabs(); if(St.view==="chats") render();
       if(!St.ro){ const r=St.chats.find(c=>c.call?.status==="ringing"&&c.call.from==="user"&&Date.now()-(c.call.ms||0)<50000&&(c.call.ms||0)>(St.callSeen||0)); if(r) checkIncoming(r.id,r.call,r.name); else { const u2=$("callui")?.dataset.uid; if(u2&&!CALL.pc) checkIncoming(u2,St.chats.find(c=>c.id===u2)?.call,""); } } }, ()=>{}));
     St.unsub.push(onSnapshot(collection(db,"o_asks"), s=>{ St.asks=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.ms-a.ms); ringCheck(); renderTabs(); if(["asksStaff","more"].includes(St.view)) render(); }, ()=>{}));
-    St.unsub.push(onSnapshot(doc(db,"staffcfg","list"), s=>{ St.emp=s.exists()?{emails:s.data().emails||[],list:s.data().list||[]}:{emails:[],list:[]}; if(St.role==="owner"&&!St.ro) seedEmployees(s.exists()?s.data():{}); if(["staff","more","employees"].includes(St.view)) render(); }, ()=>{}));
+    St.unsub.push(onSnapshot(doc(db,"staffcfg","perms"), s=>{ St.perm=s.exists()?s.data():null; if(St.view==="employees") render(); }, ()=>{}));
+    St.unsub.push(onSnapshot(doc(db,"staffcfg","list"), s=>{ St.empDoc=s.exists()?s.data():{}; St.emp=s.exists()?{emails:s.data().emails||[],list:s.data().list||[]}:{emails:[],list:[]}; if(St.role==="owner"&&!St.ro) seedEmployees(s.exists()?s.data():{}); if(["staff","more","employees"].includes(St.view)) render(); }, ()=>{}));
     go("staff"); return;
   }
   try{ const e=await getDoc(doc(db,"staffcfg","list")); if(e.exists() && (e.data().emails||[]).includes((u.email||"").toLowerCase())){
     St.role="employee"; logSession(u,"employee","homecare",kick); St.me=(e.data().list||[]).find(x=>x.email===(u.email||"").toLowerCase())||{name:u.displayName||u.email,email:u.email};
-    St.unsub.push(onSnapshot(query(collection(db,"requests"),where("nurseEmail","==",(u.email||"").toLowerCase())), s=>{ St.all=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdMs||0)-(a.createdMs||0)); if(St.view==="myVisits") render(); }, ()=>{}));
-    if(St.me.dept==="pharmacy") St.unsub.push(onSnapshot(query(collection(db,"o_asks"),where("kind","==","pharmacy")), s=>{ St.pharm=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.ms-a.ms); ringCheck(); renderTabs(); if(St.view==="pharmQ") render(); }, e=>{ St.pharm=[]; if(St.view==="pharmQ") render(); }));
-    if(St.me.dept&&!["delivery","other","pharmacy"].includes(St.me.dept)) St.unsub.push(onSnapshot(query(collection(db,"requests"),where("dept","==",St.me.dept)), s=>{ St.deptReqs=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdMs||0)-(a.createdMs||0)); renderTabs(); if(St.view==="deptReqs") render(); }, ()=>{}));
-    St.unsub.push(onSnapshot(query(collection(db,"o_asks"),where("driverEmail","==",(u.email||"").toLowerCase())), s=>{ St.deliv=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.ms-a.ms); if(St.view==="myVisits") render(); }, ()=>{}));
+    St.empDoc=e.data(); try{ const pd=await getDoc(doc(db,"staffcfg","perms")); St.perm=pd.exists()?pd.data():null; }catch(x){ St.perm=null; } St.can=new Set(permsOf(St.me)); const CAN=St.can, em0=(u.email||"").toLowerCase();
+    if(CAN.has("visits")) St.unsub.push(onSnapshot(query(collection(db,"requests"),where("nurseEmail","==",(u.email||"").toLowerCase())), s=>{ St.all=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdMs||0)-(a.createdMs||0)); if(St.view==="myVisits") render(); }, ()=>{}));
+    if(St.me.dept==="pharmacy"&&CAN.has("pharmQ")) St.unsub.push(onSnapshot(query(collection(db,"o_asks"),where("kind","==","pharmacy")), s=>{ St.pharm=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.ms-a.ms); ringCheck(); renderTabs(); if(St.view==="pharmQ") render(); }, e=>{ St.pharm=[]; if(St.view==="pharmQ") render(); }));
+    if(St.me.dept&&!["delivery","other","pharmacy"].includes(St.me.dept)&&CAN.has("deptReqs")) St.unsub.push(onSnapshot(query(collection(db,"requests"),where("dept","==",St.me.dept)), s=>{ St.deptReqs=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdMs||0)-(a.createdMs||0)); renderTabs(); if(St.view==="deptReqs") render(); }, ()=>{}));
+    if(CAN.has("visits")) St.unsub.push(onSnapshot(query(collection(db,"o_asks"),where("driverEmail","==",(u.email||"").toLowerCase())), s=>{ St.deliv=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.ms-a.ms); if(St.view==="myVisits") render(); }, ()=>{}));
     St.unsub.push(onSnapshot(query(collection(db,"attendance"),where("uid","==",u.uid)), s=>{ St.att=s.docs.map(d=>d.data()).sort((a,b)=>b.ms-a.ms); St.attLoaded=true; if(St.view==="attend") render(); }, ()=>{}));
+    if(CAN.has("chat")) St.unsub.push(onSnapshot(collection(db,"chats"), s=>{ St.chats=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.lastMs||0)-(a.lastMs||0)); renderTabs(); if(St.view==="chats") render(); }, ()=>{}));
+    St.unsub.push(onSnapshot(doc(db,"staffcfg","perms"), s=>{ const x=s.exists()?s.data():null, now=x&&x.map&&Array.isArray(x.map[em0])?PK.filter(k=>x.map[em0].includes(k)):legacyPerms(St.me,St.empDoc); if(now.join()!==PK.filter(k=>St.can.has(k)).join()){ toast("تغيّرت صلاحياتك، ديتحدّث التطبيق…",3000); setTimeout(()=>location.reload(),1800); } }, ()=>{}));
     try{ const pd=await getDoc(doc(db,"users",u.uid)); St.empProf=pd.exists()?pd.data():{}; }catch(e){ St.empProf={}; }
-    go(St.empProf.phone&&St.empProf.photo&&St.empProf.dob?"attend":"empProfile"); setTimeout(autoAttend,2500); return; } }catch(e){}
+    go(St.empProf.phone&&St.empProf.photo&&St.empProf.dob?empHome():"empProfile"); if(CAN.has("att")) setTimeout(autoAttend,2500); return; } }catch(e){}
   try{ const p=await getDoc(doc(db,"users",u.uid)); St.profile=p.exists()?p.data():null; }catch(e){ St.profile=null; }
   St.unsub.push(onSnapshot(query(collection(db,"requests"),where("uid","==",u.uid)), s=>{ St.mine=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdMs||0)-(a.createdMs||0)); if(St.view==="mine") render(); }, ()=>{}));
   St.unsub.push(onSnapshot(doc(db,"users",u.uid), s=>{ if(!s.exists()) return; St.profile=s.data(); if(St.profile.consent&&!St.profile.refCode) updateDoc(doc(db,"users",u.uid),{refCode:myRefCode()}).catch(()=>{}); if(["account","points"].includes(St.view)) render(); }, ()=>{}));
@@ -579,7 +610,7 @@ onAuthStateChanged(auth, async u=>{
 let map=null;
 const ROOTS=["login","home","staff","attend","empProfile","pharmQ"];
 window.addEventListener("popstate",()=>{ if(document.getElementById("callui")?.classList.contains("on")) { history.pushState({},""); return; } if($("sheet")&&!$("sheet").classList.contains("hide")&&typeof closeSheet==="function"){ closeSheet(); try{ history.pushState({},""); }catch(e){} return; } const h=(St.hist||[]).pop(); if(h) go(h.v,h.a,true); });
-function goBack(){ if((St.hist||[]).length) history.back(); else go(St.role==="patient"?"home":St.role==="employee"?"attend":St.role==="guest"?"login":"staff",null,true); }
+function goBack(){ if((St.hist||[]).length) history.back(); else go(St.role==="patient"?"home":St.role==="employee"?empHome():St.role==="guest"?"login":"staff",null,true); }
 function go(v,arg,noPush){ St.hist=St.hist||[]; if(!noPush&&St.view&&St.view!==v&&St.view!=="login"){ if(ROOTS.includes(v)) St.hist=[]; else { St.hist.push({v:St.view,a:St.arg}); if(St.hist.length>40) St.hist.shift(); try{ history.pushState({h:St.hist.length},""); }catch(e){} } } if(St.msgUnsub){ St.msgUnsub(); St.msgUnsub=null; } if(St.trackUnsub){ St.trackUnsub(); St.trackUnsub=null; } if(v!=="settings") St.cfgDraft=null; if(v!=="employees") St.empDraft=null; if(!["regsStaff","jobsStaff","attendStaff","salaries"].includes(v)||(St.inbox&&{regsStaff:"courseRegs",jobsStaff:"jobApps",attendStaff:"attendance",salaries:"salaries"}[v]!==St.inbox.k)) St.inbox=null; $("app").oninput=null; $("app").onchange=null; St.view=v; St.arg=arg||null; render(); window.scrollTo(0,0); }
 function render(){
   if(map){ map.remove(); map=null; }
@@ -596,7 +627,8 @@ function renderTabs(){
     t.classList.remove("hide");
     const dn=(St.deptReqs||[]).filter(r=>r.status==="new").length;
     const pn=(St.pharm||[]).filter(a=>a.status==="new").length;
-    t.innerHTML=[["attend","الحضور","clock"],...(St.me?.dept==="pharmacy"?[["pharmQ","الصيدلية","pill"]]:[["myVisits","زياراتي","list"]]),...(St.me?.dept&&!["delivery","other","pharmacy"].includes(St.me.dept)?[["deptReqs","قسمي","users"]]:[]),["account","حسابي","user"]].map(([k,n,i])=>`<button data-go="${k}" class="${St.view===k?"on":""}" style="position:relative">${k==="deptReqs"&&dn?`<span class="tb">${dn}</span>`:k==="pharmQ"&&pn?`<span class="tb">${pn}</span>`:""}${ICONS[i]}${n}</button>`).join("");
+    const C=St.can||new Set(), dp=St.me?.dept, cu=(St.chats||[]).reduce((t,c)=>t+(c.unreadStaff||0),0);
+    t.innerHTML=[...(C.has("att")?[["attend","الحضور","clock"]]:[]),...(dp==="pharmacy"&&C.has("pharmQ")?[["pharmQ","الصيدلية","pill"]]:C.has("visits")?[["myVisits","زياراتي","list"]]:[]),...(C.has("deptReqs")&&dp&&!["delivery","other","pharmacy"].includes(dp)?[["deptReqs","قسمي","users"]]:[]),...(C.has("chat")?[["chats","المحادثات","chat"]]:[]),["account","حسابي","user"]].map(([k,n,i])=>`<button data-go="${k}" class="${St.view===k||(k==="chats"&&St.view==="chatStaff")||(k==="account"&&["patients","pfile","queueStaff"].includes(St.view))?"on":""}" style="position:relative">${k==="deptReqs"&&dn?`<span class="tb">${dn}</span>`:k==="pharmQ"&&pn?`<span class="tb">${pn}</span>`:k==="chats"&&cu?`<span class="tb">${cu}</span>`:""}${ICONS[i]}${n}</button>`).join("");
   } else if(St.role==="owner"||St.role==="secretary"){
     t.classList.remove("hide"); const un=St.chats.reduce((t,c)=>t+(c.unreadStaff||0),0);
     t.innerHTML=[["staff","الطلبات","list"],["chats","المحادثات","chat"],["patients","المرضى","users"],["more","المزيد","more"]].map(([k,n,i])=>`<button data-go="${k}" class="${St.view===k||(k==="chats"&&St.view==="chatStaff")||(k==="patients"&&St.view==="pfile")||(k==="more"&&["account","attendStaff","regsStaff","jobsStaff","stats","employees","salaries","albumEdit","devices","asksStaff","complaints","queueStaff","guide","shopEdit","followup"].includes(St.view))?"on":""}" style="position:relative">${k==="chats"&&un?`<span class="tb">${un}</span>`:k==="more"&&((St.asks||[]).filter(a=>a.status==="new").length+(St.compNew||0))?`<span class="tb">${(St.asks||[]).filter(a=>a.status==="new").length+(St.compNew||0)}</span>`:""}${ICONS[i]}${n}</button>`).join("");
@@ -988,7 +1020,7 @@ VIEWS.chats = () => `${top("المحادثات","رسائل المرضى للا�
   : `<div class="empty">${ICONS.chat}<p>ماكو محادثات بعد.</p></div>`}</div>`;
 VIEWS.chatStaff = () => { const c=St.chats.find(x=>x.id===St.arg.id)||{}; return `${top(esc(c.name||"مريض"),`<span dir="ltr">${esc(c.phone||"")}</span>`)}
   <div class="wrap" style="padding-bottom:0"><div class="acts" style="margin:0"><button class="btn sm wa" data-a="callUser" data-id="${esc(St.arg.id)}">${ICONS.phone} اتصال بالتطبيق</button><a class="btn sm" href="tel:${esc(c.phone||"")}">اتصال عادي</a><a class="btn sm wa" href="https://wa.me/964${esc(String(c.phone||"").replace(/^0/,""))}" target="_blank" rel="noopener">${ICONS.wa} واتساب</a>
-  <span id="ptsBox" class="kv" style="margin-inline-start:auto"></span><button class="btn sm sec" data-a="pts" data-id="${esc(St.arg.id)}" data-v="10">+10 نقاط</button><button class="btn sm red" data-a="pts" data-id="${esc(St.arg.id)}" data-v="-100">−100 استبدال</button><button class="btn sm line" data-go="chats">رجوع</button></div></div>
+  ${St.role==="employee"?"":`<span id="ptsBox" class="kv" style="margin-inline-start:auto"></span><button class="btn sm sec" data-a="pts" data-id="${esc(St.arg.id)}" data-v="10">+10 نقاط</button><button class="btn sm red" data-a="pts" data-id="${esc(St.arg.id)}" data-v="-100">−100 استبدال</button>`}<button class="btn sm line" data-go="chats">رجوع</button></div></div>
   <div class="chatw" style="height:calc(100dvh - 300px - env(safe-area-inset-bottom))"><div class="msgs" id="msgs"></div><form class="cbar" id="cform"><button type="button" class="mic" id="cmic" aria-label="رسالة صوتية">${ICONS.mic}</button><textarea id="ctext" rows="1" placeholder="اكتب ردّك…" maxlength="1000"></textarea><button type="submit" aria-label="إرسال">${ICONS.send}</button></form></div>`; };
 VIEWS.chatStaff.after = () => { openThread(St.arg.id,"staff"); getDoc(doc(db,"users",St.arg.id)).then(s=>{ const b=$("ptsBox"); if(b) b.innerHTML=`نقاطه: <b>${+(s.data()?.points)||0}</b>`; }).catch(()=>{}); };
 
@@ -1020,7 +1052,7 @@ function openFile(r){ if(!r?.file) return;
 /* ---------- patients & medical file (staff) ---------- */
 async function loadPatients(force){ if(St.pList&&!force) return; try{ const q=await getDocs(collection(db,"users")); St.pList=q.docs.map(d=>({id:d.id,...d.data()})).filter(u=>u.consent).sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"ar")); }catch(e){ St.pList=[]; toast("ما كدرت أجيب المرضى: "+e.code); } if(St.view==="patients") render(); }
 VIEWS.patients = () => { const q=St.pSearch.trim(), L=(St.pList||[]).filter(u=>!q||String(u.name||"").includes(q)||(digits(q)&&digits(u.phone).includes(digits(q))));
-  return `${top("مرضى التطبيق","افتح المريض حتى تضيف نتائجه ووصفاته وفواتيره")}<div class="wrap">
+  return `${top("مرضى التطبيق",St.role==="employee"?"افتح المريض حتى تضيف نتائجه ووصفاته":"افتح المريض حتى تضيف نتائجه ووصفاته وفواتيره")}<div class="wrap">
   <input id="pq" placeholder="🔍 ابحث بالاسم أو رقم الهاتف" value="${esc(q)}" style="margin-bottom:12px">
   ${St.pList===null?`<div class="empty">ديحمّل…</div>`: L.length? L.map(u=>`<div class="prow" data-a="openP" data-id="${esc(u.id)}"><span class="av" style="width:42px;height:42px;border-radius:50%;background:var(--pri2);color:var(--pri);display:grid;place-items:center;font-weight:700">${esc((u.name||"?").slice(0,1))}</span>
     <div class="tx"><b>${esc(u.name||"بدون اسم")}</b><small dir="ltr" style="text-align:right">${esc(u.phone||"")}</small></div><span class="lk ${u.linkedPatientId?"":"no"}">${u.linkedPatientId?"مربوط":"غير مربوط"}</span></div>`).join("")
@@ -1038,12 +1070,12 @@ VIEWS.pfile = () => { const a=St.arg||{}, u=a.u||{}, R=a.recs, d=St.recDraft||{t
   <div class="card">${u.photo?`<img src="${u.photo}" style="width:80px;height:80px;border-radius:50%;object-fit:cover;float:left;border:3px solid var(--gold)">`:""}<p class="kv">العمر: <b>${esc(u.age||"")}</b> · ${esc(u.gender||"")} · نقاطه: <b>${+u.points||0}</b>${u.blood?` · فصيلة <b>${esc(u.blood)}</b>`:""}</p><p class="kv">العنوان: <b>${esc(u.landmark||"")}</b></p>
     ${u.allergies?`<p class="kv" style="color:var(--bad)">⚠️ حساسية: <b>${esc(u.allergies)}</b></p>`:""}${u.chronic?`<p class="kv">أمراض مزمنة: <b>${esc(u.chronic)}</b></p>`:""}${u.chronicMeds?`<p class="kv">أدوية دائمة: <b>${esc(u.chronicMeds)}</b></p>`:""}${u.emergPhone?`<p class="kv">للطوارئ: ${esc(u.emergName||"")} <a href="tel:${esc(u.emergPhone)}" dir="ltr">${esc(u.emergPhone)}</a></p>`:""}
     <div id="pHealth"></div>
-    <div style="margin-top:10px;font-weight:700">🔗 ربط بملفه بتطبيق الإدارة</div>
+    ${St.role==="employee"?"":`<div style="margin-top:10px;font-weight:700">🔗 ربط بملفه بتطبيق الإدارة</div>
     <div id="linkBox" class="kv">${u.linkedPatientId?`مربوط بملف: <b>${esc(a.linkName||u.linkedPatientId)}</b> <button class="btn sm line" data-a="unlinkP">فك الربط</button>`:a.cands?candsHtml(a):"ديدوّر على ملفه برقم الهاتف…"}</div>
-    ${u.linkedPatientId?`<button class="btn sm sec" data-a="importVisits" style="margin-top:8px">🧾 انقل فواتير زياراته من الإدارة لملفه</button>`:""}
-    <div class="acts"><a class="btn sm" href="tel:${esc(u.phone||"")}">اتصال</a><button class="btn sm sec" data-a="openChat" data-id="${esc(u.id)}">${ICONS.chat} محادثة</button><button class="btn sm line" data-go="patients">رجوع</button></div></div>
+    ${u.linkedPatientId?`<button class="btn sm sec" data-a="importVisits" style="margin-top:8px">🧾 انقل فواتير زياراته من الإدارة لملفه</button>`:""}`}
+    <div class="acts"><a class="btn sm" href="tel:${esc(u.phone||"")}">اتصال</a>${St.role!=="employee"||St.can?.has("chat")?`<button class="btn sm sec" data-a="openChat" data-id="${esc(u.id)}">${ICONS.chat} محادثة</button>`:""}<button class="btn sm line" data-go="patients">رجوع</button></div></div>
   <form id="rf" class="card"><b>إضافة للملف الطبي</b>
-    <label style="margin-top:8px">النوع<select id="rType">${opt("lab","🧪 نتيجة تحليل")}${opt("rx","💊 وصفة")}${opt("invoice","🧾 فاتورة")}${opt("session","💆 جلسة تجميل")}${opt("report","📄 تقرير أو صورة")}</select></label>
+    <label style="margin-top:8px">النوع<select id="rType">${opt("lab","🧪 نتيجة تحليل")}${opt("rx","💊 وصفة")}${St.role==="employee"?"":opt("invoice","🧾 فاتورة")}${opt("session","💆 جلسة تجميل")}${opt("report","📄 تقرير أو صورة")}</select></label>
     ${d.type==="lab"?`<div class="row"><label>اسم الفحص للمقارنة (اختياري)<input id="rTest" list="testL" value="${esc(d.test||"")}" placeholder="مثال: HbA1c"><datalist id="testL">${["HbA1c","سكر صائم","كوليسترول","هيموغلوبين","فيتامين D","TSH","كرياتينين","حديد"].map(x=>`<option>${x}</option>`).join("")}</datalist></label><label>القيمة<input id="rVal" inputmode="decimal" dir="ltr" value="${esc(d.value||"")}"></label><label>الوحدة<input id="rUnit" dir="ltr" value="${esc(d.unit||"")}" placeholder="%"></label></div>`:""}
     ${d.type==="session"?`<label>موعد الجلسة الجاية (اختياري)<input id="rNext" type="date" value="${esc(d.next||"")}"></label>`:""}
     <div class="row"><label>العنوان<input id="rTitle" value="${esc(d.title||"")}" placeholder="${d.type==="lab"?"مثال: تحليل دم شامل":d.type==="rx"?"مثال: وصفة د. أشواق":d.type==="invoice"?"مثال: فاتورة زيارة":"مثال: سونار"}"></label><label>التاريخ<input id="rDate" type="date" value="${esc(d.date||today())}"></label></div>
@@ -1061,8 +1093,8 @@ VIEWS.pfile.after = () => { const a=St.arg, u=a.u, d=St.recDraft;
   if(!a.extra) Promise.all([getDocs(collection(db,"users",u.id,"health")).catch(()=>({docs:[]})),getDocs(collection(db,"users",u.id,"family")).catch(()=>({docs:[]}))]).then(([h,f])=>{ a.extra={h:h.docs.map(x=>x.data()).sort((x,y)=>y.ms-x.ms),f:f.docs.map(x=>x.data())}; const b=$("pHealth"); if(b) b.innerHTML=pExtra(a.extra); });
   else { const b=$("pHealth"); if(b) b.innerHTML=pExtra(a.extra); }
   if(a.recs===undefined) getDocs(query(collection(db,"records"),where("uid","==",u.id))).then(q=>{ a.recs=q.docs.map(x=>({id:x.id,...x.data()})).sort((x,y)=>String(y.date||"").localeCompare(String(x.date||""))||(y.ms||0)-(x.ms||0)); if(St.view==="pfile"&&St.arg===a) render(); }).catch(e=>toast("ما كدرت أفتح ملفه: "+e.code));
-  if(u.linkedPatientId && !a.linkName) getDoc(doc(db,"patients",u.linkedPatientId)).then(x=>{ if(x.exists()){ a.linkName=x.data().name+" – "+(x.data().phone||""); const b=$("linkBox"); if(b) render(); } }).catch(()=>{});
-  if(!u.linkedPatientId && !a.cands){ const ph=String(u.phone||""); Promise.all([ph,"0"+ph.replace(/^0/,""),ph.replace(/^0/,"")].filter((v,i,A)=>v&&A.indexOf(v)===i).map(v=>getDocs(query(collection(db,"patients"),where("phone","==",v))).catch(()=>({docs:[]}))))
+  if(St.role!=="employee"&&u.linkedPatientId && !a.linkName) getDoc(doc(db,"patients",u.linkedPatientId)).then(x=>{ if(x.exists()){ a.linkName=x.data().name+" – "+(x.data().phone||""); const b=$("linkBox"); if(b) render(); } }).catch(()=>{});
+  if(St.role!=="employee"&&!u.linkedPatientId && !a.cands){ const ph=String(u.phone||""); Promise.all([ph,"0"+ph.replace(/^0/,""),ph.replace(/^0/,"")].filter((v,i,A)=>v&&A.indexOf(v)===i).map(v=>getDocs(query(collection(db,"patients"),where("phone","==",v))).catch(()=>({docs:[]}))))
     .then(rs=>{ a.cands=rs.flatMap(r=>r.docs.map(x=>({id:x.id,...x.data()}))).filter((c,i,A)=>A.findIndex(y=>y.id===c.id)===i); const b=$("linkBox"); if(!b) return;
       b.innerHTML = candsHtml(a); }); }
   const keep=()=>{ if($("rTest")){ d.test=val("rTest"); d.value=val("rVal"); d.unit=val("rUnit"); } if($("rNext")) d.next=val("rNext"); d.title=val("rTitle"); d.date=val("rDate"); d.section=val("rSec"); d.doctor=val("rDoc"); d.notes=val("rNotes"); if($("rPaid")) d.paid=val("rPaid"); };
@@ -1221,7 +1253,7 @@ async function doPunch(type,auto){ const c=St.config; if(!c.clinicLat){ if(!auto
     try{ await addDoc(collection(db,"attendance"),data); toast(type==="in"?(auto?"✅ وصلت المجمع – انسجّل حضورك تلقائياً "+hm(data.ms):"✅ انسجّل حضورك"):"🏁 انسجّل انصرافك",4500); }catch(e){ if(!auto) toast("ما انسجّل: "+e.code); } },
   e=>{ if(e.code===1){ if(!auto) A.locHelp(); } else if(!auto) toast("ما كدرت أحدد موقعك، جرّب مرة ثانية",5000); checkLocSt(); },{enableHighAccuracy:true,timeout:20000,maximumAge:0}); }
 let autoAttT=0;
-async function autoAttend(){ if(St.role!=="employee"||!St.config.clinicLat||Date.now()-autoAttT<120000) return; if(!St.attLoaded){ setTimeout(autoAttend,1500); return; } autoAttT=Date.now();
+async function autoAttend(){ if(St.role!=="employee"||!(St.can&&St.can.has("att"))||!St.config.clinicLat||Date.now()-autoAttT<120000) return; if(!St.attLoaded){ setTimeout(autoAttend,1500); return; } autoAttT=Date.now();
   const td=St.att.filter(a=>a.date===today()); if(td[0]?.type==="in") return;
   try{ const st=await navigator.permissions?.query({name:"geolocation"}); if(st&&st.state==="denied") return; }catch(e){}
   doPunch("in",true); }
@@ -1359,7 +1391,7 @@ VIEWS.employees = () => { const L=St.empDraft||(St.empDraft=JSON.parse(JSON.stri
     ${e.email?`<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">${(St.empPhotos||{})[e.email]?`<img src="${St.empPhotos[e.email]}" style="width:54px;height:54px;border-radius:50%;object-fit:cover;border:2px solid var(--gold)">`:`<span style="width:54px;height:54px;border-radius:50%;background:var(--pri2);display:grid;place-items:center;font-size:24px">👤</span>`}
       <label class="btn sm sec">📷 صوّر<input type="file" accept="image/*" capture="environment" data-ephoto="${esc(e.email)}" style="display:none"></label><label class="btn sm sec">🖼️ الاستوديو<input type="file" accept="image/*" data-ephoto="${esc(e.email)}" style="display:none"></label></div>`:""}<input data-e="${i}.name" value="${esc(e.name)}" placeholder="الاسم" style="width:calc(100% - 44px)"><input data-e="${i}.email" value="${esc(e.email)}" placeholder="الإيميل" dir="ltr" inputmode="email"><div class="row"><input data-e="${i}.job" value="${esc(e.job||"")}" placeholder="العمل، مثال: ممرضة"><input data-e="${i}.phone" value="${esc(e.phone||"")}" placeholder="رقم الهاتف" dir="ltr" inputmode="tel"></div>
     <div class="row" style="align-items:center"><label style="margin:0">القسم (يشوف كل طلباته)<select data-e="${i}.dept">${Object.entries(DEPTS).map(([k,n])=>`<option value="${k}" ${(e.dept||"other")===k?"selected":""}>${n}</option>`).join("")}</select></label><span class="lk" style="font-size:14px">🆔 ${esc(e.empId||"يتولد بعد الحفظ")}</span></div>
-    ${(e.dept||"")==="pharmacy"?`<label class="check"><input type="checkbox" data-e="${i}.mgr" ${e.mgr?"checked":""}><span>💊 مدير الصيدلية (يشوف الجرد وتواريخ الانتهاء وحضور موظفي الصيدلية بتطبيق الإدارة)</span></label>`:`<label class="check"><input type="checkbox" data-e="${i}.mgr" ${e.mgr?"checked":""}><span>👔 مدير القسم (يشوف جرد قسمه ويضيف له المواد، وتنربط له كاميرا غرفته من تطبيق الإدارة)</span></label>`}</div>`).join("")}
+    <p class="small" style="margin:6px 0 0">🔐 صلاحياته: <b>${permsOf(e).length}</b> من ${PERMS.length}${e.mgr?" · 👔 مدير":""} · تنحدد من تطبيق الإدارة ← صلاحيات الموظفين</p></div>`).join("")}
   <button class="btn sec" data-a="empAdd">+ إضافة موظف</button></div>
   <div class="err" id="eerr"></div><button class="btn" data-a="empSave">حفظ</button><button class="btn line" data-go="more">رجوع</button></div>`; };
 VIEWS.employees.after = () => {
@@ -1812,6 +1844,7 @@ VIEWS.account = () => { const p=St.profile||{}, staff=St.role!=="patient"; retur
   ${St.role==="employee"&&St.me?.ntfy?`<div class="card" style="border:2px solid #c0392b"><b>🔔 إشعارات طلباتك (حتى والتطبيق مسدود)</b><p class="kv" style="margin:6px 0">نزّل تطبيق <b>ntfy</b> المجاني (<a href="https://play.google.com/store/apps/details?id=io.heckel.ntfy" target="_blank" rel="noopener">أندرويد</a> · <a href="https://apps.apple.com/app/ntfy/id1625396347" target="_blank" rel="noopener">آيفون</a>)، واضغط + واكتب:</p><div class="code" dir="ltr" style="font-size:16px">${esc(St.me.ntfy)}</div><button class="btn sm sec" data-a="copyTopic" data-t="${esc(St.me.ntfy)}">📋 نسخ</button>
     ${[[(DEPTS[St.me.dept]?"جروب "+DEPTS[St.me.dept]:""),(St.config.ntfyDept||{})[St.me.dept]]].filter(x=>x[0]&&x[1]).map(([l,t])=>`<p class="kv" style="margin:10px 0 4px">وهم اشترك بـ<b>${esc(l)}</b> (نفس الطريقة، علامة + ثانية):</p><div class="code" dir="ltr" style="font-size:15px">${esc(t)}</div><button class="btn sm sec" data-a="copyTopic" data-t="${esc(t)}">📋 نسخ</button>`).join("")}</div>`:""}
   ${St.ro?`<div class="card"><b>🔔 كودك للإشعارات</b><p class="kv">نزّل تطبيق ntfy المجاني، واضغط + واكتب هذا الكود بالضبط، وبيوصلك كل طلب جديد من المرضى:</p><div class="code" dir="ltr" style="font-size:17px;letter-spacing:1px">${esc(St.config.ntfyViewer||"…ديتجهز، افتح التطبيق مرة كمالك")}</div><button class="btn sm sec" data-a="copyTopic" data-t="${esc(St.config.ntfyViewer||"")}">📋 نسخ الكود</button></div>`:""}
+  ${St.role==="employee"?empPermCard():""}
   ${St.role==="employee"?`<button class="btn sec" data-go="empProfile">👤 تعديل ملفي (الصورة، الرقم، المواليد)</button>`:""}
   ${staff?`<button class="btn line" data-go="guide">${ICONS.help} دليل الاستخدام</button>`:`<button class="btn line" data-go="tools">👁️ خط كبير / وضع ليلي</button>`}
   <div style="margin:10px 0 4px;font-weight:700">🌐 اللغة · Language · زمان</div>${langBar()}
