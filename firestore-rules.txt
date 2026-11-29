@@ -153,6 +153,12 @@ service cloud.firestore {
       allow read: if signedIn();
       allow create, update: if signedIn() && request.resource.data.uid == request.auth.uid && id == request.resource.data.ym + '_' + request.auth.uid && (resource == null || resource.data.uid == request.auth.uid);
     }
+    // internal staff chat: all staff read (Manar too), staff and employees post as themselves, delete own (owner deletes any)
+    match /teamchat/{id} {
+      allow read: if isStaff() || isViewer() || isEmployee();
+      allow create: if (isStaff() || isEmployee()) && request.resource.data.uid == request.auth.uid && request.resource.data.email == request.auth.token.email && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 1500 && request.resource.data.at is number;
+      allow delete: if isOwner() || (signedIn() && resource.data.uid == request.auth.uid);
+    }
     // owner's private notes on patients: only the owner
     match /onotes/{id} {
       allow read, write: if isOwner();
@@ -203,6 +209,11 @@ service cloud.firestore {
       // staff board: employees read what is sent to everyone, their department or them, and mark their own tasks done
       allow read: if col == 'm_board' && isEmployee() && resource.data.to in ['all', request.auth.token.email, 'dept:' + myDept()];
       allow update: if col == 'm_board' && isEmployee() && resource.data.kind == 'task' && resource.data.to == request.auth.token.email && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['done', 'doneMs', 'doneNote']);
+      // shift swap: the employee asks for his own shift, the colleague agrees or declines, the owner approves (generic m_ rules)
+      allow read: if col == 'm_swap' && isEmployee() && resource.data.toEmail == request.auth.token.email;
+      allow create: if col == 'm_swap' && isEmployee() && request.resource.data.email == request.auth.token.email && request.resource.data.status == 'new' && request.resource.data.toEmail != request.auth.token.email && get(/databases/$(database)/documents/m_shifts/$(request.resource.data.shiftId)).data.email == request.auth.token.email;
+      allow update: if col == 'm_swap' && isEmployee() && resource.data.toEmail == request.auth.token.email && resource.data.status == 'new' && request.resource.data.status in ['agreed', 'refused'] && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'ansMs']);
+      allow update: if col == 'm_swap' && isEmployee() && resource.data.email == request.auth.token.email && resource.data.status in ['new', 'agreed'] && request.resource.data.status == 'cancel' && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updMs']);
       // department shifts and leaves for its manager (view only)
       allow read: if col in ['m_shifts', 'm_leaves'] && can('deptShifts') && resource.data.dept == myDept();
       allow read: if col.matches('m_.+') && canView();

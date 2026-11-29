@@ -309,7 +309,7 @@ const OWNER = "mlak73939@gmail.com";
 const SECRETARY = "secretary@artohikmat.com";
 const APPLE_ENABLED = false;   // يتفعل بعد فتح حساب مطوّر آبل
 const PHONE_ENABLED = false;   // يتفعل بعد تفعيل الخطة المدفوعة لرسائل الرمز
-const VERSION = "4.5";
+const VERSION = "4.6";
 
 const ICONS = {
   nurse:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2l4 4M17 7l3-3M19 9l-8.7 8.7a2 2 0 0 1-2.8 0l-1.2-1.2a2 2 0 0 1 0-2.8L15 5M9 11l4 4M5 19l-3 3M14 4l6 6"/></svg>',
@@ -446,7 +446,7 @@ $("sheet").addEventListener("click",e=>{ if(e.target.id==="sheet") closeSheet();
 const svcList = () => (St.config.services||DEFAULT_SERVICES).filter(s=>s.on!==false);
 const svcById = id => (St.config.services||DEFAULT_SERVICES).find(s=>s.id===id);
 const fmtTime = r => { const d=r.createdMs?new Date(r.createdMs):null; return d? d.toLocaleDateString("ar-IQ",{day:"numeric",month:"long"})+" – "+d.toLocaleTimeString("ar-IQ",{hour:"numeric",minute:"2-digit"}) : ""; };
-const VIEWER="manar@artohikmat.com", RO_OK=["smpLabel","exCat","wCal","shareRec","sayRec","bigMode","prtReq","prtTicket","prtRec","prtGo","close","logout","tvMode","botAsk","copyTopic","mapPick","profMenu","pmGo","appRefresh","devContact","setLang","openChat","openP","openTrack","viewFile","recF","reloadP","replay","toLogin","trackAsk","shopCat","back","askF","hT","peEdit"];
+const VIEWER="manar@artohikmat.com", RO_OK=["tcRoom","smpLabel","exCat","wCal","shareRec","sayRec","bigMode","prtReq","prtTicket","prtRec","prtGo","close","logout","tvMode","botAsk","copyTopic","mapPick","profMenu","pmGo","appRefresh","devContact","setLang","openChat","openP","openTrack","viewFile","recF","reloadP","replay","toLogin","trackAsk","shopCat","back","askF","hT","peEdit"];
 const roleOf = u => { const e=(u?.email||"").toLowerCase(); return e===OWNER||e===VIEWER?"owner":e===SECRETARY?"secretary":"patient"; };
 /* ---------- login devices log ---------- */
 async function deviceName(){
@@ -593,7 +593,7 @@ onAuthStateChanged(auth, async u=>{
     St.unsub.push(onSnapshot(collection(db,"o_asks"), s=>{ St.asks=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.ms-a.ms); ringCheck(); renderTabs(); if(["asksStaff","more"].includes(St.view)) render(); }, ()=>{}));
     St.unsub.push(onSnapshot(doc(db,"staffcfg","perms"), s=>{ St.perm=s.exists()?s.data():null; if(St.view==="employees") render(); }, ()=>{}));
     St.unsub.push(onSnapshot(doc(db,"staffcfg","list"), s=>{ St.empDoc=s.exists()?s.data():{}; St.emp=s.exists()?{emails:s.data().emails||[],list:s.data().list||[]}:{emails:[],list:[]}; if(St.role==="owner"&&!St.ro) seedEmployees(s.exists()?s.data():{}); if(["staff","more","employees"].includes(St.view)) render(); }, ()=>{}));
-    go("staff"); return;
+    teamSub(); go("staff"); return;
   }
   try{ const e=await getDoc(doc(db,"staffcfg","list")); if(e.exists() && (e.data().emails||[]).includes((u.email||"").toLowerCase())){
     St.role="employee"; logSession(u,"employee","homecare",kick); St.me=(e.data().list||[]).find(x=>x.email===(u.email||"").toLowerCase())||{name:u.displayName||u.email,email:u.email};
@@ -603,7 +603,7 @@ onAuthStateChanged(auth, async u=>{
     if(St.me.dept&&!["delivery","other","pharmacy"].includes(St.me.dept)&&CAN.has("deptReqs")) St.unsub.push(onSnapshot(query(collection(db,"requests"),where("dept","==",St.me.dept)), s=>{ St.deptReqs=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdMs||0)-(a.createdMs||0)); renderTabs(); if(St.view==="deptReqs") render(); }, ()=>{}));
     if(CAN.has("visits")) St.unsub.push(onSnapshot(query(collection(db,"o_asks"),where("driverEmail","==",(u.email||"").toLowerCase())), s=>{ St.deliv=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.ms-a.ms); if(St.view==="myVisits") render(); }, ()=>{}));
     St.unsub.push(onSnapshot(query(collection(db,"attendance"),where("uid","==",u.uid)), s=>{ St.att=s.docs.map(d=>d.data()).sort((a,b)=>b.ms-a.ms); St.attLoaded=true; if(St.view==="attend") render(); }, ()=>{}));
-    St.unsub.push(onSnapshot(query(collection(db,"m_board"),where("to","in",["all",em0,"dept:"+(St.me.dept||"other")])), s=>{ St.board=s.docs.map(d=>({id:d.id,...d.data()})); if(["attend","board","account"].includes(St.view)) render(); }, ()=>{}));
+    teamSub(); St.unsub.push(onSnapshot(query(collection(db,"m_board"),where("to","in",["all",em0,"dept:"+(St.me.dept||"other")])), s=>{ St.board=s.docs.map(d=>({id:d.id,...d.data()})); if(["attend","board","account"].includes(St.view)) render(); }, ()=>{}));
     if(CAN.has("chat")) St.unsub.push(onSnapshot(collection(db,"chats"), s=>{ St.chats=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.lastMs||0)-(a.lastMs||0)); renderTabs(); if(St.view==="chats") render(); }, ()=>{}));
     St.unsub.push(onSnapshot(doc(db,"staffcfg","perms"), s=>{ const x=s.exists()?s.data():null, now=x&&x.map&&Array.isArray(x.map[em0])?PK.filter(k=>x.map[em0].includes(k)):legacyPerms(St.me,St.empDoc); if(now.join()!==PK.filter(k=>St.can.has(k)).join()){ toast("تغيّرت صلاحياتك، ديتحدّث التطبيق…",3000); setTimeout(()=>location.reload(),1800); } }, ()=>{}));
     try{ const pd=await getDoc(doc(db,"users",u.uid)); St.empProf=pd.exists()?pd.data():{}; }catch(e){ St.empProf={}; }
@@ -640,8 +640,8 @@ function renderTabs(){
     t.classList.remove("hide");
     const dn=(St.deptReqs||[]).filter(r=>r.status==="new").length;
     const pn=(St.pharm||[]).filter(a=>a.status==="new").length;
-    const C=St.can||new Set(), dp=St.me?.dept, cu=(St.chats||[]).reduce((t,c)=>t+(c.unreadStaff||0),0);
-    t.innerHTML=[...(C.has("att")?[["attend","الحضور","clock"]]:[]),...(dp==="pharmacy"&&C.has("pharmQ")?[["pharmQ","الصيدلية","pill"]]:C.has("visits")?[["myVisits","زياراتي","list"]]:[]),...(C.has("deptReqs")&&dp&&!["delivery","other","pharmacy"].includes(dp)?[["deptReqs","قسمي","users"]]:[]),...(C.has("chat")?[["chats","المحادثات","chat"]]:[]),["account","حسابي","user"]].map(([k,n,i])=>`<button data-go="${k}" class="${St.view===k||(k==="chats"&&St.view==="chatStaff")||(k==="account"&&["patients","pfile","queueStaff"].includes(St.view))?"on":""}" style="position:relative">${k==="deptReqs"&&dn?`<span class="tb">${dn}</span>`:k==="pharmQ"&&pn?`<span class="tb">${pn}</span>`:k==="chats"&&cu?`<span class="tb">${cu}</span>`:""}${ICONS[i]}${n}</button>`).join("");
+    const C=St.can||new Set(), dp=St.me?.dept, cu=(St.chats||[]).reduce((t,c)=>t+(c.unreadStaff||0),0), tu=tcUnread();
+    t.innerHTML=[...(C.has("att")?[["attend","الحضور","clock"]]:[]),...(dp==="pharmacy"&&C.has("pharmQ")?[["pharmQ","الصيدلية","pill"]]:C.has("visits")?[["myVisits","زياراتي","list"]]:[]),...(C.has("deptReqs")&&dp&&!["delivery","other","pharmacy"].includes(dp)?[["deptReqs","قسمي","users"]]:[]),...(C.has("chat")?[["chats","المحادثات","chat"]]:[]),["team","الفريق","users"],["account","حسابي","user"]].map(([k,n,i])=>`<button data-go="${k}" class="${St.view===k||(k==="chats"&&St.view==="chatStaff")||(k==="account"&&["patients","pfile","queueStaff"].includes(St.view))?"on":""}" style="position:relative">${k==="deptReqs"&&dn?`<span class="tb">${dn}</span>`:k==="pharmQ"&&pn?`<span class="tb">${pn}</span>`:k==="chats"&&cu?`<span class="tb">${cu}</span>`:k==="team"&&tu?`<span class="tb">${tu}</span>`:""}${ICONS[i]}${n}</button>`).join("");
   } else if(St.role==="owner"||St.role==="secretary"){
     t.classList.remove("hide"); const un=St.chats.reduce((t,c)=>t+(c.unreadStaff||0),0);
     t.innerHTML=[["staff","الطلبات","list"],["chats","المحادثات","chat"],["patients","المرضى","users"],["more","المزيد","more"]].map(([k,n,i])=>`<button data-go="${k}" class="${St.view===k||(k==="chats"&&St.view==="chatStaff")||(k==="patients"&&St.view==="pfile")||(k==="more"&&["account","attendStaff","regsStaff","jobsStaff","stats","employees","salaries","albumEdit","devices","asksStaff","complaints","queueStaff","guide","shopEdit","followup"].includes(St.view))?"on":""}" style="position:relative">${k==="chats"&&un?`<span class="tb">${un}</span>`:k==="more"&&((St.asks||[]).filter(a=>a.status==="new").length+(St.compNew||0))?`<span class="tb">${(St.asks||[]).filter(a=>a.status==="new").length+(St.compNew||0)}</span>`:""}${ICONS[i]}${n}</button>`).join("");
@@ -856,7 +856,7 @@ VIEWS.clinic = () => { const p=St.profile||{}, targets=[...(St.config.doctors||[
   <div class="card"><div class="row"><label>اليوم<input type="date" id="cDate" min="${today()}" value="${today()}"></label>
     <label>الوقت المفضّل<select id="cPeriod"><option>الصبح</option><option>الظهر</option><option>العصر</option><option>المساء</option></select></label></div>
     <p class="hint">الاستقبال راح يتواصل وياك حتى يأكد الساعة بالضبط.</p></div>
-  <div class="card"><label style="margin:0">سبب الزيارة (اختياري)<textarea id="cNotes" rows="3" placeholder="مثال: مراجعة، فحص دوري، استشارة"></textarea></label><label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="cWait" style="width:22px;height:22px;min-height:auto"> 🔔 إذا فرغ موعد أقرب، بلّغوني</label></div>
+  <div class="card"><label style="margin:0">سبب الزيارة (اختياري)<textarea id="cNotes" rows="3" placeholder="مثال: مراجعة، فحص دوري، استشارة"></textarea></label><label style="display:flex;flex-direction:row;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="cWait" style="width:22px;height:22px;min-height:auto;margin:0"> 🔔 إذا فرغ موعد أقرب، بلّغوني</label></div>
   <div class="err" id="cerr"></div>
   <button class="btn" type="submit" id="cbtn">تأكيد الحجز</button><button type="button" class="btn line" data-go="home">إلغاء</button>
 </form></div>`; };
@@ -1235,6 +1235,27 @@ VIEWS.attend = () => { const td=St.att.filter(a=>a.date===today()), last=td[0], 
   <p class="small">📍 <b>تلقائي:</b> لمن توصل المجمع وتفتح التطبيق، ينسجل حضورك وحده. والانصراف تضغطه إنت قبل ما تطلع. لازم تسمح للتطبيق بالموقع.</p>
   <div class="card"><b>آخر تسجيلاتك</b>${St.att.slice(0,20).map(a=>`<div class="att"><span>${esc(a.date)}</span><b class="${a.type}">${a.type==="in"?"حضور":"انصراف"} ${hm(a.ms)}</b></div>`).join("")||`<p class="kv">ماكو بعد.</p>`}</div></div>`; };
 VIEWS.attend.after = () => { checkLocSt(); };
+/* ---------- دردشة الفريق الداخلية (نفس رسائل تطبيق الإدارة) ---------- */
+St.team=[]; St.tcRoom="all";
+const tcRooms=()=>{ const R=[["all","📢 كل الكادر"],...Object.entries(DEPTS).filter(([k])=>k!=="other").map(([k,n])=>[k,"🏥 "+n])]; return St.role==="employee"?R.filter(([k])=>k==="all"||k===(St.me?.dept||"")):R; };
+const tcSeen=r=>{ try{ return +localStorage.getItem("tcSeen_"+r)||0; }catch(e){ return 0; } };
+const tcNewIn=r=>{ const my=St.user?.uid||""; return (St.team||[]).filter(m=>m.room===r&&m.uid!==my&&(m.at||0)>tcSeen(r)).length; };
+const tcUnread=()=>tcRooms().reduce((t,[k])=>t+tcNewIn(k),0);
+const tcTime=ms=>{ const d=new Date(ms||0), t=d.toLocaleTimeString("ar-IQ",{hour:"numeric",minute:"2-digit"}); return d.toDateString()===new Date().toDateString()?t:d.toLocaleDateString("ar-IQ",{day:"numeric",month:"short"})+" "+t; };
+const tcRoomsHtml=()=>{ const R=tcRooms(); return R.length>1?`<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">${R.map(([k,n])=>{ const c=k===St.tcRoom?0:tcNewIn(k); return `<button class="btn sm ${k===St.tcRoom?"":"sec"}" style="width:auto;flex:0 0 auto;margin:0" data-a="tcRoom" data-r="${k}">${esc(n)}${c?` <b style="background:#c0392b;color:#fff;border-radius:9px;padding:0 6px">${c}</b>`:""}</button>`; }).join("")}</div>`:""; };
+const tcListHtml=()=>{ const r=St.tcRoom||"all", L=(St.team||[]).filter(m=>m.room===r), my=St.user?.uid||"";
+  if(L[0]){ try{ localStorage.setItem("tcSeen_"+r,String(L[0].at||0)); }catch(e){} }
+  return L.length?L.map(m=>{ const mine=m.uid===my; return `<div class="card" style="padding:9px 12px;margin:8px 0;max-width:90%;${mine?"margin-inline-start:auto;background:rgba(46,160,90,.12)":""}${m.imp?";border:2px solid #e0a100":""}"><div style="font-size:12px;color:var(--mut)">${m.imp?"📣 ":""}<b>${esc(m.name||"")}</b>${m.deptName?` · ${esc(m.deptName)}`:""} · ${tcTime(m.at)}${(mine||St.role==="owner")&&!St.ro?` <button class="btn sm sec" style="width:auto;display:inline-block;padding:0 8px;min-height:0;margin:0" data-a="tcDel" data-id="${esc(m.id)}">🗑</button>`:""}</div><div style="white-space:pre-wrap;word-break:break-word">${linkify(esc(m.text||""))}</div></div>`; }).join(""):`<p class="small">ماكو رسائل بعد بهاي الغرفة. اكتب أول رسالة 👋</p>`; };
+function teamSub(){ St.team=[]; let first=true; const since=Date.now()-14*864e5;
+  St.unsub.push(onSnapshot(query(collection(db,"teamchat"),where("at",">",since)), s=>{ const old=new Set((St.team||[]).map(m=>m.id)); St.team=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.at||0)-(a.at||0));
+    if(St.view==="team"){ const l=$("tcList"), rr=$("tcRooms"); if(l) l.innerHTML=tcListHtml(); if(rr) rr.innerHTML=tcRoomsHtml(); }
+    else if(!first){ const R=tcRooms().map(x=>x[0]), nw=St.team.filter(m=>!old.has(m.id)&&m.uid!==St.user?.uid&&R.includes(m.room)); if(nw.length) toast(`💬 ${nw[0].name||""}: ${(nw[0].text||"").slice(0,60)}`,4500); if(St.view==="more") render(); }
+    first=false; renderTabs(); }, ()=>{})); }
+VIEWS.team = () => `${top("دردشة الفريق","للكادر بس · آخر 14 يوم · الأحدث فوق")}<div class="wrap"><div id="tcRooms">${tcRoomsHtml()}</div>
+  ${St.ro?`<p class="small">👁️ تقرين الرسائل بس (مشاهدة فقط)</p>`:`<div class="card"><textarea id="tcT" rows="2" maxlength="1500" placeholder="اكتب للفريق…" style="width:100%"></textarea><label style="display:flex;flex-direction:row;gap:8px;align-items:center;margin:8px 0;font-size:14px"><input type="checkbox" id="tcI" style="width:22px;height:22px;min-height:auto;margin:0"> 📣 مهمة (توصل إشعار)</label><button class="btn" data-a="tcSend">${ICONS.send} إرسال</button></div>`}
+  <div id="tcList">${tcListHtml()}</div></div>`;
+VIEWS.team.after = () => { renderTabs(); const t=$("tcT"); if(t) t.onkeydown=e=>{ if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing&&matchMedia("(pointer:fine)").matches){ e.preventDefault(); A.tcSend(); } }; };
+
 VIEWS.water = () => { const w=wGet(), t=today(), goal=+w.goal||8, n=+((w.days||{})[t])||0, pc=Math.min(100,Math.round(n/goal*100)), st=streakOf(w.days||{},k=>(+((w.days||{})[k])||0)>=goal);
   return `${top("💧 شرب الماي","هدفك اليومي وتذكيرات")}<div class="wrap"><div class="ptsbig"><small>اليوم</small><b>${n} / ${goal}</b><small>كوب ماي${st?` · 🔥 ${st} يوم ورا بعض`:""}</small></div>
   <div style="background:var(--pri2);border-radius:10px;height:16px;overflow:hidden;margin:10px 0"><i style="display:block;height:100%;width:${pc}%;background:var(--pri)"></i></div>
@@ -1491,7 +1512,8 @@ VIEWS.devices = () => { const me=curSid("homecare",St.user), L=St.sess||[], act=
     <p class="kv">أول دخول: ${new Date(x.firstMs).toLocaleString("ar-IQ",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})}</p>
     <div class="acts">${x.revoked?`<span class="lk no">مطرود</span><button class="btn sm line" data-a="delSess" data-id="${esc(x.id)}">مسح</button>`:x.id===me?"":`<button class="btn sm red" data-a="kick" data-id="${esc(x.id)}">🚫 طرد هذا الجهاز</button>`}</div></div>`).join("")||`<div class="empty">ماكو بعد.</div>`}
   <p class="small">إذا تشك أحد يعرف كلمة السر، غيّرها من Firebase بعد الطرد حتى ما يرجع يدخل.</p><button class="btn line" data-go="more">رجوع</button></div>`; };
-VIEWS.more = () => { const o=St.role==="owner"; return `${top("المزيد")}<div class="wrap"><div class="menu">
+VIEWS.more = () => { const o=St.role==="owner", tu=tcUnread(); return `${top("المزيد")}<div class="wrap"><div class="menu">
+  <button data-go="team" class="${tu?"hot":""}">${ICONS.users}دردشة الفريق${tu?` (${tu} جديدة)`:""}</button>
   <button data-go="asksStaff" class="${(St.asks||[]).some(a=>a.status==="new")?"hot":""}">${ICONS.box}الصيدلية والطلبات الأخرى (${(St.asks||[]).filter(a=>a.status==="new").length})</button>
   <button data-go="queueStaff">${ICONS.queue}الدور بالعيادات</button><button data-a="tvMode">${ICONS.tv}شاشة الدور للتلفزيون</button>
   <button data-go="followup">${ICONS.cake}المتابعة وأعياد الميلاد</button><button data-a="scanCard">${ICONS.qr}مسح بطاقة مريض</button>
@@ -2253,6 +2275,14 @@ const A = {
     const rows=[["المريض",r.patientName||St.profile?.name||""],["القسم",r.section],["الطبيب",r.doctor]]; if(r.test) rows.push([r.test,`${r.value} ${r.unit||""}`]);
     (r.meds||[]).forEach(m=>rows.push([m.name,[m.dose,`${+m.count||1} مرات باليوم`,`${+m.days||7} يوم`].filter(Boolean).join(" · ")])); (r.items||[]).forEach(it=>rows.push([it.name,money(it.price)])); if(r.next) rows.push(["الجلسة الجاية",r.next]);
     printPreview({title:r.title||T[0],no:"R-"+String(r.id).slice(0,6).toUpperCase(),when:r.date,rows,sums:r.type==="invoice"?[["المجموع",money(r.amount)],["المدفوع",money(r.paid)],...(debt>0?[["الباقي",money(debt)]]:[])]:[],note:[r.notes||"",svg?"امسح الباركود حتى تتأكد إنها صادرة من المجمع":""].filter(Boolean).join(" · "),svg}); },
+  tcRoom:d=>{ St.tcRoom=d.r||"all"; const l=$("tcList"), rr=$("tcRooms"); if(l) l.innerHTML=tcListHtml(); if(rr) rr.innerHTML=tcRoomsHtml(); renderTabs(); },
+  tcSend:async()=>{ if(St.ro||!St.user) return; const t=$("tcT"), text=(t?.value||"").trim(), r=St.tcRoom||"all"; if(!text) return toast("اكتب رسالة"); if(!tcRooms().some(x=>x[0]===r)) return;
+    const imp=!!$("tcI")?.checked, em=(St.user.email||"").toLowerCase(), emp=St.role==="employee", dp=emp?(St.me?.dept||""):"", name=St.role==="owner"?"د. محمد (المالك)":emp?(St.me?.name||em):"الاستقبال";
+    const data={room:r,uid:St.user.uid,email:em,name,role:emp?"employee":St.role,dept:dp,deptName:dp?(DEPTS[dp]||""):"",text,imp,at:Date.now(),app:"homecare"};
+    t.value=""; if($("tcI")) $("tcI").checked=false;
+    try{ await addDoc(collection(db,"teamchat"),data); if(imp){ const c=St.config||{}; ntfy(r==="all"?(c.ntfyAll||c.ntfyStaff):(c.ntfyDept||{})[r],"📣 رسالة مهمة بدردشة الفريق","من "+name+" — افتح التطبيق وشوفها",{prio:4,tags:"speech_balloon"}); } }
+    catch(e){ t.value=text; toast("ما انرسلت: "+e.code); } },
+  tcDel:async d=>{ const m=(St.team||[]).find(x=>x.id===d.id); if(!m||St.ro||(m.uid!==St.user?.uid&&St.role!=="owner")) return; if(!confirm("تحذف هاي الرسالة؟")) return; try{ await deleteDoc(doc(db,"teamchat",m.id)); toast("انحذفت"); }catch(e){ toast("ما انحذفت: "+e.code); } },
   prtGo:()=>doPrint(),
   waitTake:async d=>{ const x=reqFind(d.id), r=reqFind(d.from); if(!x||!r) return; try{ await updateDoc(doc(db,"requests",x.id),{date:r.date,period:r.period||"",when:r.when,waitlist:false,updatedMs:Date.now()}); closeSheet(); toast("✔ انثبّت موعده الجديد. بلّغه بالواتساب",4500); }catch(e){ toast("ما تم: "+e.code); } },
   recur:d=>{ const r=reqFind(d.id); if(!r) return; sheet(`<h2>🔁 كرّر الحجز</h2><p class="kv">${esc(r.serviceName)} – ${esc(r.patientName)}</p><div class="row"><label>كم مرة<select id="rcN">${[2,3,4,5,6,8,10,12].map(n=>`<option>${n}</option>`).join("")}</select></label><label>كل<select id="rcE"><option value="1">يوم</option><option value="2">يومين</option><option value="3">3 أيام</option><option value="7" selected>أسبوع</option><option value="14">أسبوعين</option><option value="30">شهر</option></select></label></div><p class="kv">يبدي من بعد موعد هذا الحجز (${esc(r.date||today())}).</p><button class="btn" data-a="recurGo" data-id="${esc(r.id)}">✔ سوّي الحجوزات</button><button class="btn line" data-a="close">إلغاء</button>`); },
