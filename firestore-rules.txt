@@ -136,6 +136,16 @@ service cloud.firestore {
       allow write: if isOwner();
     }
 
+    // owner's private notes on patients: only the owner
+    match /onotes/{id} {
+      allow read, write: if isOwner();
+    }
+    // contracts, licenses and official papers: the owner writes, Manar can see
+    match /odocs/{id} {
+      allow read: if isOwner() || isViewer();
+      allow write: if isOwner();
+    }
+
     // owner-only (Manar can see)
     match /salaries/{id} {
       allow read: if isOwner() || isViewer();
