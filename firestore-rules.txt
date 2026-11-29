@@ -136,6 +136,11 @@ service cloud.firestore {
       allow write: if isOwner();
     }
 
+    // prescription templates: staff and employees with the patient-files permission; each edits his own
+    match /rxtpl/{id} {
+      allow read, create: if isStaff() || can('files');
+      allow update, delete: if isStaff() || (can('files') && resource.data.by == request.auth.token.email);
+    }
     // owner's private notes on patients: only the owner
     match /onotes/{id} {
       allow read, write: if isOwner();

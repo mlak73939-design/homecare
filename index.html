@@ -161,7 +161,7 @@ a.btn{text-decoration:none}
 .bar{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:14px}.bar span:first-child{width:38%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bar i{display:block;height:14px;border-radius:7px;background:linear-gradient(90deg,#2b78c2,#1d4e7e);min-width:3px}.bar b{min-width:28px}
 .kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}.kpis div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}.kpis b{display:block;font-size:26px;color:var(--pri)}.kpis small{color:var(--mut)}
 #tmap{height:62vh;border-radius:16px;border:1px solid var(--line)}
-body.ro [data-a]:not([data-a=close]):not([data-a=prtReq]):not([data-a=prtTicket]):not([data-a=prtRec]):not([data-a=prtGo]):not([data-a=logout]):not([data-a=profMenu]):not([data-a=pmGo]):not([data-a=appRefresh]):not([data-a=devContact]):not([data-a=openChat]):not([data-a=openP]):not([data-a=openTrack]):not([data-a=viewFile]):not([data-a=recF]):not([data-a=reloadP]):not([data-a=replay]):not([data-a=trackAsk]):not([data-a=setLang]):not([data-a=shopCat]):not([data-a=back]):not([data-a=askF]){display:none!important}
+body.ro [data-a]:not([data-a=close]):not([data-a=shareRec]):not([data-a=sayRec]):not([data-a=bigMode]):not([data-a=prtReq]):not([data-a=prtTicket]):not([data-a=prtRec]):not([data-a=prtGo]):not([data-a=logout]):not([data-a=profMenu]):not([data-a=pmGo]):not([data-a=appRefresh]):not([data-a=devContact]):not([data-a=openChat]):not([data-a=openP]):not([data-a=openTrack]):not([data-a=viewFile]):not([data-a=recF]):not([data-a=reloadP]):not([data-a=replay]):not([data-a=trackAsk]):not([data-a=setLang]):not([data-a=shopCat]):not([data-a=back]):not([data-a=askF]){display:none!important}
 body.ro form,body.ro .cbar,body.ro select[data-status],body.ro select[data-nurse],body.ro select[data-xfer],body.ro [data-a=empSave]{display:none!important}
 body.ro .top>div::after{content:"👁️ مشاهدة فقط";display:inline-block;margin-top:4px;background:#fff6e0;color:#7a5a17;border-radius:10px;padding:1px 10px;font-size:12px;font-weight:700}
 html.dark{filter:invert(.9) hue-rotate(180deg);background:#111}html.dark img,html.dark .leaflet-tile,html.dark video,html.dark canvas.sig{filter:invert(1) hue-rotate(180deg)}
@@ -256,6 +256,7 @@ body.ltr .backb svg{transform:scaleX(-1)}body.ltr .pres .pi{text-align:left}
 #intro.fast .isv,#intro.fast .islo{display:none}
 @media (prefers-reduced-motion:reduce){#intro *{animation:none!important;transition-duration:.01s!important}}
 .leaflet-container{font-family:"Cairo",Tahoma,sans-serif}
+body.big{zoom:1.2}body.big .btn{min-height:52px}
 </style>
 </head>
 <body>
@@ -307,7 +308,7 @@ const OWNER = "mlak73939@gmail.com";
 const SECRETARY = "secretary@artohikmat.com";
 const APPLE_ENABLED = false;   // يتفعل بعد فتح حساب مطوّر آبل
 const PHONE_ENABLED = false;   // يتفعل بعد تفعيل الخطة المدفوعة لرسائل الرمز
-const VERSION = "4.2";
+const VERSION = "4.3";
 
 const ICONS = {
   nurse:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2l4 4M17 7l3-3M19 9l-8.7 8.7a2 2 0 0 1-2.8 0l-1.2-1.2a2 2 0 0 1 0-2.8L15 5M9 11l4 4M5 19l-3 3M14 4l6 6"/></svg>',
@@ -444,7 +445,7 @@ $("sheet").addEventListener("click",e=>{ if(e.target.id==="sheet") closeSheet();
 const svcList = () => (St.config.services||DEFAULT_SERVICES).filter(s=>s.on!==false);
 const svcById = id => (St.config.services||DEFAULT_SERVICES).find(s=>s.id===id);
 const fmtTime = r => { const d=r.createdMs?new Date(r.createdMs):null; return d? d.toLocaleDateString("ar-IQ",{day:"numeric",month:"long"})+" – "+d.toLocaleTimeString("ar-IQ",{hour:"numeric",minute:"2-digit"}) : ""; };
-const VIEWER="manar@artohikmat.com", RO_OK=["prtReq","prtTicket","prtRec","prtGo","close","logout","tvMode","botAsk","copyTopic","mapPick","profMenu","pmGo","appRefresh","devContact","setLang","openChat","openP","openTrack","viewFile","recF","reloadP","replay","toLogin","trackAsk","shopCat","back","askF","hT","peEdit"];
+const VIEWER="manar@artohikmat.com", RO_OK=["shareRec","sayRec","bigMode","prtReq","prtTicket","prtRec","prtGo","close","logout","tvMode","botAsk","copyTopic","mapPick","profMenu","pmGo","appRefresh","devContact","setLang","openChat","openP","openTrack","viewFile","recF","reloadP","replay","toLogin","trackAsk","shopCat","back","askF","hT","peEdit"];
 const roleOf = u => { const e=(u?.email||"").toLowerCase(); return e===OWNER||e===VIEWER?"owner":e===SECRETARY?"secretary":"patient"; };
 /* ---------- login devices log ---------- */
 async function deviceName(){
@@ -884,7 +885,7 @@ VIEWS.doctors = () => `${top("أطباؤنا","الأطباء وأوقات ال�
 VIEWS.offers = () => { const L=activeOffers(); try{ localStorage.setItem("hcOffersSeen",String(Date.now())); }catch(e){}
   return `${top("العروض والخصومات")}<div class="wrap">${L.length? L.map(o=>`<div class="offer"><b>🎁 ${esc(o.title)}</b><div>${esc(o.body||"")}</div>${o.until?`<small>العرض ساري لحد ${esc(o.until)}</small>`:""}</div>`).join("")
   : `<div class="empty">${ICONS.gift}<p>ماكو عروض هسه. تابعنا، العروض تنزل هنا أول بأول.</p></div>`}<button class="btn line" data-go="home">رجوع</button></div>`; };
-VIEWS.tips = () => { const L=St.config.tips||[]; return `${top("نصائح صحية","من أطباء المجمع")}<div class="wrap">${L.length? L.map(t=>`<div class="tip"><b>💡 ${esc(t.title)}</b>${esc(t.body||"")}</div>`).join("")
+VIEWS.tips = () => { const L=St.config.tips||[]; return `${top("نصائح صحية","من أطباء المجمع")}<div class="wrap">${L.length? L.map(t=>`<div class="tip"><b>💡 ${esc(t.title)}</b>${linkify(esc(t.body||""))}</div>`).join("")
   : `<div class="empty">${ICONS.bulb}<p>النصائح الصحية راح تنزل هنا قريبًا.</p></div>`}<button class="btn line" data-go="home">رجوع</button></div>`; };
 VIEWS.emergency = () => `${top("طوارئ","بالحالات الخطرة اتصل فورًا")}<div class="wrap">
   <div class="note">إذا الحالة خطرة (نزيف شديد، ضيق تنفس، ألم صدر، فقدان وعي)، اتصل بالإسعاف فورًا، ولا تنتظر زيارة منزلية.</div>
@@ -935,6 +936,7 @@ function medToCal(m){ const [y,mo,d]=m.start.split("-").map(Number);
 /* ---------- points & referral ---------- */
 VIEWS.points = () => { const p=St.profile||{}, c=St.config, code=p.refCode||myRefCode(); return `${top("نقاطي ودعوة الأصدقاء")}<div class="wrap">
   <div class="ptsbig"><small>رصيد نقاطك</small><b>${+p.points||0}</b><small>نقطة</small></div>
+  ${tierCard(+p.points||0)}
   <div class="card"><b>شلون أجمع نقاط؟</b><p class="kv">✅ كل زيارة أو موعد يكتمل: <b>${c.pointsVisit} نقطة</b></p><p class="kv">👥 كل صديق يسجّل بكودك ويكمّل أول زيارة: <b>${c.pointsRef} نقطة</b></p><p class="kv" style="margin-top:8px">${esc(c.pointsNote)}</p></div>
   <div class="card"><b>ادعُ صديقك</b><p class="kv">صديقك يكتب هذا الكود لمن يسجّل، أو يفتح رابطك:</p><div class="code" dir="ltr">${esc(code)}</div>
     <button class="btn wa" data-a="shareRef">${ICONS.share} شارك الدعوة</button></div>
@@ -1040,14 +1042,15 @@ const REC_TYPES={lab:["نتائج التحاليل","🧪"],rx:["الوصفات"
 const money = n => (+n||0).toLocaleString("en-US")+" د.ع";
 function recCard(r,staff){ const T=REC_TYPES[r.type]||REC_TYPES.report; const debt=(+r.amount||0)-(+r.paid||0);
   return `<div class="rec"><div class="h"><b>${T[1]} ${esc(r.title||T[0])}</b><small>${esc(r.date||"")}</small></div>
-  ${r.test?`<p class="kv">${esc(r.test)}: <b dir="ltr">${esc(r.value)} ${esc(r.unit||"")}</b></p>`:""}${r.next?`<p class="kv">📅 الجلسة الجاية: <b>${esc(r.next)}</b> ${staff?"":`<button class="btn sm line" data-a="sessCal" data-d="${esc(r.next)}" data-t="${esc(r.title||"جلسة")}">${ICONS.bell} ذكّرني</button>`}</p>`:""}
+  ${r.test?`<p class="kv">${esc(r.test)}: <b dir="ltr">${esc(r.value)} ${esc(r.unit||"")}</b> ${labFlag(r.test,r.value,staff)}</p>`:""}${r.next?`<p class="kv">📅 الجلسة الجاية: <b>${esc(r.next)}</b> ${staff?"":`<button class="btn sm line" data-a="sessCal" data-d="${esc(r.next)}" data-t="${esc(r.title||"جلسة")}">${ICONS.bell} ذكّرني</button>`}</p>`:""}
   ${r.section?`<p class="kv">القسم: <b>${esc(r.section)}</b></p>`:""}${r.doctor?`<p class="kv">الطبيب: <b>${esc(r.doctor)}</b></p>`:""}
   ${r.notes?`<p class="kv" style="white-space:pre-wrap">${esc(r.notes)}</p>`:""}
   ${r.type==="rx"&&(r.meds||[]).length?`<ul class="rxl">${r.meds.map((m,i)=>`<li><span><b>${esc(m.name)}</b>${m.dose?` – ${esc(m.dose)}`:""}<small style="display:block;color:var(--mut)">${+m.count||1} مرات باليوم · ${+m.days||7} يوم</small></span>${staff?"":`<button class="btn sm sec" data-a="rxToMeds" data-id="${esc(r.id)}" data-i="${i}">${ICONS.bell} ذكّرني</button>`}</li>`).join("")}</ul>`:""}
   ${r.type==="invoice"?`<table class="inv">${(r.items||[]).map(it=>`<tr><td>${esc(it.name)}</td><td>${money(it.price)}</td></tr>`).join("")}
-    <tr class="t"><td>المجموع</td><td>${money(r.amount)}</td></tr><tr><td>المدفوع</td><td>${money(r.paid)}</td></tr>${debt>0?`<tr class="debt"><td>الباقي</td><td>${money(debt)}</td></tr>`:`<tr><td colspan="2" style="color:var(--ok);font-weight:700;text-align:center">✔ مدفوعة بالكامل</td></tr>`}</table><div class="acts"><button class="btn sm sec" data-a="prtRec" data-id="${esc(r.id)}">🖨️ اطبع الفاتورة</button></div>`:""}
+    <tr class="t"><td>المجموع</td><td>${money(r.amount)}</td></tr><tr><td>المدفوع</td><td>${money(r.paid)}</td></tr>${debt>0?`<tr class="debt"><td>الباقي</td><td>${money(debt)}</td></tr>`:`<tr><td colspan="2" style="color:var(--ok);font-weight:700;text-align:center">✔ مدفوعة بالكامل</td></tr>`}</table>`:""}
   ${r.file?(String(r.fileType).startsWith("image")?`<img class="att" src="${r.file}" alt="مرفق" data-a="viewFile" data-id="${esc(r.id)}">`:`<div class="acts"><button class="btn sm sec" data-a="viewFile" data-id="${esc(r.id)}">${ICONS.file} افتح الملف (${esc(r.fileName||"PDF")})</button></div>`):""}
-  ${staff?`<div class="acts"><button class="btn sm red" data-a="delRec" data-id="${esc(r.id)}">حذف</button></div>`:""}</div>`; }
+  ${r.audio?`<audio controls preload="none" src="${r.audio}" style="width:100%;margin-top:6px"></audio>`:""}
+  <div class="acts"><button class="btn sm sec" data-a="prtRec" data-id="${esc(r.id)}">🖨️ اطبع</button><button class="btn sm sec" data-a="shareRec" data-id="${esc(r.id)}">📤 شارك</button><button class="btn sm sec" data-a="sayRec" data-id="${esc(r.id)}">🔊 اقرأ</button>${staff?`<button class="btn sm red" data-a="delRec" data-id="${esc(r.id)}">حذف</button>`:""}</div></div>`; }
 VIEWS.records = () => { const f=St.recFilter, L=St.records.filter(r=>r.type===f), c=k=>St.records.filter(r=>r.type===k).length;
   return `${top("ملفي الطبي","نتائجك ووصفاتك وفواتيرك من المجمع")}<div class="wrap">
   <div class="filters">${Object.entries(REC_TYPES).map(([k,[n]])=>`<button class="chip ${f===k?"on":""}" data-a="recF" data-k="${k}">${n} (${c(k)})</button>`).join("")}</div>
@@ -1091,11 +1094,12 @@ VIEWS.pfile = () => { const a=St.arg||{}, u=a.u||{}, R=a.recs, d=St.recDraft||{t
     ${d.type==="session"?`<label>موعد الجلسة الجاية (اختياري)<input id="rNext" type="date" value="${esc(d.next||"")}"></label>`:""}
     <div class="row"><label>العنوان<input id="rTitle" value="${esc(d.title||"")}" placeholder="${d.type==="lab"?"مثال: تحليل دم شامل":d.type==="rx"?"مثال: وصفة د. أشواق":d.type==="invoice"?"مثال: فاتورة زيارة":"مثال: سونار"}"></label><label>التاريخ<input id="rDate" type="date" value="${esc(d.date||today())}"></label></div>
     <div class="row"><label>القسم (اختياري)<input id="rSec" value="${esc(d.section||"")}" list="secL"><datalist id="secL">${CLINIC_SECTIONS.map(x=>`<option>${esc(x)}</option>`).join("")}</datalist></label><label>الطبيب (اختياري)<input id="rDoc" value="${esc(d.doctor||"")}" list="docL"><datalist id="docL">${(St.config.doctors||[]).map(x=>`<option>${esc(x.name)}</option>`).join("")}</datalist></label></div>
-    ${d.type==="rx"?`<div style="font-weight:700;margin:6px 0">الأدوية</div>${d.meds.map((m,i)=>`<div class="ed"><div class="row"><input data-r="meds.${i}.name" value="${esc(m.name)}" placeholder="اسم الدواء"><input data-r="meds.${i}.dose" value="${esc(m.dose)}" placeholder="الجرعة"></div>
+    ${d.type==="rx"?`<div class="row" style="align-items:center;margin-top:6px"><select id="rxTpl"><option value="">📋 قالب وصفة جاهز…</option>${(St.rxTpl||[]).map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join("")}</select><button type="button" class="btn sm sec" data-a="rxTplSave">💾 احفظها كقالب</button></div><div style="font-weight:700;margin:6px 0">الأدوية</div>${d.meds.map((m,i)=>`<div class="ed"><div class="row"><input data-r="meds.${i}.name" value="${esc(m.name)}" placeholder="اسم الدواء"><input data-r="meds.${i}.dose" value="${esc(m.dose)}" placeholder="الجرعة"></div>
       <div class="row"><label style="margin:0">مرات باليوم<select data-r="meds.${i}.count">${[1,2,3,4].map(n=>`<option ${+m.count===n?"selected":""}>${n}</option>`).join("")}</select></label><label style="margin:0">كم يوم<input data-r="meds.${i}.days" inputmode="numeric" value="${esc(m.days)}"></label></div></div>`).join("")}<button type="button" class="btn sm sec" data-a="rAdd" data-k="meds">+ دواء</button>`:""}
     ${d.type==="invoice"?`<div style="font-weight:700;margin:6px 0">البنود</div>${d.items.map((it,i)=>`<div class="row"><input data-r="items.${i}.name" value="${esc(it.name)}" placeholder="الخدمة"><input data-r="items.${i}.price" inputmode="numeric" value="${esc(it.price)}" placeholder="السعر (د.ع)"></div>`).join("")}<button type="button" class="btn sm sec" data-a="rAdd" data-k="items">+ بند</button>
       <label style="margin-top:8px">المبلغ المدفوع (د.ع)<input id="rPaid" inputmode="numeric" value="${esc(d.paid||"")}"></label>`:""}
     <label>ملاحظات${d.type==="lab"?" أو النتيجة مكتوبة":""}<textarea id="rNotes" rows="3">${esc(d.notes||"")}</textarea></label>
+    <div class="row" style="align-items:center"><button type="button" class="btn sm sec" id="rMic">🎤 ${d.audio?"سجّل من جديد":"سجّل ملاحظة صوتية"}</button><span id="rMicI" class="hint">${d.audio?"🎤 فيها تسجيل صوتي ✔":""}</span></div>
     <label>مرفق: صورة أو PDF (اختياري)<input id="rFile" type="file" accept="image/*,application/pdf"></label><div id="rFileInfo" class="hint">${d.fileName?`📎 ${esc(d.fileName)}`:""}</div>
     <div class="err" id="rerr"></div><button class="btn" type="submit">حفظ بملف المريض</button></form>
   <div style="font-weight:700;margin:16px 0 8px">الملف الطبي (${R?R.length:"…"})</div>
@@ -1124,13 +1128,24 @@ VIEWS.pfile.after = () => { const a=St.arg, u=a.u, d=St.recDraft;
     const data={uid:u.id,patientName:u.name||"",type:d.type,title:d.title||{lab:"نتيجة تحليل",rx:"وصفة طبية",invoice:"فاتورة",report:"تقرير"}[d.type],date:d.date||today(),section:d.section||"",doctor:d.doctor||"",notes:d.notes||"",ms:Date.now(),by:St.user.email};
     if(d.type==="rx"){ data.meds=d.meds.filter(m=>m.name.trim()).map(m=>({name:m.name.trim(),dose:m.dose.trim(),count:+m.count||1,days:+digits(m.days)||7})); if(!data.meds.length&&!d.notes&&!d.file) return $("rerr").textContent="اكتب دواء واحد على الأقل"; }
     if(d.type==="invoice"){ data.items=d.items.filter(it=>it.name.trim()).map(it=>({name:it.name.trim(),price:+digits(it.price)||0})); if(!data.items.length) return $("rerr").textContent="اكتب بند واحد على الأقل"; data.amount=data.items.reduce((t,it)=>t+it.price,0); data.paid=+digits(d.paid)||0; }
-    if(d.type==="lab"&&d.test&&d.value){ data.test=d.test; data.value=+String(d.value).replace(",",".")||d.value; data.unit=d.unit||""; }
+    if(d.type==="lab"&&d.test&&d.value){ data.test=d.test; data.value=+String(d.value).replace(",",".")||d.value; data.unit=d.unit||""; data.lvl=labLvl(d.test,d.value); }
+    if(d.audio) data.audio=d.audio;
     if(d.type==="session"&&d.next) data.next=d.next;
-    if(d.type!=="invoice"&&d.type!=="rx"&&d.type!=="session"&&!d.notes&&!d.file&&!data.test) return $("rerr").textContent="اكتب النتيجة أو ضيف صورة";
+    if(d.type!=="invoice"&&d.type!=="rx"&&d.type!=="session"&&!d.notes&&!d.file&&!data.test&&!d.audio) return $("rerr").textContent="اكتب النتيجة أو ضيف صورة";
     if(d.file){ data.file=d.file; data.fileType=d.fileType; data.fileName=d.fileName; }
     if(JSON.stringify(data).length>950000) return $("rerr").textContent="المرفق كبير، جرّب صورة أصغر";
-    try{ $("rf").querySelector("button[type=submit]").disabled=true; const ref=await addDoc(collection(db,"records"),data); (a.recs=a.recs||[]).unshift({id:ref.id,...data}); St.recDraft=null; toast("انحفظ بملف المريض ويوصله على طول"); render(); }
+    try{ $("rf").querySelector("button[type=submit]").disabled=true; const ref=await addDoc(collection(db,"records"),data); (a.recs=a.recs||[]).unshift({id:ref.id,...data}); St.recDraft=null; toast("انحفظ بملف المريض ويوصله على طول"); if(data.lvl===2){ toast("🚨 هاي القيمة خطرة، بلّغ الطبيب هسه",7000); notifyStaff("🚨 نتيجة تحليل خطرة","افتح التطبيق ← المرضى تشوف التفاصيل",5); } render(); }
     catch(err){ $("rerr").textContent="ما انحفظ: "+err.code; $("rf").querySelector("button[type=submit]").disabled=false; } };
+  if(!St.rxTpl){ St.rxTpl=[]; getDocs(collection(db,"rxtpl")).then(q=>{ St.rxTpl=q.docs.map(x=>({id:x.id,...x.data()})).sort((p,q2)=>String(p.name).localeCompare(String(q2.name),"ar")); if(St.view==="pfile"&&St.recDraft&&St.recDraft.type==="rx") render(); }).catch(()=>{}); }
+  const tp=$("rxTpl"); if(tp) tp.onchange=()=>{ const t=(St.rxTpl||[]).find(x=>x.id===tp.value); if(!t) return; keep(); d.meds=JSON.parse(JSON.stringify(t.meds||[])); if(!d.meds.length) d.meds=[{name:"",dose:"",count:"2",days:"7"}]; if(t.notes&&!d.notes) d.notes=t.notes; if(t.title&&!d.title) d.title=t.title; render(); };
+  const mic=$("rMic"); if(mic){ let rec=null, chunks=[], t0=0, st=null;
+    mic.onclick=async()=>{ if(rec){ rec.stop(); return; } if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder) return toast("التلفون ما يدعم التسجيل الصوتي");
+      try{ st=await navigator.mediaDevices.getUserMedia({audio:true}); }catch(e){ return toast("لازم تسمح للتطبيق بالمايك"); }
+      const type=["audio/webm;codecs=opus","audio/mp4","audio/webm"].find(x=>MediaRecorder.isTypeSupported?.(x))||""; rec=new MediaRecorder(st,type?{mimeType:type,audioBitsPerSecond:24000}:{}); chunks=[]; t0=Date.now();
+      rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+      rec.onstop=()=>{ st.getTracks().forEach(x=>x.stop()); rec=null; mic.textContent="🎤 سجّل من جديد"; const b=new Blob(chunks,{type:chunks[0]?.type||type||"audio/webm"}); if(b.size>650000){ $("rMicI").textContent="التسجيل طويل، خليه أقل من دقيقتين"; return; }
+        const fr=new FileReader(); fr.onload=()=>{ keep(); d.audio=fr.result; $("rMicI").textContent=`🎤 تسجيل ${Math.round((Date.now()-t0)/1000)} ثانية ✔`; }; fr.readAsDataURL(b); };
+      rec.start(); mic.textContent="⏹️ وقّف التسجيل"; $("rMicI").textContent="🔴 ديسجل…"; }; }
 };
 
 /* ---------- courses / album / jobs (public) ---------- */
@@ -1226,6 +1241,7 @@ VIEWS.board = () => { const L=St.board||[], now=Date.now(), star=L.filter(x=>x.k
   return `${top("📌 لوحة الكادر","إعلانات الإدارة ومهامك")}<div class="wrap">
   ${star?`<div class="card" style="background:linear-gradient(135deg,#fff7dd,#fff);border-color:var(--gold)"><b>🏆 موظف الشهر: ${esc(star.title)}</b>${star.body?`<p class="kv">${esc(star.body)}</p>`:""}</div>`:""}
   <div class="card"><b>✅ مهامك</b>${tasks.length?tasks.map(t=>`<div style="border-top:1px solid var(--line);padding:8px 0;${t.done?"opacity:.6":""}"><b>${esc(t.title)}</b>${t.body?`<p class="kv" style="margin:2px 0">${esc(t.body)}</p>`:""}${t.due?`<p class="kv" style="margin:2px 0">آخر موعد: <b>${esc(t.due)}</b></p>`:""}${t.done?`<p class="kv">✔ خلصت</p>`:`<button class="btn sm" data-a="bdDone" data-id="${esc(t.id)}">✔ خلصت</button>`}</div>`).join(""):`<p class="kv">ماكو مهام هسه.</p>`}</div>
+  ${L.filter(x=>x.kind==="train").length?`<div class="card"><b>📚 تدريب الكادر</b>${L.filter(x=>x.kind==="train").sort((a,b)=>b.ms-a.ms).slice(0,10).map(x=>`<div style="border-top:1px solid var(--line);padding:8px 0"><b>${esc(x.title)}</b>${x.body?`<p class="kv" style="margin:2px 0;white-space:pre-line">${linkify(esc(x.body))}</p>`:""}${x.link?`<a class="btn sm" href="${esc(x.link)}" target="_blank" rel="noopener">▶ افتح</a>`:""}</div>`).join("")}</div>`:""}
   <div class="card"><b>📢 إعلانات الإدارة</b>${ann.length?ann.map(a=>`<div style="border-top:1px solid var(--line);padding:8px 0"><b>${esc(a.title)}</b>${a.body?`<p class="kv" style="margin:2px 0;white-space:pre-line">${esc(a.body)}</p>`:""}<small style="color:var(--mut)">${new Date(a.ms).toLocaleDateString("ar-IQ",{day:"numeric",month:"short"})}</small></div>`).join(""):`<p class="kv">ماكو إعلانات.</p>`}</div>
   <button class="btn line" data-go="account">رجوع</button></div>`; };
 VIEWS.myVisits = () => { const L=St.all.filter(r=>!["done","cancelled"].includes(r.status)), DL=(St.deliv||[]).filter(a=>!["done","cancelled"].includes(a.status)); return `${top("زياراتي وتوصيلاتي","المرسلة إلك")}<div class="wrap">
@@ -1281,6 +1297,18 @@ function doPrint(){ const o=PRT_LAST; if(!o) return; const z=prtSize(), page=z==
 
 function netBar(){ let b=document.getElementById("netBar"); if(!navigator.onLine){ if(!b){ b=document.createElement("div"); b.id="netBar"; b.style.cssText="position:fixed;top:0;left:0;right:0;z-index:999;background:#7a5a17;color:#fff;text-align:center;font-size:13px;padding:4px 8px"; b.textContent="📴 ماكو إنترنت · تكدر تكمل شغلك، وكلشي يتزامن وحده لمن يرجع النت"; document.body.appendChild(b); } } else if(b){ b.remove(); toast("✅ رجع الإنترنت وتزامن كلشي"); } }
 window.addEventListener("online",netBar); window.addEventListener("offline",netBar); setTimeout(netBar,1500);
+
+/* ---------- الدفعة الرابعة: التحاليل، الطباعة والمشاركة والقراءة بصوت، القوالب ---------- */
+const LAB_R={"HbA1c":[null,4,6.4,10],"سكر صائم":[54,70,100,300],"كوليسترول":[null,null,200,300],"هيموغلوبين":[7,12,17,20],"فيتامين D":[10,30,100,150],"TSH":[0.1,0.4,4.5,20],"كرياتينين":[null,0.6,1.3,4],"حديد":[20,60,170,null]};
+const labLvl=(t,v)=>{ const R=LAB_R[String(t||"").trim()], x=parseFloat(String(v??"").replace(",",".")); if(!R||isNaN(x)) return 0; const [lc,l,h,hc]=R; if((lc!==null&&x<lc)||(hc!==null&&x>=hc)) return 2; if((l!==null&&x<l)||(h!==null&&x>h)) return 1; return -1; };
+const labFlag=(t,v,staff)=>{ const k=labLvl(t,v); return k===2?`<span class="lk" style="background:#fbeaea;color:#b3261e">${staff?"🚨 قيمة خطرة":"⚠️ راجع طبيبك بأقرب وقت"}</span>`:k===1?`<span class="lk" style="background:#fdf1dc;color:#8a5a00">⚠️ خارج المعدل الطبيعي</span>`:k===-1?`<span class="lk">✔ ضمن الطبيعي</span>`:""; };
+const recFind=id=>[...((St.arg&&St.arg.recs)||[]),...(St.records||[])].find(x=>x.id===id);
+const recText=r=>{ const T=REC_TYPES[r.type]||REC_TYPES.report; return [`${T[1]} ${r.title||T[0]}${r.date?" – "+r.date:""}`,r.patientName?`المريض: ${r.patientName}`:"",r.test?`${r.test}: ${r.value} ${r.unit||""}`:"",...(r.meds||[]).map(m=>`💊 ${m.name}${m.dose?" "+m.dose:""} – ${+m.count||1} مرات باليوم · ${+m.days||7} يوم`),r.next?`📅 الجلسة الجاية: ${r.next}`:"",r.notes||""].filter(Boolean).join("\n"); };
+const linkify=h=>h.replace(/https?:\/\/[^\s<]+/g,u=>/youtu\.?be/.test(u)?`<a class="btn sm" href="${u}" target="_blank" rel="noopener" style="margin-top:6px">▶ شاهد الفيديو</a>`:`<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
+const TIERS=[["🥉 برونزي",0],["🥈 فضي",100],["🥇 ذهبي",300],["💎 ماسي",700]];
+const tierCard=pts=>{ let i=0; TIERS.forEach((t,k)=>{ if(pts>=t[1]) i=k; }); const cur=TIERS[i], nx=TIERS[i+1], pc=nx?Math.min(100,Math.round((pts-cur[1])/(nx[1]-cur[1])*100)):100;
+  return `<div class="card"><b>مستواك: ${cur[0]}</b><div style="background:var(--pri2);border-radius:8px;height:12px;margin:8px 0;overflow:hidden"><i style="display:block;height:100%;width:${pc}%;background:var(--gold)"></i></div><p class="kv">${nx?`باقيلك <b>${nx[1]-pts}</b> نقطة وتصير ${nx[0]}`:"وصلت أعلى مستوى 🎉"}</p><p class="kv">كل ما يرتفع مستواك تحصل خصومات وهدايا أكثر. اسأل الاستقبال.</p></div>`; };
+try{ if(localStorage.getItem("hcBig")==="1") document.body.classList.add("big"); }catch(e){}
 let seeding=false;
 let app2=null;
 async function makeStaffAccount(email,pw){ app2=app2||initializeApp(firebaseConfig,"staffMaker"); const a2=getAuth(app2); try{ await createUserWithEmailAndPassword(a2,email,pw); } finally { try{ await signOut(a2); }catch(e){} } }
@@ -1598,6 +1626,7 @@ async function scanCard(){
   const tick=async()=>{ if(!document.body.contains(v)){ stop(); return; } let txt=null;
     try{ if(det){ const r=await det.detect(v); txt=r[0]?.rawValue; } else if(window.jsQR&&v.videoWidth){ cv.width=v.videoWidth; cv.height=v.videoHeight; cx.drawImage(v,0,0); const im=cx.getImageData(0,0,cv.width,cv.height); txt=jsQR(im.data,im.width,im.height)?.data; } }catch(e){}
     if(txt&&txt.startsWith("AHP:")){ stop(); openPatientById(txt.slice(4)); return; }
+    if(txt&&txt.startsWith("AHR:")){ stop(); try{ const x=await getDoc(doc(db,"records",txt.slice(4))); if(x.exists()){ const r=x.data(); closeSheet(); sheet(`<h2>✔ ورقة صحيحة من المجمع</h2><p class="kv">${esc(r.title||"")} · ${esc(r.date||"")}</p><p class="kv">المريض: <b>${esc(r.patientName||"")}</b></p><button class="btn" data-a="close">تمام</button>`); } else toast("❌ هاي الورقة ما موجودة بسجلات المجمع",5000); }catch(e){ toast("ما كدرت أتأكد: "+e.code); } return; }
     if(txt&&txt.startsWith("AHM:")){ stop(); try{ const q=await getDocs(query(collection(db,"users"),where("linkedPatientId","==",txt.slice(4)))); if(q.docs[0]) openPatientById(q.docs[0].id); else toast("هذا الكرت لمريض ما عنده حساب بتطبيق المرضى",4500); }catch(e){ toast("ما كدرت أفتح ملفه: "+e.code); } return; } requestAnimationFrame(()=>setTimeout(tick,180)); };
   tick(); }
 async function openPatientById(id,phone){ try{ let u=null;
@@ -1904,6 +1933,7 @@ VIEWS.account = () => { const p=St.profile||{}, staff=St.role!=="patient"; retur
   ${St.role==="employee"?empPermCard():""}
   ${St.role==="employee"?`<button class="btn sec" data-go="empProfile">👤 تعديل ملفي (الصورة، الرقم، المواليد)</button>`:""}
   ${staff?`<button class="btn line" data-go="guide">${ICONS.help} دليل الاستخدام</button>`:`<button class="btn line" data-go="tools">👁️ خط كبير / وضع ليلي</button>`}
+  <button class="btn sec" data-a="bigMode">🔠 ${document.body.classList.contains("big")?"رجّع الخط العادي":"خط كبير وأزرار كبيرة (لكبار السن)"}</button>
   <div style="margin:10px 0 4px;font-weight:700">🌐 اللغة · Language · زمان</div>${langBar()}
   <button class="btn line" data-a="replay">▶ شاهد المقدمة</button>
   <button class="btn line" data-a="logout">تسجيل الخروج</button>
@@ -2155,9 +2185,21 @@ const A = {
     ()=>toast("لازم تسمح بالموقع"),{enableHighAccuracy:true,timeout:20000,maximumAge:0}); },
   prtReq:d=>{ const r=(St.all||[]).find(x=>x.id===d.id); if(!r) return; printPreview({title:r.type==="clinic"?"وصل حجز موعد":"وصل طلب زيارة منزلية",no:r.code,rows:[["الخدمة",r.serviceName],["المريض",r.patientName],["العمر",r.patientAge?r.patientAge+" سنة":""],["الهاتف",r.phone],["الموعد",r.when],["العنوان",r.type==="clinic"?"":r.landmark],["الكادر",r.nurseName||""],["الحالة",STATUS[r.status]||""]],note:"احتفظ بهذا الوصل لحين الزيارة"}); },
   prtTicket:d=>printPreview({title:"تذكرة دور",big:String(d.n||""),rows:[["العيادة",d.s]],note:"تابع دورك من تطبيق المجمع ← الدور بالعيادات"}),
-  prtRec:d=>{ const r=[...((St.arg&&St.arg.recs)||[]),...(St.records||[])].find(x=>x.id===d.id); if(!r) return; const debt=(+r.amount||0)-(+r.paid||0), T=REC_TYPES[r.type]||REC_TYPES.report;
-    printPreview({title:r.title||T[0]||"فاتورة",no:"F-"+String(r.id).slice(0,6).toUpperCase(),when:r.date,rows:[["المريض",r.patientName||St.profile?.name||""],["القسم",r.section],["الطبيب",r.doctor],...(r.items||[]).map(it=>[it.name,money(it.price)])],sums:r.type==="invoice"?[["المجموع",money(r.amount)],["المدفوع",money(r.paid)],...(debt>0?[["الباقي",money(debt)]]:[])]:[]}); },
+  prtRec:async d=>{ const r=recFind(d.id); if(!r) return; const debt=(+r.amount||0)-(+r.paid||0), T=REC_TYPES[r.type]||REC_TYPES.report; let svg="";
+    try{ await loadJs("https://unpkg.com/qrcode-generator@1.4.4/qrcode.js"); const q=qrcode(0,"M"); q.addData("AHR:"+r.id); q.make(); svg=q.createSvgTag({cellSize:3,margin:1,scalable:true}); }catch(e){}
+    const rows=[["المريض",r.patientName||St.profile?.name||""],["القسم",r.section],["الطبيب",r.doctor]]; if(r.test) rows.push([r.test,`${r.value} ${r.unit||""}`]);
+    (r.meds||[]).forEach(m=>rows.push([m.name,[m.dose,`${+m.count||1} مرات باليوم`,`${+m.days||7} يوم`].filter(Boolean).join(" · ")])); (r.items||[]).forEach(it=>rows.push([it.name,money(it.price)])); if(r.next) rows.push(["الجلسة الجاية",r.next]);
+    printPreview({title:r.title||T[0],no:"R-"+String(r.id).slice(0,6).toUpperCase(),when:r.date,rows,sums:r.type==="invoice"?[["المجموع",money(r.amount)],["المدفوع",money(r.paid)],...(debt>0?[["الباقي",money(debt)]]:[])]:[],note:[r.notes||"",svg?"امسح الباركود حتى تتأكد إنها صادرة من المجمع":""].filter(Boolean).join(" · "),svg}); },
   prtGo:()=>doPrint(),
+  shareRec:async d=>{ const r=recFind(d.id); if(!r) return; const txt=recText(r)+"\n\nمن مجمع آرتو حكمت الطبي";
+    try{ if(navigator.share){ const o={title:r.title||"نتيجة",text:txt}; if(r.file&&String(r.fileType).startsWith("image")){ const b=await (await fetch(r.file)).blob(), f=new File([b],"result.jpg",{type:b.type||"image/jpeg"}); if(navigator.canShare&&navigator.canShare({files:[f]})) o.files=[f]; } await navigator.share(o); return; } }catch(e){ if(e&&e.name==="AbortError") return; }
+    window.open("https://wa.me/?text="+encodeURIComponent(txt),"_blank"); },
+  sayRec:d=>{ const r=recFind(d.id); if(!r) return; if(!("speechSynthesis" in window)) return toast("التلفون ما يدعم القراءة بصوت");
+    const u=new SpeechSynthesisUtterance(recText(r).replace(/[💊📅🧪🧾💆📄]/g,"")); u.lang="ar-SA"; u.rate=.9; const v=speechSynthesis.getVoices().find(x=>/^ar/i.test(x.lang)); if(v) u.voice=v; speechSynthesis.cancel(); speechSynthesis.speak(u); toast("🔊 ديقرأ… (إذا ما طلع صوت، نزّل اللغة العربية من إعدادات التلفون ← تحويل النص إلى كلام)",5000); },
+  bigMode:()=>{ const on=!document.body.classList.contains("big"); document.body.classList.toggle("big",on); try{ localStorage.setItem("hcBig",on?"1":"0"); }catch(e){} render(); },
+  rxTplSave:async()=>{ const d=St.recDraft; if(!d) return; if(St.keepRec) St.keepRec(); const meds=(d.meds||[]).filter(m=>String(m.name||"").trim()); if(!meds.length) return toast("اكتب الأدوية أول");
+    const name=(prompt("اسم القالب (مثال: التهاب بلعوم – بالغين):",d.title||"")||"").trim(); if(!name) return;
+    try{ const data={name,title:d.title||"",meds,notes:d.notes||"",by:St.user.email,ms:Date.now()}, ref=await addDoc(collection(db,"rxtpl"),data); (St.rxTpl=St.rxTpl||[]).push({id:ref.id,...data}); toast("انحفظ القالب ✔"); render(); }catch(e){ toast("ما انحفظ: "+e.code); } },
   bdDone:d=>{ if(St.role!=="employee") return; const x=(St.board||[]).find(y=>y.id===d.id); updateDoc(doc(db,"m_board",d.id),{done:true,doneMs:Date.now()}).then(()=>{ toast("✔ انسجلت إنها خلصت"); ntfy(St.config.ntfyStaff,"✔ "+(St.me?.name||"موظف")+" خلّص مهمة",(x&&x.title)||"",{prio:3,click:APP_URL,tags:"white_check_mark"}); }).catch(e=>toast("ما تم: "+e.code)); },
   empAcct:d=>{ if(St.role!=="owner"||St.ro) return; const e=(St.emp.list||[]).find(x=>x.email===d.em)||{email:d.em}, g=/@gmail\.com$/i.test(d.em);
     sheet(`<h2>🔑 حساب دخول لـ ${esc(e.name||d.em)}</h2><p class="kv">الإيميل: <b dir="ltr">${esc(d.em)}</b></p>${g?`<p class="hint">هذا إيميل Gmail، يكدر يدخل بزر Google بدون كلمة سر. وإذا تريد كلمة سر هم، كمّل.</p>`:""}
