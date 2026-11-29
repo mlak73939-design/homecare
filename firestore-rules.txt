@@ -41,11 +41,13 @@ service cloud.firestore {
       allow update: if signedIn() && resource.data.uid == request.auth.uid && request.resource.data.uid == request.auth.uid && untouched(['pointsAwarded']) && (untouched(['status']) || request.resource.data.status == 'cancelled');
       allow read: if canView();
       allow update, delete: if isStaff();
+      // staff can book for a patient (repeat sessions)
+      allow create: if isStaff();
       allow read: if isEmployee() && canDef('visits') && resource.data.nurseEmail == request.auth.token.email;
-      allow update: if isEmployee() && canDef('visits') && resource.data.nurseEmail == request.auth.token.email && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedMs', 'handledBy', 'tracking', 'visitNote', 'signature']);
+      allow update: if isEmployee() && canDef('visits') && resource.data.nurseEmail == request.auth.token.email && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedMs', 'handledBy', 'tracking', 'visitNote', 'signature', 'sample', 'sampleLog']);
       // employees of a department (lab, nursing, beauty...) see that department's requests and can take them
       allow read: if isEmployee() && canDef('deptReqs') && resource.data.dept == myDept();
-      allow update: if isEmployee() && canDef('deptReqs') && resource.data.dept == myDept() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedMs', 'handledBy', 'tracking', 'nurseEmail', 'nurseName']);
+      allow update: if isEmployee() && canDef('deptReqs') && resource.data.dept == myDept() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedMs', 'handledBy', 'tracking', 'nurseEmail', 'nurseName', 'sample', 'sampleLog']);
     }
 
     // chat with reception
@@ -145,6 +147,11 @@ service cloud.firestore {
     match /secrets/{id} {
       allow read: if isStaff();
       allow write: if isOwner();
+    }
+    // monthly health challenge: each patient writes only his own record; everyone signed in sees the ranking
+    match /contest/{id} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && request.resource.data.uid == request.auth.uid && id == request.resource.data.ym + '_' + request.auth.uid && (resource == null || resource.data.uid == request.auth.uid);
     }
     // owner's private notes on patients: only the owner
     match /onotes/{id} {
