@@ -114,6 +114,12 @@ service cloud.firestore {
       allow delete: if isOwner();
     }
 
+    // cameras: only the owner and Manar see them, only the owner changes them (not the secretary)
+    match /camcfg/{id} {
+      allow read: if isOwner() || isViewer();
+      allow write: if isOwner();
+    }
+
     // owner-only (Manar can see)
     match /salaries/{id} {
       allow read: if isOwner() || isViewer();
