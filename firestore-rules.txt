@@ -12,6 +12,8 @@ service cloud.firestore {
     function myDept() { return get(/databases/$(database)/documents/staffcfg/list).data.depts[request.auth.token.email]; }
     // pharmacy managers (Hikmat): stock, expiry dates, pharmacy staff attendance
     function isPharmMgr() { return signedIn() && request.auth.token.email in get(/databases/$(database)/documents/staffcfg/list).data.get('pharmMgrs', []); }
+    // department managers (set in the staff page): read and edit their own department's materials, see their room camera
+    function isDeptMgr() { return signedIn() && request.auth.token.email in get(/databases/$(database)/documents/staffcfg/list).data.get('mgrs', []); }
     function untouched(keys) { return !request.resource.data.diff(resource.data).affectedKeys().hasAny(keys); }
 
     // patient profiles (points can only be changed by staff)
@@ -120,6 +122,12 @@ service cloud.firestore {
       allow write: if isOwner();
     }
 
+    // room camera assigned to each manager: the owner sets it, Manar sees all, each manager reads only his own
+    match /camassign/{email} {
+      allow read: if isOwner() || isViewer() || (signedIn() && request.auth.token.email == email);
+      allow write: if isOwner();
+    }
+
     // owner-only (Manar can see)
     match /salaries/{id} {
       allow read: if isOwner() || isViewer();
@@ -146,6 +154,10 @@ service cloud.firestore {
       allow read: if col.matches('q_.+') || col.matches('pub_.+');
       allow write: if col.matches('q_.+') && isStaff();
       allow write: if col.matches('pub_.+') && isOwner();
+      // department managers (not pharmacy): only their own department's materials, no delete
+      allow read: if col == 'm_mat' && isDeptMgr() && myDept() != 'pharmacy' && resource.data.dept == myDept();
+      allow create: if col == 'm_mat' && isDeptMgr() && myDept() != 'pharmacy' && request.resource.data.dept == myDept();
+      allow update: if col == 'm_mat' && isDeptMgr() && myDept() != 'pharmacy' && resource.data.dept == myDept() && request.resource.data.dept == myDept();
       allow read: if col.matches('m_.+') && canView();
       allow write: if col.matches('m_.+') && isStaff();
       // each employee sees only their own shifts, leaves, advances and profile, and can request a leave
