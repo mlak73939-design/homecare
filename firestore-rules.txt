@@ -183,6 +183,9 @@ service cloud.firestore {
       allow read: if col == 'm_matreq' && can('matReq') && resource.data.dept == myDept();
       allow create: if col == 'm_matreq' && can('matReq') && request.resource.data.dept == myDept() && request.resource.data.by == request.auth.token.email && request.resource.data.status == 'new';
       allow update: if col == 'm_matreq' && can('matReq') && resource.data.dept == myDept() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'gotMs', 'gotBy', 'updMs']) && ((resource.data.status == 'ok' && request.resource.data.status == 'got') || (resource.data.status == 'new' && request.resource.data.status == 'cancel'));
+      // staff board: employees read what is sent to everyone, their department or them, and mark their own tasks done
+      allow read: if col == 'm_board' && isEmployee() && resource.data.to in ['all', request.auth.token.email, 'dept:' + myDept()];
+      allow update: if col == 'm_board' && isEmployee() && resource.data.kind == 'task' && resource.data.to == request.auth.token.email && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['done', 'doneMs', 'doneNote']);
       // department shifts and leaves for its manager (view only)
       allow read: if col in ['m_shifts', 'm_leaves'] && can('deptShifts') && resource.data.dept == myDept();
       allow read: if col.matches('m_.+') && canView();
