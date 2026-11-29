@@ -307,7 +307,7 @@ const OWNER = "mlak73939@gmail.com";
 const SECRETARY = "secretary@artohikmat.com";
 const APPLE_ENABLED = false;   // يتفعل بعد فتح حساب مطوّر آبل
 const PHONE_ENABLED = false;   // يتفعل بعد تفعيل الخطة المدفوعة لرسائل الرمز
-const VERSION = "3.8";
+const VERSION = "3.9";
 
 const ICONS = {
   nurse:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2l4 4M17 7l3-3M19 9l-8.7 8.7a2 2 0 0 1-2.8 0l-1.2-1.2a2 2 0 0 1 0-2.8L15 5M9 11l4 4M5 19l-3 3M14 4l6 6"/></svg>',
@@ -384,16 +384,17 @@ const PERMS=[
  {k:"mat",a:"m",ic:"📦",t:"جرد قسمه",no:["pharmacy"]},
  {k:"matDel",a:"m",ic:"🗑️",t:"حذف مواد من جرد قسمه",no:["pharmacy"]},
  {k:"matAll",a:"m",ic:"🗂️",t:"يشوف جرد كل الأقسام"},
+ {k:"matReq",a:"m",ic:"📝",t:"يطلب مواد من المالك"},
  {k:"deptAtt",a:"m",ic:"🕒",t:"حضور موظفي قسمه"},
+ {k:"deptShifts",a:"m",ic:"🗓️",t:"مناوبات وإجازات قسمه"},
  {k:"cam",a:"m",ic:"📹",t:"كاميرا غرفته"},
  {k:"pharm",a:"m",ic:"💊",t:"جرد الصيدلية وتفاصيلها",only:["pharmacy"]}
 ];
 const PK=PERMS.map(p=>p.k);
 const permFits=(p,dept)=>{ const d=dept||"other"; return !(p.only&&!p.only.includes(d))&&!(p.no&&p.no.includes(d)); };
-const MGR_SET=dept=>dept==="pharmacy"?["pharm","deptAtt","cam"]:["mat","deptAtt","cam"];
+const MGR_SET=dept=>dept==="pharmacy"?["pharm","matReq","deptAtt","deptShifts","cam"]:["mat","matReq","deptAtt","deptShifts","cam"];
 function legacyPerms(e,ed){ const d=e.dept||"other", s=new Set(PERMS.filter(p=>p.def&&permFits(p,d)).map(p=>p.k));
-  if(d==="pharmacy"&&(e.mgr||(ed?.pharmMgrs||[]).includes(e.email))){ s.add("pharm"); s.add("deptAtt"); }
-  else if(e.mgr) MGR_SET(d).forEach(k=>s.add(k));
+  if(e.mgr||(d==="pharmacy"&&(ed?.pharmMgrs||[]).includes(e.email))) MGR_SET(d).forEach(k=>s.add(k));
   return PK.filter(k=>s.has(k)); }
 const permsOf=e=>{ const m=St.perm&&St.perm.map; return m&&Array.isArray(m[e.email])?PK.filter(k=>m[e.email].includes(k)):legacyPerms(e,St.empDoc||{}); };
 const empHome=()=>{ const c=St.can||new Set(), d=St.me?.dept; return c.has("att")?"attend":(d==="pharmacy"&&c.has("pharmQ"))?"pharmQ":c.has("visits")?"myVisits":(c.has("deptReqs")&&d&&!["delivery","other","pharmacy"].includes(d))?"deptReqs":c.has("chat")?"chats":"account"; };
@@ -1230,8 +1231,14 @@ function stopTrack(silent){ const t=St.trackWatch; if(!t) return; navigator.geol
   setDoc(doc(db,"tracking",t.id),{active:false,ms:Date.now(),uid:St.user.uid},{merge:true}).catch(()=>{}); if(!silent){ toast("توقفت المشاركة"); render(); } }
 
 /* ---------- employees the owner asked Claude to add (added once, on the owner's next login) ---------- */
-const SEED_EMP=[{name:"زهراء",email:"zahraalafta@gmail.com",job:"محللة",dept:"lab"},{name:"زهراء سعد",email:"zahraa.saad@artohikmat.com",job:"محللة",dept:"lab"},{name:"رسول",email:"rasool@artohikmat.com",job:"محلل",dept:"lab"},{name:"حسين",email:"hussein@artohikmat.com",job:"ممرض",dept:"nursing"},{name:"علي",email:"ali@artohikmat.com",job:"ممرض",dept:"nursing"},{name:"حكمت",email:"hikmat@artohikmat.com",job:"صيدلاني – مدير الصيدلية",dept:"pharmacy",mgr:true}];
+const SEED_EMP=[{name:"زهراء",email:"zahraalafta@gmail.com",job:"محللة",dept:"lab"},{name:"زهراء سعد",email:"zahraa.saad@artohikmat.com",job:"محللة",dept:"lab"},{name:"رسول",email:"rasool@artohikmat.com",job:"محلل",dept:"lab"},{name:"حسين",email:"hussein@artohikmat.com",job:"ممرض",dept:"nursing"},{name:"علي",email:"ali@artohikmat.com",job:"ممرض",dept:"nursing"},{name:"حكمت",email:"hikmat@artohikmat.com",job:"صيدلاني – مدير الصيدلية",dept:"pharmacy",mgr:true},{name:"د. فليح حسن طخاخ",email:"falih@artohikmat.com",job:"طبيب",dept:"other"},{name:"د. أشواق",email:"ashwaq@artohikmat.com",job:"طبيبة نسائية وتوليد",dept:"women"}];
 let seeding=false;
+let app2=null;
+async function makeStaffAccount(email,pw){ app2=app2||initializeApp(firebaseConfig,"staffMaker"); const a2=getAuth(app2); try{ await createUserWithEmailAndPassword(a2,email,pw); } finally { try{ await signOut(a2); }catch(e){} } }
+function acDone(em,pw,exists){ const e=(St.emp.list||[]).find(x=>x.email===em)||{}, msg=`تطبيق مجمع آرتو حكمت الطبي\n${APP_URL}\n\nالإيميل: ${em}\nكلمة السر: ${pw}\n\nافتح الرابط وسجّل دخول بالإيميل وكلمة السر.`;
+  const ph=digits(e.phone||""), wa=`https://wa.me/${ph?"964"+ph.replace(/^0/,""):""}?text=${encodeURIComponent(msg)}`;
+  sheet(exists?`<h2>✔ الحساب موجود من قبل</h2><p>هذا الإيميل عنده حساب دخول. إذا نسى كلمة السر: احذف حسابه من Firebase ← Authentication، وارجع سوّه من هنا.</p><button class="btn" data-a="close">تمام</button>`
+   :`<h2>✅ انسوّى الحساب</h2><p class="kv">الإيميل: <b dir="ltr">${esc(em)}</b></p><p class="kv">كلمة السر: <b dir="ltr">${esc(pw)}</b></p><p class="hint">دزهن للموظف هسه، لأن كلمة السر ما تنحفظ بالتطبيق.</p><a class="btn wa" href="${wa}" target="_blank" rel="noopener">${ICONS.wa} دزها له واتساب</a><button class="btn sec" data-a="acCopy" data-t="${esc(msg)}">📋 نسخ</button><button class="btn line" data-a="close">تمام</button>`); }
 const SEED_FIX=[{email:"zahraalafta@gmail.com",name:"زهراء"}];
 async function seedEmployees(d){ if(seeding) return; const done=d.seeded||[], list=[...(d.list||[])]; const add=SEED_EMP.filter(e=>!done.includes(e.email)&&!list.some(x=>x.email===e.email)); const mark=SEED_EMP.map(e=>e.email).filter(e=>!done.includes(e));
   const fixes=SEED_FIX.filter(f=>!done.includes("fix:"+f.email+":"+f.name)); if(list.some(e=>!e.ntfy)) mark.push("ntfy-all"); fixes.forEach(f=>{ const x=list.find(e=>e.email===f.email); if(x) x.name=f.name; }); fixes.forEach(f=>mark.push("fix:"+f.email+":"+f.name)); if(!mark.length) return;
@@ -1391,7 +1398,7 @@ VIEWS.employees = () => { const L=St.empDraft||(St.empDraft=JSON.parse(JSON.stri
     ${e.email?`<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">${(St.empPhotos||{})[e.email]?`<img src="${St.empPhotos[e.email]}" style="width:54px;height:54px;border-radius:50%;object-fit:cover;border:2px solid var(--gold)">`:`<span style="width:54px;height:54px;border-radius:50%;background:var(--pri2);display:grid;place-items:center;font-size:24px">👤</span>`}
       <label class="btn sm sec">📷 صوّر<input type="file" accept="image/*" capture="environment" data-ephoto="${esc(e.email)}" style="display:none"></label><label class="btn sm sec">🖼️ الاستوديو<input type="file" accept="image/*" data-ephoto="${esc(e.email)}" style="display:none"></label></div>`:""}<input data-e="${i}.name" value="${esc(e.name)}" placeholder="الاسم" style="width:calc(100% - 44px)"><input data-e="${i}.email" value="${esc(e.email)}" placeholder="الإيميل" dir="ltr" inputmode="email"><div class="row"><input data-e="${i}.job" value="${esc(e.job||"")}" placeholder="العمل، مثال: ممرضة"><input data-e="${i}.phone" value="${esc(e.phone||"")}" placeholder="رقم الهاتف" dir="ltr" inputmode="tel"></div>
     <div class="row" style="align-items:center"><label style="margin:0">القسم (يشوف كل طلباته)<select data-e="${i}.dept">${Object.entries(DEPTS).map(([k,n])=>`<option value="${k}" ${(e.dept||"other")===k?"selected":""}>${n}</option>`).join("")}</select></label><span class="lk" style="font-size:14px">🆔 ${esc(e.empId||"يتولد بعد الحفظ")}</span></div>
-    <p class="small" style="margin:6px 0 0">🔐 صلاحياته: <b>${permsOf(e).length}</b> من ${PERMS.length}${e.mgr?" · 👔 مدير":""} · تنحدد من تطبيق الإدارة ← صلاحيات الموظفين</p></div>`).join("")}
+    <p class="small" style="margin:6px 0 0">🔐 صلاحياته: <b>${permsOf(e).length}</b> من ${PERMS.length}${e.mgr?" · 👔 مدير":""} · تنحدد من تطبيق الإدارة ← صلاحيات الموظفين</p>${(St.emp.emails||[]).includes(String(e.email||"").toLowerCase())?`<button type="button" class="btn sm sec" data-a="empAcct" data-em="${esc(String(e.email).toLowerCase())}" style="margin-top:6px">🔑 سوّي له حساب دخول</button>`:""}</div>`).join("")}
   <button class="btn sec" data-a="empAdd">+ إضافة موظف</button></div>
   <div class="err" id="eerr"></div><button class="btn" data-a="empSave">حفظ</button><button class="btn line" data-go="more">رجوع</button></div>`; };
 VIEWS.employees.after = () => {
@@ -2092,6 +2099,16 @@ const A = {
   delInbox:async d=>{ if(!confirm("تحذفه؟")) return; try{ await deleteDoc(doc(db,d.k,d.id)); St.inbox.L=St.inbox.L.filter(x=>x.id!==d.id); render(); }catch(e){ toast("ما انحذف: "+e.code); } },
   setClinicLoc:()=>{ if(!navigator.geolocation) return; toast("ديحدد الموقع…",6000); navigator.geolocation.getCurrentPosition(p=>setDoc(doc(db,"config","app"),{clinicLat:p.coords.latitude,clinicLng:p.coords.longitude},{merge:true}).then(()=>toast("انحفظ موقع المجمع ✔")).catch(e=>toast("ما انحفظ: "+e.code)),
     ()=>toast("لازم تسمح بالموقع"),{enableHighAccuracy:true,timeout:20000,maximumAge:0}); },
+  empAcct:d=>{ if(St.role!=="owner"||St.ro) return; const e=(St.emp.list||[]).find(x=>x.email===d.em)||{email:d.em}, g=/@gmail\.com$/i.test(d.em);
+    sheet(`<h2>🔑 حساب دخول لـ ${esc(e.name||d.em)}</h2><p class="kv">الإيميل: <b dir="ltr">${esc(d.em)}</b></p>${g?`<p class="hint">هذا إيميل Gmail، يكدر يدخل بزر Google بدون كلمة سر. وإذا تريد كلمة سر هم، كمّل.</p>`:""}
+    <label>كلمة السر (8 حروف أو أكثر)<input id="acPw" dir="ltr" autocomplete="new-password" autocapitalize="off" spellcheck="false"></label>
+    <button type="button" class="btn sec" data-a="acGen">🎲 اقترح كلمة سر</button><div class="err" id="acErr"></div>
+    <button class="btn" data-a="acMake" data-em="${esc(d.em)}">✔ سوّي الحساب</button><button class="btn line" data-a="close">إلغاء</button>`); },
+  acGen:()=>{ const C="abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789", r=crypto.getRandomValues(new Uint8Array(10)), i=$("acPw"); if(i) i.value=[...r].map(b=>C[b%C.length]).join(""); },
+  acMake:async d=>{ if(St.role!=="owner"||St.ro) return; const pw=(val("acPw")||"").trim(), er=$("acErr"); if(pw.length<8){ er.textContent="كلمة السر لازم 8 حروف أو أكثر"; return; }
+    er.textContent="ديسوّي الحساب…"; try{ await makeStaffAccount(d.em,pw); acDone(d.em,pw,false); }
+    catch(x){ const c=x.code||""; if(c==="auth/email-already-in-use") acDone(d.em,"",true); else er.textContent=c==="auth/weak-password"?"كلمة السر ضعيفة، خليها أطول":c==="auth/invalid-email"?"الإيميل مو صحيح":(c==="auth/operation-not-allowed"||c==="auth/admin-restricted-operation")?"الدخول بالإيميل وكلمة السر مسدود بإعدادات Firebase":"ما انسوّى: "+c; } },
+  acCopy:d=>{ navigator.clipboard?.writeText(d.t||"").then(()=>toast("انسخ ✔")).catch(()=>toast("ما انسخ")); },
   empAdd:()=>{ St.empDraft.push({name:"",email:"",job:""}); render(); },
   empDel:d=>{ St.empDraft.splice(+d.i,1); render(); },
   empSave:async()=>{ let mx=Math.max(0,...St.empDraft.map(e=>+String(e.empId||"").replace(/\D/g,"")||0));

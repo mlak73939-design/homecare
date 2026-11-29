@@ -169,6 +169,12 @@ service cloud.firestore {
       allow create: if col == 'm_mat' && request.resource.data.dept == myDept() && (can('mat') || (!hasPermRec() && isDeptMgr() && myDept() != 'pharmacy'));
       allow update: if col == 'm_mat' && resource.data.dept == myDept() && request.resource.data.dept == myDept() && (can('mat') || (!hasPermRec() && isDeptMgr() && myDept() != 'pharmacy'));
       allow delete: if col == 'm_mat' && can('matDel') && resource.data.dept == myDept();
+      // material requests: the manager asks for his department, the owner decides (generic m_ rules), the manager can cancel or mark received
+      allow read: if col == 'm_matreq' && can('matReq') && resource.data.dept == myDept();
+      allow create: if col == 'm_matreq' && can('matReq') && request.resource.data.dept == myDept() && request.resource.data.by == request.auth.token.email && request.resource.data.status == 'new';
+      allow update: if col == 'm_matreq' && can('matReq') && resource.data.dept == myDept() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'gotMs', 'gotBy', 'updMs']) && ((resource.data.status == 'ok' && request.resource.data.status == 'got') || (resource.data.status == 'new' && request.resource.data.status == 'cancel'));
+      // department shifts and leaves for its manager (view only)
+      allow read: if col in ['m_shifts', 'm_leaves'] && can('deptShifts') && resource.data.dept == myDept();
       allow read: if col.matches('m_.+') && canView();
       allow write: if col.matches('m_.+') && isStaff();
       // each employee sees only their own shifts, leaves, advances and profile, and can request a leave
