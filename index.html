@@ -308,7 +308,7 @@ const OWNER = "mlak73939@gmail.com";
 const SECRETARY = "secretary@artohikmat.com";
 const APPLE_ENABLED = false;   // يتفعل بعد فتح حساب مطوّر آبل
 const PHONE_ENABLED = false;   // يتفعل بعد تفعيل الخطة المدفوعة لرسائل الرمز
-const VERSION = "4.3";
+const VERSION = "4.4";
 
 const ICONS = {
   nurse:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2l4 4M17 7l3-3M19 9l-8.7 8.7a2 2 0 0 1-2.8 0l-1.2-1.2a2 2 0 0 1 0-2.8L15 5M9 11l4 4M5 19l-3 3M14 4l6 6"/></svg>',
@@ -423,7 +423,7 @@ const isOff=k=>["patient","guest"].includes(St.role)&&OFF_KEYS.includes(k)&&!!(S
 function hideOff(){ if(!["patient","guest"].includes(St.role)) return; const off=St.config.off||{}; if(!OFF_KEYS.some(k=>off[k])) return; document.querySelectorAll('#app [data-go]').forEach(b=>{ if(isOff(b.dataset.go)) b.style.display="none"; }); }
 const DEFAULT_PACKAGES=[{title:"باقة مريض السكر الشهرية",body:"زيارة تمريضية أسبوعية بالبيت + فحص سكر تراكمي كل 3 أشهر + متابعة على الواتساب."},{title:"باقة كبار السن",body:"زيارتين تمريض بالأسبوع + قياس ضغط وسكر + تحاليل شهرية بالبيت."},{title:"باقة ما بعد العمليات",body:"تضميد وتغيير جروح + إعطاء الإبر والمغذيات حسب الحاجة لمدة شهر."}];
 const DEFAULT_RENTALS=["كرسي متحرك","جهاز أوكسجين (مولّد)","سرير طبي","ووكر / مشاية","جهاز قياس ضغط","جهاز نبلايزر (بخاخ)"];
-const normCfg = d => ({depts:Array.isArray(d.depts)?d.depts:null,sections:Array.isArray(d.sections)?d.sections:null,off:d.off&&typeof d.off==="object"?d.off:{},print:d.print&&typeof d.print==="object"?d.print:{},ntfyStaff:d.ntfyStaff||"",ntfyViewer:d.ntfyViewer||"",dentalSvc:d.dentalSvc===true,ntfyAll:d.ntfyAll||"",ntfyDept:d.ntfyDept&&typeof d.ntfyDept==="object"?d.ntfyDept:{},googleReview:d.googleReview||"",bdayGift:d.bdayGift||"",faq:Array.isArray(d.faq)?d.faq:[],hours:d.hours||"",showPrices:d.showPrices===true,packages:Array.isArray(d.packages)?d.packages:DEFAULT_PACKAGES,rentals:Array.isArray(d.rentals)&&d.rentals.length?d.rentals:DEFAULT_RENTALS,courses:Array.isArray(d.courses)?d.courses:[],jobs:Array.isArray(d.jobs)?d.jobs:[],clinicLat:d.clinicLat||null,clinicLng:d.clinicLng||null,attRadius:+d.attRadius||150,pointsVisit:+d.pointsVisit||10,pointsRef:+d.pointsRef||20,pointsNote:d.pointsNote||"اجمع النقاط وبدّلها بخصم على زيارتك الجاية. كلّم الاستقبال حتى تستبدلها.",services:d.services?.length?d.services:DEFAULT_SERVICES,banner:d.banner||"",social:d.social?.length?d.social:DEFAULT_SOCIAL,
+const normCfg = d => ({paid:d.paid&&typeof d.paid==="object"?d.paid:{},theme:d.theme&&typeof d.theme==="object"?d.theme:{},appUrl:d.appUrl||"",depts:Array.isArray(d.depts)?d.depts:null,sections:Array.isArray(d.sections)?d.sections:null,off:d.off&&typeof d.off==="object"?d.off:{},print:d.print&&typeof d.print==="object"?d.print:{},ntfyStaff:d.ntfyStaff||"",ntfyViewer:d.ntfyViewer||"",dentalSvc:d.dentalSvc===true,ntfyAll:d.ntfyAll||"",ntfyDept:d.ntfyDept&&typeof d.ntfyDept==="object"?d.ntfyDept:{},googleReview:d.googleReview||"",bdayGift:d.bdayGift||"",faq:Array.isArray(d.faq)?d.faq:[],hours:d.hours||"",showPrices:d.showPrices===true,packages:Array.isArray(d.packages)?d.packages:DEFAULT_PACKAGES,rentals:Array.isArray(d.rentals)&&d.rentals.length?d.rentals:DEFAULT_RENTALS,courses:Array.isArray(d.courses)?d.courses:[],jobs:Array.isArray(d.jobs)?d.jobs:[],clinicLat:d.clinicLat||null,clinicLng:d.clinicLng||null,attRadius:+d.attRadius||150,pointsVisit:+d.pointsVisit||10,pointsRef:+d.pointsRef||20,pointsNote:d.pointsNote||"اجمع النقاط وبدّلها بخصم على زيارتك الجاية. كلّم الاستقبال حتى تستبدلها.",services:d.services?.length?d.services:DEFAULT_SERVICES,banner:d.banner||"",social:d.social?.length?d.social:DEFAULT_SOCIAL,
   offers:Array.isArray(d.offers)?d.offers:[],tips:Array.isArray(d.tips)?d.tips:[],doctors:Array.isArray(d.doctors)&&d.doctors.length?d.doctors:DEFAULT_DOCTORS});
 const STATUS = {new:"جديد",contacted:"تم التواصل",done:"تمت الزيارة",cancelled:"ملغي"};
 
@@ -569,7 +569,7 @@ try{ const rf=new URLSearchParams(location.search).get("ref"); if(rf) localStora
 const myRefCode = () => (St.user?.uid||"").slice(0,6).toUpperCase();
 const introDone = playIntro();
 getRedirectResult(auth).catch(e=>{ if(e.code) toast(authMsg(e.code)); });
-onSnapshot(doc(db,"config","app"), s=>{ if(s.exists()){ const d=s.data(); St.config=normCfg(d); applyDepts(); if(["home","staff","account","doctors","offers","tips","clinic","hub","employees"].includes(St.view)) render(); } }, ()=>{});
+onSnapshot(doc(db,"config","app"), s=>{ if(s.exists()){ const d=s.data(); St.config=normCfg(d); applyDepts(); applyTheme(); if(["home","staff","account","doctors","offers","tips","clinic","hub","employees"].includes(St.view)) render(); } }, ()=>{});
 
 onAuthStateChanged(auth, async u=>{
   St.unsub.forEach(f=>f()); St.unsub=[]; St.user=u; St.mine=[]; St.all=[]; St.hist=[]; St.asks=[]; stopRing();
@@ -980,6 +980,7 @@ async function chatPost(uid,me,msg){ const p=St.profile||{}, ms=Date.now(), t=ms
 /* ---------- in-app voice call (WebRTC, signalling through Firestore) ---------- */
 const CALL={pc:null,stream:null,uid:null,me:null,unsub:null,ring:null,t0:0,tick:null,added:0,timeout:null,muted:false};
 const ICE={iceServers:[{urls:["stun:stun.l.google.com:19302","stun:stun1.l.google.com:19302","stun:stun2.l.google.com:19302"]}]};
+const iceCfg=()=>{ const t=((St.config||{}).paid||{}).turn; return t&&t.on&&t.urls?{iceServers:[...ICE.iceServers,{urls:String(t.urls).split(/[\s,]+/).filter(Boolean),username:t.user||"",credential:t.cred||""}]}:ICE; };
 const callRef = uid => doc(db,"users",uid,"call","current");
 function ringTone(on){ try{ if(!on){ CALL.ring?.stop(); CALL.ring=null; navigator.vibrate?.(0); return; } if(CALL.ring) return;
   const AC=window.AudioContext||window.webkitAudioContext, ctx=new AC(); let stop=false; const beep=()=>{ if(stop) return; [0,0.25].forEach(d=>{ const o=ctx.createOscillator(), g=ctx.createGain(); o.frequency.value=d?520:660; o.connect(g); g.connect(ctx.destination); g.gain.setValueAtTime(.0001,ctx.currentTime+d); g.gain.exponentialRampToValueAtTime(.25,ctx.currentTime+d+.02); g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+d+.22); o.start(ctx.currentTime+d); o.stop(ctx.currentTime+d+.25); }); navigator.vibrate?.([300,200,300]); setTimeout(beep,1800); }; beep();
@@ -992,7 +993,7 @@ function callUI(state,name,sub){ let u=$("callui"); if(!u){ u=document.createEle
       :`<button class="mu ${CALL.muted?"on":""}" data-a="callMute" aria-label="كتم">${ICONS.mic}</button><button class="no" data-a="callEnd" aria-label="إنهاء">${ICONS.phone}</button>`}</div>`;
   u.classList.add("on"); }
 const setStat = t => { const e=$("cstat"); if(e) e.textContent=t; };
-function newPC(){ const pc=new RTCPeerConnection(ICE);
+function newPC(){ const pc=new RTCPeerConnection(iceCfg());
   pc.ontrack=e=>{ const a=$("raudio"); if(a){ a.srcObject=e.streams[0]; a.play().catch(()=>{}); } };
   pc.onicecandidate=e=>{ if(e.candidate) updateDoc(callRef(CALL.uid),{[CALL.me+"Cands"]:arrayUnion(JSON.stringify(e.candidate.toJSON()))}).catch(()=>{}); };
   pc.onconnectionstatechange=()=>{ const s=pc.connectionState; if(s==="connected"){ CALL.t0=Date.now(); clearTimeout(CALL.timeout); ringTone(false); clearInterval(CALL.tick); CALL.tick=setInterval(()=>{ const t=Math.round((Date.now()-CALL.t0)/1000); setStat(`${String(Math.floor(t/60)).padStart(2,"0")}:${String(t%60).padStart(2,"0")}`); },1000); }
@@ -1047,7 +1048,7 @@ function recCard(r,staff){ const T=REC_TYPES[r.type]||REC_TYPES.report; const de
   ${r.notes?`<p class="kv" style="white-space:pre-wrap">${esc(r.notes)}</p>`:""}
   ${r.type==="rx"&&(r.meds||[]).length?`<ul class="rxl">${r.meds.map((m,i)=>`<li><span><b>${esc(m.name)}</b>${m.dose?` – ${esc(m.dose)}`:""}<small style="display:block;color:var(--mut)">${+m.count||1} مرات باليوم · ${+m.days||7} يوم</small></span>${staff?"":`<button class="btn sm sec" data-a="rxToMeds" data-id="${esc(r.id)}" data-i="${i}">${ICONS.bell} ذكّرني</button>`}</li>`).join("")}</ul>`:""}
   ${r.type==="invoice"?`<table class="inv">${(r.items||[]).map(it=>`<tr><td>${esc(it.name)}</td><td>${money(it.price)}</td></tr>`).join("")}
-    <tr class="t"><td>المجموع</td><td>${money(r.amount)}</td></tr><tr><td>المدفوع</td><td>${money(r.paid)}</td></tr>${debt>0?`<tr class="debt"><td>الباقي</td><td>${money(debt)}</td></tr>`:`<tr><td colspan="2" style="color:var(--ok);font-weight:700;text-align:center">✔ مدفوعة بالكامل</td></tr>`}</table>`:""}
+    <tr class="t"><td>المجموع</td><td>${money(r.amount)}</td></tr><tr><td>المدفوع</td><td>${money(r.paid)}</td></tr>${debt>0?`<tr class="debt"><td>الباقي</td><td>${money(debt)}</td></tr>`:`<tr><td colspan="2" style="color:var(--ok);font-weight:700;text-align:center">✔ مدفوعة بالكامل</td></tr>`}</table>${payBtn(r)}`:""}
   ${r.file?(String(r.fileType).startsWith("image")?`<img class="att" src="${r.file}" alt="مرفق" data-a="viewFile" data-id="${esc(r.id)}">`:`<div class="acts"><button class="btn sm sec" data-a="viewFile" data-id="${esc(r.id)}">${ICONS.file} افتح الملف (${esc(r.fileName||"PDF")})</button></div>`):""}
   ${r.audio?`<audio controls preload="none" src="${r.audio}" style="width:100%;margin-top:6px"></audio>`:""}
   <div class="acts"><button class="btn sm sec" data-a="prtRec" data-id="${esc(r.id)}">🖨️ اطبع</button><button class="btn sm sec" data-a="shareRec" data-id="${esc(r.id)}">📤 شارك</button><button class="btn sm sec" data-a="sayRec" data-id="${esc(r.id)}">🔊 اقرأ</button>${staff?`<button class="btn sm red" data-a="delRec" data-id="${esc(r.id)}">حذف</button>`:""}</div></div>`; }
@@ -1309,6 +1310,14 @@ const TIERS=[["🥉 برونزي",0],["🥈 فضي",100],["🥇 ذهبي",300],[
 const tierCard=pts=>{ let i=0; TIERS.forEach((t,k)=>{ if(pts>=t[1]) i=k; }); const cur=TIERS[i], nx=TIERS[i+1], pc=nx?Math.min(100,Math.round((pts-cur[1])/(nx[1]-cur[1])*100)):100;
   return `<div class="card"><b>مستواك: ${cur[0]}</b><div style="background:var(--pri2);border-radius:8px;height:12px;margin:8px 0;overflow:hidden"><i style="display:block;height:100%;width:${pc}%;background:var(--gold)"></i></div><p class="kv">${nx?`باقيلك <b>${nx[1]-pts}</b> نقطة وتصير ${nx[0]}`:"وصلت أعلى مستوى 🎉"}</p><p class="kv">كل ما يرتفع مستواك تحصل خصومات وهدايا أكثر. اسأل الاستقبال.</p></div>`; };
 try{ if(localStorage.getItem("hcBig")==="1") document.body.classList.add("big"); }catch(e){}
+/* ألوان المالك من مركز التحكم */
+const mixW=(h,k)=>{ const n=parseInt(String(h).replace("#",""),16); if(isNaN(n)) return h; return "#"+[n>>16&255,n>>8&255,n&255].map(x=>Math.round(x+(255-x)*k).toString(16).padStart(2,"0")).join(""); };
+function applyTheme(){ const t=(St.config||{}).theme||{}, r=document.documentElement.style, ok=x=>/^#[0-9a-f]{6}$/i.test(x||"");
+  if(ok(t.pri)){ r.setProperty("--pri",t.pri); r.setProperty("--pri2",mixW(t.pri,.9)); document.querySelector('meta[name=theme-color]')?.setAttribute("content",t.pri); } else { r.removeProperty("--pri"); r.removeProperty("--pri2"); }
+  if(ok(t.gold)){ r.setProperty("--gold",t.gold); r.setProperty("--gold2",mixW(t.gold,.86)); } else { r.removeProperty("--gold"); r.removeProperty("--gold2"); } }
+/* الدفع الإلكتروني (يتفعّل من الخدمات المدفوعة) */
+const payBtn=r=>{ const p=((St.config||{}).paid||{}).pay, debt=(+r.amount||0)-(+r.paid||0); if(!p||!p.on||!p.link||debt<=0||St.role==="owner"||St.role==="secretary"||St.role==="employee") return "";
+  const u=String(p.link).replaceAll("{amount}",String(debt)); return `<div class="acts"><a class="btn" href="${esc(u)}" target="_blank" rel="noopener">💳 ادفع أونلاين ${money(debt)}${p.prov?" · "+esc(p.prov):""}</a></div>${p.note?`<p class="kv">${esc(p.note)}</p>`:""}`; };
 let seeding=false;
 let app2=null;
 async function makeStaffAccount(email,pw){ app2=app2||initializeApp(firebaseConfig,"staffMaker"); const a2=getAuth(app2); try{ await createUserWithEmailAndPassword(a2,email,pw); } finally { try{ await signOut(a2); }catch(e){} } }

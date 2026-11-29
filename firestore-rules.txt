@@ -141,6 +141,11 @@ service cloud.firestore {
       allow read, create: if isStaff() || can('files');
       allow update, delete: if isStaff() || (can('files') && resource.data.by == request.auth.token.email);
     }
+    // keys of paid services (WhatsApp, SMS, AI): the owner writes, owner and secretary use them
+    match /secrets/{id} {
+      allow read: if isStaff();
+      allow write: if isOwner();
+    }
     // owner's private notes on patients: only the owner
     match /onotes/{id} {
       allow read, write: if isOwner();
