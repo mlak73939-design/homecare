@@ -626,7 +626,8 @@ onSnapshot(doc(db,"config","app"), s=>{ if(s.exists()){ const d=s.data(); St.con
 onAuthStateChanged(auth, async u=>{
   St.unsub.forEach(f=>f()); St.unsub=[]; St.user=u; St.mine=[]; St.all=[]; St.hist=[]; St.asks=[]; stopRing();
   await introDone;
-  if(!u){ St.role="guest"; St.profile=null; accDrop(ACC_SLOT); go("login"); return; }
+  if(!u){ St.role="guest"; St.profile=null; St.waAuto=null; accDrop(ACC_SLOT); go("login"); return; }
+  getDoc(doc(db,"waauto","cfg")).then(d=>{ St.waAuto=d.exists()?d.data():null; }).catch(()=>{ St.waAuto=null; });
   St.unsub.push(onSnapshot(doc(db,"q_queue",today()), s=>{ St.queue=s.exists()?s.data():null; if(["home","queueP","queueStaff"].includes(St.view)) render(); }, ()=>{}));
   St.role=roleOf(u); St.ro=(u.email||"").toLowerCase()===VIEWER; document.body.classList.toggle("ro",St.ro);
   const kick=()=>{ signOut(auth); setTimeout(()=>toast("تم تسجيل خروج هذا الجهاز من قبل المالك",5000),400); };
@@ -878,8 +879,8 @@ VIEWS.request.after = () => {
     try{ await Promise.race([save,new Promise(res=>setTimeout(res,6000))]); }catch(x){ $("rbtn").disabled=false; return err.textContent="ما انحفظ الطلب: "+x.code; }
     save.catch(x=>toast("الطلب ما انحفظ بالسحابة: "+x.code,5000));
     notifyStaff("🔔 طلب زيارة منزلية: "+r.serviceName,"افتح التطبيق ← الطلبات تشوف التفاصيل"); notifyTeam(r.dept,"🔔 طلب جديد: "+r.serviceName,"افتح التطبيق ← قسمي تشوف التفاصيل");
-    go("sent",{r});
-    try{ window.open(waLink(r),"_blank"); }catch(x){}
+    const au=waAutoSend(waText(waLink(r))); go("sent",{r,au});
+    if(!au) try{ window.open(waLink(r),"_blank"); }catch(x){}
   };
 };
 function waLink(r,to){ to=to||waNum();
@@ -891,12 +892,19 @@ function waLink(r,to){ to=to||waNum();
     r.notes?`وصف الحالة: ${r.notes}`:null].filter(x=>x!==null).join("\n");
   return `https://wa.me/${to}?text=${encodeURIComponent(msg)}`;
 }
+/* 📲 إرسال الطلب تلقائياً لواتساب المجمع (إذا الإدارة مفعّلته) */
+const waAutoMode=()=>{ const a=St.waAuto||{}; if(a.mode==="free"&&Object.values(a.keys||{}).some(Boolean)) return "free"; if(a.mode==="server") return "server"; return ""; };
+function waAutoSend(text){ const m=waAutoMode(); if(!m) return false; if(m==="free"){ const K=St.waAuto.keys||{}, L=[["sec",clinicTel()]]; if(ownerWa()) L.push(["own",ownerTel()]);
+    L.forEach(([k,ph])=>{ if(K[k]) fetch(`https://api.callmebot.com/whatsapp.php?phone=%2B964${ph.slice(1)}&apikey=${encodeURIComponent(K[k])}&text=${encodeURIComponent(text)}`,{mode:"no-cors",keepalive:true}).catch(()=>{}); }); }
+  return true; }
+const waText=link=>{ try{ return new URL(link).searchParams.get("text")||""; }catch(e){ return ""; } };
 const waBtns=(l1,l2,first)=>`<a class="btn wa${first?" sent":""}" href="${esc(l1)}" target="_blank" rel="noopener" onclick="this.classList.add('sent')">${ICONS.wa} ${l2?"1️⃣ ":""}إرسال للاستقبال (السكرتارية)</a>${l2?`<a class="btn wa wa2" href="${esc(l2)}" target="_blank" rel="noopener" onclick="this.classList.add('sent')">${ICONS.wa} 2️⃣ إرسال نسخة لإدارة المجمع</a>`:""}`;
+const sentWaBox=r=>St.arg?.au?`<div class="card" style="text-align:start">✅ <b>طلبك وصل لاستقبال المجمع وللإدارة على الواتساب تلقائياً.</b> راح نتواصل وياك قريب.</div><a class="btn line" href="https://wa.me/${waNum()}" target="_blank" rel="noopener">${ICONS.wa} تحب تحچي ويانا واتساب؟</a>`:`<div class="card" style="text-align:start"><b>خطوة أخيرة مهمة:</b> ${ownerWa()?"دز الطلب على الرقمين بالواتساب: الأول انفتح هسه (إذا ما انفتح اضغطه)، اضغط <b>إرسال</b>، وبعدين ارجع للتطبيق واضغط الزر الثاني وهم <b>إرسال</b>.":"اضغط الزر الأخضر حتى ينفتح الواتساب برسالة جاهزة، وبعدين اضغط <b>إرسال</b> بالواتساب."}</div>
+  ${waBtns(waLink(r),ownerWa()?waLink(r,ownerWa()):"",true)}`;
 VIEWS.sent = () => { const r=St.arg.r; return `${top("تم استلام طلبك")}<div class="wrap" style="text-align:center">
   <div class="ok-ic">${ICONS.check}</div><h2>طلبك انحفظ ✅</h2>
   <p style="color:var(--mut);margin-top:0">رقم الطلب: <b dir="ltr">${esc(r.code)}</b></p>
-  <div class="card" style="text-align:start"><b>خطوة أخيرة مهمة:</b> ${ownerWa()?"دز الطلب على الرقمين بالواتساب: الأول انفتح هسه (إذا ما انفتح اضغطه)، اضغط <b>إرسال</b>، وبعدين ارجع للتطبيق واضغط الزر الثاني وهم <b>إرسال</b>.":"اضغط الزر الأخضر حتى ينفتح الواتساب برسالة جاهزة، وبعدين اضغط <b>إرسال</b> بالواتساب."}</div>
-  ${waBtns(waLink(r),ownerWa()?waLink(r,ownerWa()):"",true)}
+  ${sentWaBox(r)}
   <button class="btn line" data-go="mine">متابعة طلباتي</button>
   <p class="small">راح يتواصل وياك كادر المجمع على رقمك ${esc(r.phone)} حتى يأكد الموعد.</p></div>`; };
 
@@ -930,7 +938,7 @@ VIEWS.clinic.after = () => {
     try{ await Promise.race([save,new Promise(res=>setTimeout(res,6000))]); }catch(x){ $("cbtn").disabled=false; return err.textContent="ما انحفظ الحجز: "+x.code; }
     save.catch(x=>toast("الحجز ما انحفظ بالسحابة: "+x.code,5000)); if(sl) slotTake(r.date,target,sl);
     notifyStaff("📅 حجز موعد: "+r.serviceName,"افتح التطبيق ← الطلبات تشوف التفاصيل"); notifyTeam(r.dept,"📅 حجز جديد: "+r.serviceName,"افتح التطبيق ← قسمي تشوف التفاصيل");
-    go("sent",{r}); try{ window.open(waLink(r),"_blank"); }catch(x){}
+    const au=waAutoSend(waText(waLink(r))); go("sent",{r,au}); if(!au) try{ window.open(waLink(r),"_blank"); }catch(x){}
   };
 };
 
@@ -1861,7 +1869,7 @@ const ASK_KIND={shop:["🛍️","طلب من المتجر"],pharmacy:["💊","ط
 const ASK_ST={new:"جديد",doing:"قيد التنفيذ",done:"تم",cancelled:"ملغي"};
 const askWa=(kind,x,p,to)=>{ const k=ASK_KIND[kind]||["🛍️",kind], L=[`${k[0]} ${k[1]} — طلب جديد من تطبيق المجمع`,``,`الاسم: ${p.name||""}`,`الهاتف: ${p.phone||""}`,x.title?`الطلب: ${x.title}`:null,x.text&&x.text!==x.title?`التفاصيل: ${x.text}`:null,x.forWhom?`لمن: ${x.forWhom}`:null,x.when?`الوقت: ${x.when}`:null,x.duration?`المدة: ${x.duration}`:null,x.start?`من: ${x.start}`:null,x.from?`من: ${x.from}`:null,x.to?`لغاية: ${x.to}`:null,x.toName?`إلى: ${x.toName} ${x.toPhone||""}`:null,(x.address||p.landmark)?`العنوان: ${x.address||p.landmark}`:null,p.lat?`الموقع: https://maps.google.com/?q=${p.lat},${p.lng}`:null,x.photo?"📷 الصورة موجودة بالتطبيق ← الطلبات":null].filter(v=>v!==null); return `https://wa.me/${to||waNum()}?text=${encodeURIComponent(L.join("\n"))}`; };
 async function sendAsk(kind,extra,btn){ const p=St.profile||{}; if(btn) btn.disabled=true;
-  try{ await addDoc(collection(db,"o_asks"),{uid:St.user.uid,name:p.name||"",phone:p.phone||"",landmark:p.landmark||"",lat:p.lat||null,lng:p.lng||null,kind,status:"new",ms:Date.now(),...extra}); toast(kind==="alert"?"انرسل طلبك ✔ الاستقبال يتواصل وياك":"انرسل طلبك ✔",1800); if(kind!=="alert"){ const l1=askWa(kind,extra,p), l2=ownerWa()?askWa(kind,extra,p,ownerWa()):""; try{ window.open(l1,"_blank"); }catch(x){} setTimeout(()=>sheet(`<h2>✅ انرسل طلبك</h2><p>${l2?"حتى يوصلنا بسرعة دزّه على الرقمين بالواتساب: الأول انفتح هسه، وبعد ما تضغط إرسال ارجع واضغط الثاني.":"انفتح الواتساب، اضغط إرسال. إذا ما انفتح اضغط الزر:"}</p>${waBtns(l1,l2,true)}<button class="btn line" data-a="close">تم</button>`),400); } notifyStaff((kind==="alert"?"🚨 ":"🛍️ ")+((ASK_KIND[kind]||["",kind])[1]),"افتح التطبيق ← الطلبات تشوف التفاصيل",kind==="alert"?5:4); if(ASK_DEPT[kind]&&ASK_DEPT[kind]!=="other") ntfy((St.config.ntfyDept||{})[ASK_DEPT[kind]],(kind==="alert"?"🚨 ":"🛍️ ")+((ASK_KIND[kind]||["",kind])[1]),`${extra.title||""} · افتح التطبيق`,{prio:kind==="alert"?5:4,click:APP_URL}); return true; }
+  try{ await addDoc(collection(db,"o_asks"),{uid:St.user.uid,name:p.name||"",phone:p.phone||"",landmark:p.landmark||"",lat:p.lat||null,lng:p.lng||null,kind,status:"new",ms:Date.now(),...extra}); toast(kind==="alert"?"انرسل طلبك ✔ الاستقبال يتواصل وياك":"انرسل طلبك ✔",1800); if(waAutoSend(waText(askWa(kind,extra,p)))) toast("✔ وصل طلبك للمجمع على الواتساب",2500); else if(kind!=="alert"){ const l1=askWa(kind,extra,p), l2=ownerWa()?askWa(kind,extra,p,ownerWa()):""; try{ window.open(l1,"_blank"); }catch(x){} setTimeout(()=>sheet(`<h2>✅ انرسل طلبك</h2><p>${l2?"حتى يوصلنا بسرعة دزّه على الرقمين بالواتساب: الأول انفتح هسه، وبعد ما تضغط إرسال ارجع واضغط الثاني.":"انفتح الواتساب، اضغط إرسال. إذا ما انفتح اضغط الزر:"}</p>${waBtns(l1,l2,true)}<button class="btn line" data-a="close">تم</button>`),400); } notifyStaff((kind==="alert"?"🚨 ":"🛍️ ")+((ASK_KIND[kind]||["",kind])[1]),"افتح التطبيق ← الطلبات تشوف التفاصيل",kind==="alert"?5:4); if(ASK_DEPT[kind]&&ASK_DEPT[kind]!=="other") ntfy((St.config.ntfyDept||{})[ASK_DEPT[kind]],(kind==="alert"?"🚨 ":"🛍️ ")+((ASK_KIND[kind]||["",kind])[1]),`${extra.title||""} · افتح التطبيق`,{prio:kind==="alert"?5:4,click:APP_URL}); return true; }
   catch(e){ toast("ما انرسل: "+e.code); if(btn) btn.disabled=false; return false; } }
 const myAsksBox = kind => { const L=St.myAsks.filter(a=>a.kind===kind); return L.length?`<div class="card"><b>طلباتك السابقة</b>${L.slice(0,8).map(a=>`<div class="rd"><span>${esc(a.title||a.item||a.what||new Date(a.ms).toLocaleDateString("ar-IQ"))}</span><b class="${a.status==="done"?"ok":"lo"}">${ASK_ST[a.status]||""}</b></div>`).join("")}</div>`:""; };
 
