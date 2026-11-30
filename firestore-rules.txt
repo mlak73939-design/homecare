@@ -3,12 +3,13 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
     function isOwner() { return signedIn() && request.auth.token.email == 'mlak73939@gmail.com'; }
-    function isStaff() { return signedIn() && (request.auth.token.email in ['mlak73939@gmail.com', 'secretary@artohikmat.com'] || request.auth.token.email in get(/databases/$(database)/documents/staffcfg/list).data.get('secs', [])); }
+    function secLocked() { return exists(/databases/$(database)/documents/staffcfg/sec) && request.auth.token.email in get(/databases/$(database)/documents/staffcfg/sec).data.get('locked', []); }
+    function isStaff() { return signedIn() && (request.auth.token.email == 'mlak73939@gmail.com' || ((request.auth.token.email == 'secretary@artohikmat.com' || request.auth.token.email in get(/databases/$(database)/documents/staffcfg/list).data.get('secs', [])) && !secLocked())); }
     // Manar: sees everything, can change nothing
     function isViewer() { return signedIn() && request.auth.token.email == 'manar@artohikmat.com'; }
     function canView() { return isStaff() || isViewer(); }
     function isMe(uid) { return signedIn() && request.auth.uid == uid; }
-    function isEmployee() { return signedIn() && request.auth.token.email in get(/databases/$(database)/documents/staffcfg/list).data.emails; }
+    function isEmployee() { return signedIn() && request.auth.token.email in get(/databases/$(database)/documents/staffcfg/list).data.emails && !secLocked(); }
     function myDept() { return get(/databases/$(database)/documents/staffcfg/list).data.depts[request.auth.token.email]; }
     // pharmacy managers (Hikmat): stock, expiry dates, pharmacy staff attendance
     function isPharmMgr() { return signedIn() && request.auth.token.email in get(/databases/$(database)/documents/staffcfg/list).data.get('pharmMgrs', []); }
@@ -223,6 +224,8 @@ service cloud.firestore {
       allow write: if col == 'q_queue' && can('queue');
       allow write: if col.matches('pub_.+') && isOwner();
       // department materials (جرد): what each employee may see, add, edit or delete is set in the permissions page
+      // shared barcode catalog: once any department saves an item's barcode, the name and photo fill in by themselves for everyone
+      allow read, create, update: if col == 'm_barcodes' && isEmployee();
       allow read: if col == 'm_mat' && ((can('mat') && resource.data.dept == myDept()) || can('matAll'));
       allow read: if col == 'm_mat' && !hasPermRec() && isDeptMgr() && myDept() != 'pharmacy' && resource.data.dept == myDept();
       allow create: if col == 'm_mat' && request.resource.data.dept == myDept() && (can('mat') || (!hasPermRec() && isDeptMgr() && myDept() != 'pharmacy'));

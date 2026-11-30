@@ -596,7 +596,7 @@ onAuthStateChanged(auth, async u=>{
     St.unsub.push(onSnapshot(collection(db,"o_asks"), s=>{ St.asks=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.ms-a.ms); ringCheck(); renderTabs(); if(["asksStaff","more"].includes(St.view)) render(); }, ()=>{}));
     St.unsub.push(onSnapshot(doc(db,"staffcfg","perms"), s=>{ St.perm=s.exists()?s.data():null; if(St.view==="employees") render(); }, ()=>{}));
     St.unsub.push(onSnapshot(doc(db,"staffcfg","list"), s=>{ St.empDoc=s.exists()?s.data():{}; St.emp=s.exists()?{emails:s.data().emails||[],list:s.data().list||[]}:{emails:[],list:[]}; if(St.role==="owner"&&!St.ro) seedEmployees(s.exists()?s.data():{}); if(["staff","more","employees"].includes(St.view)) render(); }, ()=>{}));
-    teamSub(); go("staff"); return;
+    teamSub(); if(St.role==="secretary") secGuard((u.email||"").toLowerCase()); go("staff"); return;
   }
   try{ const e=await getDoc(doc(db,"staffcfg","list")); if(e.exists() && (e.data().emails||[]).includes((u.email||"").toLowerCase())){
     St.role="employee"; logSession(u,"employee","homecare",kick); St.me=(e.data().list||[]).find(x=>x.email===(u.email||"").toLowerCase())||{name:u.displayName||u.email,email:u.email};
@@ -1393,10 +1393,22 @@ function ddiCheck(meds,allergy,chronic){ const W=[], cls=n=>Object.keys(DRX_RE).
 VIEWS.home = () => { const h=VIEWS.home0(); return St.role==="patient"?h.replace('<div class="wrap">','<div class="wrap">'+tmrwCard()):h; };
 if(VIEWS.home0.after) VIEWS.home.after=VIEWS.home0.after;
 { const bt=setInterval(()=>{ if(St.user){ clearInterval(bt); bioLock(); } },700); setTimeout(()=>clearInterval(bt),90000); }
+
+/* 🧾 السكرتيرة: الحساب ينقفل من الإدارة + البصمة أو الوجه إجبارية إذا الإدارة طلبتها */
+async function bioReg(){ if(!window.PublicKeyCredential||!navigator.credentials?.create){ toast("هذا الجهاز ما يدعم البصمة داخل التطبيق"); return false; }
+  try{ if(!(await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())){ toast("فعّلي البصمة أو Face ID (أو Windows Hello باللابتوب) بإعدادات الجهاز أول",6000); return false; }
+    const c=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:"مجمع آرتو حكمت"},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:St.user?.email||"user",displayName:St.user?.email||"user"},pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],authenticatorSelection:{authenticatorAttachment:"platform",userVerification:"required",residentKey:"discouraged"},timeout:60000}});
+    localStorage.setItem("ahBio",b64u(c.rawId)); toast("✔ تفعّلت البصمة / الوجه"); return true; }catch(e){ toast("ما تفعّلت: "+(e.name||e.message)); return false; } }
+function bioForce(){ if(bioId()) return bioLock(); if($("bioL")) return; const d=document.createElement("div"); d.id="bioL"; d.style.cssText="position:fixed;inset:0;z-index:9999;background:var(--pri);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:30px;text-align:center";
+  d.innerHTML=`<img src="icon-192.png" alt="" style="width:90px;height:90px;border-radius:22px"><h2 style="margin:0">الإدارة طلبت تفعيل البصمة أو بصمة الوجه</h2><p style="margin:0;max-width:440px;opacity:.92">بالتلفون: البصمة أو Face ID · باللابتوب: Windows Hello (الوجه أو البصمة) أو Touch ID. بعدها كل ما تفتحين التطبيق يطلبها.</p><button type="button" id="bioGo" style="font:inherit;font-weight:700;font-size:18px;padding:14px 28px;border-radius:14px;border:0;background:#fff;color:#132433">👆 فعّليها هسه</button><button type="button" id="bioOut" style="font:inherit;background:none;border:0;color:#fff;text-decoration:underline">تسجيل خروج</button>`; document.body.appendChild(d);
+  $("bioGo").onclick=async()=>{ if(await bioReg()) d.remove(); }; $("bioOut").onclick=()=>{ d.remove(); signOut(auth); }; }
+async function secGuard(em){ const apply=d=>{ if((d.locked||[]).includes(em)){ toast("🔒 حسابك مقفول من الإدارة",7000); setTimeout(()=>signOut(auth),400); return; } St.secBio=(d.bio||[]).includes(em); if(St.secBio) bioForce(); };
+  try{ const x=await getDoc(doc(db,"staffcfg","sec")); apply(x.exists()?x.data():{}); }catch(e){}
+  St.unsub.push(onSnapshot(doc(db,"staffcfg","sec"),s=>apply(s.data()||{}),()=>{})); }
 /* 🔒 قفل بالبصمة / Face ID */
 const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""), ub64=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
 const bioId=()=>{ try{ return localStorage.getItem("ahBio")||""; }catch(e){ return ""; } };
-async function bioSetup(){ if(bioId()){ try{ localStorage.removeItem("ahBio"); }catch(e){} toast("انطفى القفل بالبصمة"); return render(); }
+async function bioSetup(){ if(bioId()&&St.secBio) return toast("الإدارة مخلية البصمة إجبارية، ما تنطفي"); if(bioId()){ try{ localStorage.removeItem("ahBio"); }catch(e){} toast("انطفى القفل بالبصمة"); return render(); }
   if(!window.PublicKeyCredential||!navigator.credentials?.create) return toast("هذا التلفون ما يدعم البصمة داخل التطبيق");
   try{ if(!(await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())) return toast("ماكو بصمة أو Face ID مفعّلة بهذا التلفون");
     const c=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:"مجمع آرتو حكمت"},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:St.user?.email||"user",displayName:St.profile?.name||St.me?.name||"مستخدم"},pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],authenticatorSelection:{authenticatorAttachment:"platform",userVerification:"required",residentKey:"discouraged"},timeout:60000}});
