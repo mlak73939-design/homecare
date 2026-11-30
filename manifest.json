@@ -1,8 +1,8 @@
 {
  "id": "./",
- "name": "مجمع آرتو حكمت – الرعاية المنزلية",
+ "name": "مجمع آرتو حكمت الطبي",
  "short_name": "آرتو حكمت",
- "description": "اطلب تمريض منزلي وتحاليل وخدمات نسائية وتجميل لباب بيتك",
+ "description": "احجز موعدك بالساعة، اطلب تمريض وتحاليل لبيتك، وتابع ملفك الطبي ونتائجك ووصفاتك من مجمع آرتو حكمت الطبي.",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
@@ -11,10 +11,77 @@
  "dir": "rtl",
  "background_color": "#eaf3fc",
  "theme_color": "#1d4e7e",
- "categories": ["medical","health"],
+ "categories": [
+  "medical",
+  "health"
+ ],
  "icons": [
-  {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
-  {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
-  {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "prefer_related_applications": false,
+ "display_override": [
+  "standalone",
+  "minimal-ui"
+ ],
+ "screenshots": [
+  {
+   "src": "store/1.png",
+   "sizes": "1080x1920",
+   "type": "image/png",
+   "form_factor": "narrow",
+   "label": "الرئيسية"
+  },
+  {
+   "src": "store/2.png",
+   "sizes": "1080x1920",
+   "type": "image/png",
+   "form_factor": "narrow",
+   "label": "حجز بالساعة"
+  },
+  {
+   "src": "store/3.png",
+   "sizes": "1080x1920",
+   "type": "image/png",
+   "form_factor": "narrow",
+   "label": "الملف الطبي"
+  },
+  {
+   "src": "store/4.png",
+   "sizes": "1080x1920",
+   "type": "image/png",
+   "form_factor": "narrow",
+   "label": "مخطط الأسنان"
+  },
+  {
+   "src": "store/5.png",
+   "sizes": "1080x1920",
+   "type": "image/png",
+   "form_factor": "narrow",
+   "label": "المحفظة"
+  },
+  {
+   "src": "store/6.png",
+   "sizes": "1080x1920",
+   "type": "image/png",
+   "form_factor": "narrow",
+   "label": "الثيمات"
+  }
  ]
 }

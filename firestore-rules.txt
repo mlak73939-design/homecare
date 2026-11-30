@@ -153,6 +153,32 @@ service cloud.firestore {
       allow read: if signedIn();
       allow create, update: if signedIn() && request.resource.data.uid == request.auth.uid && id == request.resource.data.ym + '_' + request.auth.uid && (resource == null || resource.data.uid == request.auth.uid);
     }
+    // booked hours per day (no personal data): patients see free slots
+    match /pub_slots/{d} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && request.resource.data.keys().hasOnly(['t']);
+      allow delete: if isStaff();
+    }
+    // e-signature and stamp of each staff member (shown on PDFs of their records)
+    match /sigs/{em} {
+      allow read: if signedIn();
+      allow write: if (isStaff() || isEmployee()) && em == request.auth.token.email;
+    }
+    // dental chart and treatment plans: the patient reads his own, staff and file-permitted employees edit
+    match /dental/{uid} {
+      allow read: if isMe(uid) || canView() || can('files');
+      allow write: if isStaff() || can('files');
+    }
+    match /plans/{id} {
+      allow read: if (signedIn() && resource.data.uid == request.auth.uid) || canView() || can('files');
+      allow create, update: if isStaff() || can('files');
+      allow delete: if isStaff();
+    }
+    // patient wallet: the patient reads, only owner/secretary change it
+    match /wallets/{uid} {
+      allow read: if isMe(uid) || canView();
+      allow write: if isStaff();
+    }
     // internal staff chat: all staff read (Manar too), staff and employees post as themselves, delete own (owner deletes any)
     match /teamchat/{id} {
       allow read: if isStaff() || isViewer() || isEmployee();
