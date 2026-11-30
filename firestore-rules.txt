@@ -3,7 +3,7 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
     function isOwner() { return signedIn() && request.auth.token.email == 'mlak73939@gmail.com'; }
-    function isStaff() { return signedIn() && request.auth.token.email in ['mlak73939@gmail.com', 'secretary@artohikmat.com', 'sundus@artohikmat.com']; }
+    function isStaff() { return signedIn() && (request.auth.token.email in ['mlak73939@gmail.com', 'secretary@artohikmat.com'] || request.auth.token.email in get(/databases/$(database)/documents/staffcfg/list).data.get('secs', [])); }
     // Manar: sees everything, can change nothing
     function isViewer() { return signedIn() && request.auth.token.email == 'manar@artohikmat.com'; }
     function canView() { return isStaff() || isViewer(); }
