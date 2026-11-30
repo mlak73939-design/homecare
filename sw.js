@@ -1,4 +1,4 @@
-const C="homecare-v46";
+const C="homecare-v47";
 const SHELL=["./","./index.html","./privacy.html","./support.html","./delete-account.html","./manifest.json","./icon-192.png","./icon-512.png","./icon-maskable-512.png","./intro-full.mp3","./intro-short.mp3"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL)));self.skipWaiting();});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))));self.clients.claim();});

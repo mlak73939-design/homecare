@@ -306,7 +306,7 @@ const firebaseConfig = {
 };
 const WHATSAPP = "9647880001013";
 const OWNER = "mlak73939@gmail.com";
-const SECRETARY = "secretary@artohikmat.com";
+const SECRETARY = "secretary@artohikmat.com"; const SECRETARIES=[SECRETARY,"sundus@artohikmat.com"], SEC_NAMES={"sundus@artohikmat.com":"سندس خالد"};
 const APPLE_ENABLED = false;   // يتفعل بعد فتح حساب مطوّر آبل
 const PHONE_ENABLED = false;   // يتفعل بعد تفعيل الخطة المدفوعة لرسائل الرمز
 const VERSION = "5.0";
@@ -449,7 +449,7 @@ const svcList = () => (St.config.services||DEFAULT_SERVICES).filter(s=>s.on!==fa
 const svcById = id => (St.config.services||DEFAULT_SERVICES).find(s=>s.id===id);
 const fmtTime = r => { const d=r.createdMs?new Date(r.createdMs):null; return d? d.toLocaleDateString("ar-IQ",{day:"numeric",month:"long"})+" – "+d.toLocaleTimeString("ar-IQ",{hour:"numeric",minute:"2-digit"}) : ""; };
 const VIEWER="manar@artohikmat.com", RO_OK=["pdfRec","dentOpen","planOpen","walOpen","dentKid","dentBack","lkTheme","lkReset","tcRoom","smpLabel","exCat","wCal","shareRec","sayRec","bigMode","prtReq","prtTicket","prtRec","prtGo","close","logout","tvMode","botAsk","copyTopic","mapPick","profMenu","pmGo","appRefresh","devContact","setLang","openChat","openP","openTrack","viewFile","recF","reloadP","replay","toLogin","trackAsk","shopCat","back","askF","hT","peEdit"];
-const roleOf = u => { const e=(u?.email||"").toLowerCase(); return e===OWNER||e===VIEWER?"owner":e===SECRETARY?"secretary":"patient"; };
+const roleOf = u => { const e=(u?.email||"").toLowerCase(); return e===OWNER||e===VIEWER?"owner":SECRETARIES.includes(e)?"secretary":"patient"; };
 /* ---------- login devices log ---------- */
 async function deviceName(){
   const ua=navigator.userAgent||""; let model="", os="", br="";
@@ -1732,6 +1732,7 @@ VIEWS.employees = () => { const L=St.empDraft||(St.empDraft=JSON.parse(JSON.stri
     <div class="row" style="align-items:center"><label style="margin:0">القسم (يشوف كل طلباته)<select data-e="${i}.dept">${Object.entries(DEPTS).map(([k,n])=>`<option value="${k}" ${(e.dept||"other")===k?"selected":""}>${n}</option>`).join("")}</select></label><span class="lk" style="font-size:14px">🆔 ${esc(e.empId||"يتولد بعد الحفظ")}</span></div>
     <p class="small" style="margin:6px 0 0">🔐 صلاحياته: <b>${permsOf(e).length}</b> من ${PERMS.length}${e.mgr?" · 👔 مدير":""} · تنحدد من تطبيق الإدارة ← صلاحيات الموظفين</p>${(St.emp.emails||[]).includes(String(e.email||"").toLowerCase())?`<button type="button" class="btn sm sec" data-a="empAcct" data-em="${esc(String(e.email).toLowerCase())}" style="margin-top:6px">🔑 سوّي له حساب دخول</button>`:""}</div>`).join("")}
   <button class="btn sec" data-a="empAdd">+ إضافة موظف</button></div>
+  <div class="card"><b>🧾 السكرتارية (صلاحيات الاستقبال كاملة)</b>${SECRETARIES.map(e=>`<div class="rd"><span>${esc(SEC_NAMES[e]||"حساب الاستقبال المشترك")}<small style="display:block;color:var(--mut)" dir="ltr">${esc(e)}</small></span><button type="button" class="btn sm sec" style="width:auto" data-a="empAcct" data-em="${esc(e)}">🔑 حساب دخول</button></div>`).join("")}<p class="hint">تريد تضيف سكرتيرة ثانية أو تشيل وحدة؟ كلّي وأضبطها.</p></div>
   <div class="err" id="eerr"></div><button class="btn" data-a="empSave">حفظ</button><button class="btn line" data-go="more">رجوع</button></div>`; };
 VIEWS.employees.after = () => {
   if(!St.empPhotos){ St.empPhotos={}; Promise.all([getDocs(collection(db,"m_emp")).catch(()=>({docs:[]})),getDocs(query(collection(db,"users"),where("empProfile","==",true))).catch(()=>({docs:[]}))]).then(([a,b])=>{ b.docs.forEach(d=>{ const x=d.data(); if(x.email&&x.photo) St.empPhotos[x.email]=x.photo; }); a.docs.forEach(d=>{ const x=d.data(); if(x.photo) St.empPhotos[d.id]=x.photo; }); if(St.view==="employees") render(); }); }
@@ -2452,7 +2453,7 @@ const A = {
     printPreview({title:r.title||T[0],no:"R-"+String(r.id).slice(0,6).toUpperCase(),when:r.date,rows,sums:r.type==="invoice"?[["المجموع",money(r.amount)],["المدفوع",money(r.paid)],...(debt>0?[["الباقي",money(debt)]]:[])]:[],note:[r.notes||"",svg?"امسح الباركود حتى تتأكد إنها صادرة من المجمع":""].filter(Boolean).join(" · "),svg}); },
   tcRoom:d=>{ St.tcRoom=d.r||"all"; const l=$("tcList"), rr=$("tcRooms"); if(l) l.innerHTML=tcListHtml(); if(rr) rr.innerHTML=tcRoomsHtml(); renderTabs(); },
   tcSend:async()=>{ if(St.ro||!St.user) return; const t=$("tcT"), text=(t?.value||"").trim(), r=St.tcRoom||"all"; if(!text) return toast("اكتب رسالة"); if(!tcRooms().some(x=>x[0]===r)) return;
-    const imp=!!$("tcI")?.checked, em=(St.user.email||"").toLowerCase(), emp=St.role==="employee", dp=emp?(St.me?.dept||""):"", name=St.role==="owner"?"د. محمد (المالك)":emp?(St.me?.name||em):"الاستقبال";
+    const imp=!!$("tcI")?.checked, em=(St.user.email||"").toLowerCase(), emp=St.role==="employee", dp=emp?(St.me?.dept||""):"", name=St.role==="owner"?"د. محمد (المالك)":emp?(St.me?.name||em):SEC_NAMES[em]?SEC_NAMES[em]+" (الاستقبال)":"الاستقبال";
     const data={room:r,uid:St.user.uid,email:em,name,role:emp?"employee":St.role,dept:dp,deptName:dp?(DEPTS[dp]||""):"",text,imp,at:Date.now(),app:"homecare"};
     t.value=""; if($("tcI")) $("tcI").checked=false;
     try{ await addDoc(collection(db,"teamchat"),data); if(imp){ const c=St.config||{}; ntfy(r==="all"?(c.ntfyAll||c.ntfyStaff):(c.ntfyDept||{})[r],"📣 رسالة مهمة بدردشة الفريق","من "+name+" — افتح التطبيق وشوفها",{prio:4,tags:"speech_balloon"}); } }
@@ -2521,7 +2522,7 @@ const A = {
     const name=(prompt("اسم القالب (مثال: التهاب بلعوم – بالغين):",d.title||"")||"").trim(); if(!name) return;
     try{ const data={name,title:d.title||"",meds,notes:d.notes||"",by:St.user.email,ms:Date.now()}, ref=await addDoc(collection(db,"rxtpl"),data); (St.rxTpl=St.rxTpl||[]).push({id:ref.id,...data}); toast("انحفظ القالب ✔"); render(); }catch(e){ toast("ما انحفظ: "+e.code); } },
   bdDone:d=>{ if(St.role!=="employee") return; const x=(St.board||[]).find(y=>y.id===d.id); updateDoc(doc(db,"m_board",d.id),{done:true,doneMs:Date.now()}).then(()=>{ toast("✔ انسجلت إنها خلصت"); ntfy(St.config.ntfyStaff,"✔ "+(St.me?.name||"موظف")+" خلّص مهمة",(x&&x.title)||"",{prio:3,click:APP_URL,tags:"white_check_mark"}); }).catch(e=>toast("ما تم: "+e.code)); },
-  empAcct:d=>{ if(St.role!=="owner"||St.ro) return; const e=(St.emp.list||[]).find(x=>x.email===d.em)||{email:d.em}, g=/@gmail\.com$/i.test(d.em);
+  empAcct:d=>{ if(St.role!=="owner"||St.ro) return; const e=(St.emp.list||[]).find(x=>x.email===d.em)||{email:d.em,name:SEC_NAMES[d.em]||"حساب الاستقبال"}, g=/@gmail\.com$/i.test(d.em);
     sheet(`<h2>🔑 حساب دخول لـ ${esc(e.name||d.em)}</h2><p class="kv">الإيميل: <b dir="ltr">${esc(d.em)}</b></p>${g?`<p class="hint">هذا إيميل Gmail، يكدر يدخل بزر Google بدون كلمة سر. وإذا تريد كلمة سر هم، كمّل.</p>`:""}
     <label>كلمة السر (8 حروف أو أكثر)<input id="acPw" dir="ltr" autocomplete="new-password" autocapitalize="off" spellcheck="false"></label>
     <button type="button" class="btn sec" data-a="acGen">🎲 اقترح كلمة سر</button><div class="err" id="acErr"></div>
