@@ -161,7 +161,7 @@ a.btn{text-decoration:none}
 .bar{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:14px}.bar span:first-child{width:38%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bar i{display:block;height:14px;border-radius:7px;background:linear-gradient(90deg,#2b78c2,#1d4e7e);min-width:3px}.bar b{min-width:28px}
 .kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}.kpis div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}.kpis b{display:block;font-size:26px;color:var(--pri)}.kpis small{color:var(--mut)}
 #tmap{height:62vh;border-radius:16px;border:1px solid var(--line)}
-body.ro [data-a]:not([data-a=close]):not([data-a=shareRec]):not([data-a=sayRec]):not([data-a=bigMode]):not([data-a=prtReq]):not([data-a=prtTicket]):not([data-a=prtRec]):not([data-a=prtGo]):not([data-a=logout]):not([data-a=profMenu]):not([data-a=pmGo]):not([data-a=appRefresh]):not([data-a=devContact]):not([data-a=openChat]):not([data-a=openP]):not([data-a=openTrack]):not([data-a=viewFile]):not([data-a=recF]):not([data-a=reloadP]):not([data-a=replay]):not([data-a=trackAsk]):not([data-a=setLang]):not([data-a=shopCat]):not([data-a=back]):not([data-a=askF]){display:none!important}
+body.ro [data-a]:not([data-a=close]):not([data-a=shareRec]):not([data-a=sayRec]):not([data-a=bigMode]):not([data-a=prtReq]):not([data-a=prtTicket]):not([data-a=prtRec]):not([data-a=prtGo]):not([data-a=logout]):not([data-a=profMenu]):not([data-a=pmGo]):not([data-a=appRefresh]):not([data-a=devContact]):not([data-a=openChat]):not([data-a=openP]):not([data-a=openTrack]):not([data-a=viewFile]):not([data-a=recF]):not([data-a=reloadP]):not([data-a=replay]):not([data-a=trackAsk]):not([data-a=setLang]):not([data-a=shopCat]):not([data-a=back]):not([data-a=askF]):not([data-a=accMenu]):not([data-a=accGo]):not([data-a=accAdd]):not([data-a=accForget]):not([data-a=pwEye]){display:none!important}
 body.ro form,body.ro .cbar,body.ro select[data-status],body.ro select[data-nurse],body.ro select[data-xfer],body.ro [data-a=empSave]{display:none!important}
 body.ro .top>div::after{content:"👁️ مشاهدة فقط";display:inline-block;margin-top:4px;background:#fff6e0;color:#7a5a17;border-radius:10px;padding:1px 10px;font-size:12px;font-weight:700}
 html.dark{filter:invert(.9) hue-rotate(180deg);background:#111}html.dark img,html.dark .leaflet-tile,html.dark video,html.dark canvas.sig{filter:invert(1) hue-rotate(180deg)}
@@ -258,6 +258,21 @@ body.ltr .backb svg{transform:scaleX(-1)}body.ltr .pres .pi{text-align:left}
 .leaflet-container{font-family:"Cairo",Tahoma,sans-serif}
 body.big{zoom:1.2}body.big .btn{min-height:52px}
 .smpbar{display:flex;gap:4px;margin:6px 0;flex-wrap:wrap}.smpbar span{flex:1;min-width:70px;text-align:center;font-size:12px;padding:5px 4px;border-radius:8px;background:var(--line);color:var(--mut)}.smpbar span.on{background:var(--pri);color:#fff}
+#boot{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#f4f7fb;color:#1d4e7e;font-weight:700;font-family:inherit}
+#boot img{width:92px;height:92px;border-radius:26px;box-shadow:0 8px 24px rgba(20,40,70,.18);animation:bootP 1.1s ease-in-out infinite alternate}
+#boot i{width:30px;height:30px;border:3px solid #c9d6e3;border-top-color:#1d4e7e;border-radius:50%;animation:bootS .8s linear infinite}
+#boot button{display:none;font:inherit;border:1px solid #c9d6e3;background:#fff;color:#1d4e7e;border-radius:12px;padding:10px 18px;cursor:pointer}#boot.slow button{display:block}
+@keyframes bootP{to{transform:scale(1.06)}}@keyframes bootS{to{transform:rotate(1turn)}}
+.accB{margin:12px 0 6px;text-align:right}.accB p{margin:0 0 6px!important;font-size:13px;color:var(--mut,#667)}
+.accR{display:flex;align-items:center;border:1px solid var(--line,#dde3ea);border-radius:14px;margin:6px 0;background:var(--card,#fff);overflow:hidden}
+.accR.on{border-color:var(--pri,#1d4e7e);box-shadow:0 0 0 2px rgba(29,78,126,.18)}
+.accR>button:first-child{flex:1;display:flex;align-items:center;gap:10px;background:none;border:0;padding:10px 12px;font:inherit;text-align:right;cursor:pointer;color:inherit;min-width:0}
+.accR img,.accI0{width:42px;height:42px;border-radius:50%;object-fit:cover;flex:none;background:#fff}
+.accI0{display:grid;place-items:center;background:var(--pri,#1d4e7e)!important;color:#fff;font-weight:800;font-size:18px}
+.accR span{min-width:0;flex:1}.accR b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.accR small{display:block;color:var(--mut,#778);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
+.accR em{font-style:normal;font-size:12px;color:var(--pri,#1d4e7e);font-weight:800;white-space:nowrap}
+.accX{background:none;border:0;font-size:17px;padding:10px 14px;color:var(--mut,#889);cursor:pointer}
+.pwEye{display:block;margin:0 auto;background:none;border:0;color:var(--pri,#1d4e7e);font:inherit;font-size:13px;cursor:pointer;padding:4px}
 </style>
 </head>
 <body>
@@ -281,6 +296,8 @@ body.big{zoom:1.2}body.big .btn{min-height:52px}
   <div class="ibar"></div>
 </div>
 
+<div id="boot"><img src="icon-192.png" alt=""><b>مجمع آرتو حكمت الطبي</b><i></i><button type="button" onclick="location.reload()">النت ضعيف؟ اضغط وأعد المحاولة</button></div>
+<script>setTimeout(function(){var b=document.getElementById("boot");if(b)b.className="slow";},9000);</script>
 <div id="app"></div>
 <nav class="tabs hide" id="tabs"></nav>
 <div id="sheet" class="hide"><div class="in" id="sheetIn"></div></div>
@@ -288,11 +305,11 @@ body.big{zoom:1.2}body.big .btn{min-height:52px}
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { initializeApp, getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, onAuthStateChanged, signOut, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult,
   createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, deleteUser,
   reauthenticateWithPopup, reauthenticateWithCredential, EmailAuthProvider } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, getDoc, setDoc, updateDoc, deleteDoc,
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, getDoc, getDocFromCache, setDoc, updateDoc, deleteDoc,
   collection, query, where, onSnapshot, serverTimestamp, writeBatch, getDocs, addDoc, increment, arrayUnion, arrayRemove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 /* ================= settings ================= */
@@ -430,7 +447,35 @@ const normCfg = d => ({slots:d.slots&&typeof d.slots==="object"?d.slots:{},dLeav
 const STATUS = {new:"جديد",contacted:"تم التواصل",done:"تمت الزيارة",cancelled:"ملغي",noshow:"ما إجه 🚫"};
 
 /* ================= setup ================= */
-const app = initializeApp(firebaseConfig);
+/* ---------- 🔁 أكثر من حساب على نفس الجهاز + فتح سريع بدون إعادة تسجيل (مشترك بين تطبيق الإدارة وتطبيق المرضى) ---------- */
+const ACC_K="ahAccts", ACC_A="ahAcct";
+const accList=()=>{ try{ const L=JSON.parse(localStorage.getItem(ACC_K)||"[]"); return Array.isArray(L)?L.filter(x=>x&&x.slot):[]; }catch(e){ return []; } };
+const accPut=L=>{ try{ localStorage.setItem(ACC_K,JSON.stringify(L.slice(0,8))); }catch(e){} };
+const ACC_SLOT=(()=>{ try{ return localStorage.getItem(ACC_A)||"[DEFAULT]"; }catch(e){ return "[DEFAULT]"; } })();
+const lastAct=()=>{ try{ return +localStorage.getItem("ahLastAct")||0; }catch(e){ return 0; } };
+const BOOT_ACT=lastAct();
+{ let la=0; const mk=f=>{ const n=Date.now(); if(!f&&n-la<15000) return; la=n; try{ localStorage.setItem("ahLastAct",String(n)); }catch(e){} };
+  ["pointerdown","keydown","touchstart"].forEach(ev=>document.addEventListener(ev,()=>mk(),{capture:true,passive:true}));
+  document.addEventListener("visibilitychange",()=>{ if(document.hidden) mk(1); }); addEventListener("pagehide",()=>mk(1)); }
+const bootOff=()=>{ const b=document.getElementById("boot"); if(b) b.remove(); };
+function accNote(u,name,photo){ if(!u) return; const em=String(u.email||u.phoneNumber||"").toLowerCase(); photo=String(photo||""); if(photo.length>60000) photo="";
+  const L=accList().filter(x=>x.slot===ACC_SLOT||!(em&&x.email===em)), i=L.findIndex(x=>x.slot===ACC_SLOT), o={slot:ACC_SLOT,email:em,name:String(name||em).slice(0,60),photo,ms:Date.now()};
+  if(i<0) L.push(o); else L[i]=o; accPut(L);
+  try{ if(u.email) localStorage.setItem("ahLastEm",u.email); if(sessionStorage.getItem("ahSwTo")){ sessionStorage.removeItem("ahSwTo"); setTimeout(()=>toast("✔ صرت بحساب: "+o.name,3500),700); } }catch(e){} }
+const accDrop=s=>accPut(accList().filter(x=>x.slot!==s));
+function accGo(s){ try{ localStorage.setItem(ACC_A,s); sessionStorage.setItem("ahSwTo","1"); }catch(e){} location.reload(); }
+const accNew=()=>accGo("a"+Date.now().toString(36));
+async function accForget(s){ try{ let a2; try{ a2=getApp(s); }catch(e){ a2=initializeApp(firebaseConfig,s); } await signOut(getAuth(a2)); }catch(e){} accDrop(s); }
+const accAv=x=>x.photo?`<img src="${esc(x.photo)}" alt="">`:`<span class="accI0">${esc(String(x.name||x.email||"?").trim().charAt(0))}</span>`;
+const accRow=x=>{ const cur=x.slot===ACC_SLOT; return `<div class="accR${cur?" on":""}"><button type="button" data-a="accGo" data-s="${esc(x.slot)}">${accAv(x)}<span><b>${esc(x.name||x.email)}</b><small dir="ltr">${esc(x.email||"")}</small></span>${cur?"<em>✓ الحالي</em>":""}</button>${cur?"":`<button type="button" class="accX" data-a="accForget" data-s="${esc(x.slot)}" aria-label="شيل الحساب من الجهاز">✕</button>`}</div>`; };
+const accBox=()=>{ const L=accList().filter(x=>x.slot!==ACC_SLOT); return L.length?`<div class="accB"><p>حساباتك على هذا الجهاز — اضغط وتدخل بدون كلمة سر</p>${L.map(accRow).join("")}</div>`:""; };
+const accMenuHtml=()=>{ const L=accList(); return `<h2>🔁 تبديل الحساب</h2><p style="color:var(--mut);margin:0 0 8px">اضغط على الحساب وتتبدّل فوراً بدون كلمة سر. التبديل يصير بتطبيق الإدارة وتطبيق المرضى سوا.</p>${L.map(accRow).join("")||"<p>ماكو حسابات محفوظة بعد.</p>"}
+  <button class="btn" type="button" data-a="accAdd" style="width:100%;margin-top:8px">➕ إضافة حساب ثاني (مثل حساب السكرتارية)</button><p style="color:var(--mut);font-size:12px;margin:8px 0 0">تسجّل دخول بالحساب الثاني مرة وحدة بإيميله وكلمة سره، وبعدها يبقى محفوظ بهذا الجهاز وتبدّل بينهم بضغطة.</p>`; };
+const pwEye=()=>{ let shown=false; document.querySelectorAll("#lpass,#pw,#pw2").forEach(i=>{ i.type=i.type==="password"?"text":"password"; shown=i.type==="text"; }); document.querySelectorAll("[data-a=pwEye]").forEach(b=>b.textContent=shown?"🙈 إخفاء كلمة المرور":"👁 إظهار كلمة المرور"); };
+const SOFT_RL=()=>{ try{ const t=+sessionStorage.getItem("ahSoftRl")||0; if(Date.now()-t<60000) return; sessionStorage.setItem("ahSoftRl",String(Date.now())); }catch(e){} location.reload(); };
+const fastGet=(ref,critical)=>{ const p=getDoc(ref); return Promise.race([p.then(s=>({s})),new Promise(r=>setTimeout(()=>r(null),2500))]).then(async w=>{ if(w) return w.s; let c=null; try{ c=await getDocFromCache(ref); }catch(e){} if(!c) return p;
+  if(critical) p.then(s=>{ if(JSON.stringify(s.exists()?s.data():null)!==JSON.stringify(c.exists()?c.data():null)) SOFT_RL(); }).catch(()=>{}); return c; }); };
+const app = ACC_SLOT==="[DEFAULT]" ? initializeApp(firebaseConfig) : initializeApp(firebaseConfig,ACC_SLOT);
 const auth = getAuth(app);
 let db; try { db = initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})}); } catch(e){ db = initializeFirestore(app,{}); }
 
@@ -448,7 +493,7 @@ const CLINIC_ONLY={beauty:"عيادة التجميل",dental:"عيادة الأ�
 const svcList = () => (St.config.services||DEFAULT_SERVICES).filter(s=>s.on!==false);
 const svcById = id => (St.config.services||DEFAULT_SERVICES).find(s=>s.id===id);
 const fmtTime = r => { const d=r.createdMs?new Date(r.createdMs):null; return d? d.toLocaleDateString("ar-IQ",{day:"numeric",month:"long"})+" – "+d.toLocaleTimeString("ar-IQ",{hour:"numeric",minute:"2-digit"}) : ""; };
-const VIEWER="manar@artohikmat.com", RO_OK=["pdfRec","dentOpen","planOpen","walOpen","dentKid","dentBack","lkTheme","lkReset","tcRoom","smpLabel","exCat","wCal","shareRec","sayRec","bigMode","prtReq","prtTicket","prtRec","prtGo","close","logout","tvMode","botAsk","copyTopic","mapPick","profMenu","pmGo","appRefresh","devContact","setLang","openChat","openP","openTrack","viewFile","recF","reloadP","replay","toLogin","trackAsk","shopCat","back","askF","hT","peEdit"];
+const VIEWER="manar@artohikmat.com", RO_OK=["accMenu","accGo","accAdd","accForget","pwEye","pdfRec","dentOpen","planOpen","walOpen","dentKid","dentBack","lkTheme","lkReset","tcRoom","smpLabel","exCat","wCal","shareRec","sayRec","bigMode","prtReq","prtTicket","prtRec","prtGo","close","logout","tvMode","botAsk","copyTopic","mapPick","profMenu","pmGo","appRefresh","devContact","setLang","openChat","openP","openTrack","viewFile","recF","reloadP","replay","toLogin","trackAsk","shopCat","back","askF","hT","peEdit"];
 const roleOf = u => { const e=(u?.email||"").toLowerCase(); return e===OWNER||e===VIEWER?"owner":SECRETARIES.includes(e)?"secretary":"patient"; };
 /* ---------- login devices log ---------- */
 async function deviceName(){
@@ -519,6 +564,7 @@ function introSound(short){
 }
 function playIntro(force){
   if(!window.ArtoIntro) return Promise.resolve();
+  if(!force){ try{ if(sessionStorage.getItem("hcIntroS")) return Promise.resolve(); sessionStorage.setItem("hcIntroS","1"); }catch(e){} }
   let full=true; try{ const d=new Date().toDateString(); full=!!force||localStorage.getItem("hcIntroDay")!==d; localStorage.setItem("hcIntroDay",d); }catch(e){}
   return window.ArtoIntro.play({full,logo:"icon-512.png",chips:["🏠 تمريض منزلي","🧪 تحاليل","👩 خدمات نسائية","✨ تجميل","💊 صيدلية"],tag:"صحتك تهمنا",tagSub:"نوصلك لباب بيتك",muteKey:"hcMute"}); }
 function playIntroOld(force){
@@ -577,11 +623,11 @@ onSnapshot(doc(db,"config","app"), s=>{ if(s.exists()){ const d=s.data(); St.con
 onAuthStateChanged(auth, async u=>{
   St.unsub.forEach(f=>f()); St.unsub=[]; St.user=u; St.mine=[]; St.all=[]; St.hist=[]; St.asks=[]; stopRing();
   await introDone;
-  if(!u){ St.role="guest"; St.profile=null; go("login"); return; }
+  if(!u){ St.role="guest"; St.profile=null; accDrop(ACC_SLOT); go("login"); return; }
   St.unsub.push(onSnapshot(doc(db,"q_queue",today()), s=>{ St.queue=s.exists()?s.data():null; if(["home","queueP","queueStaff"].includes(St.view)) render(); }, ()=>{}));
   St.role=roleOf(u); St.ro=(u.email||"").toLowerCase()===VIEWER; document.body.classList.toggle("ro",St.ro);
   const kick=()=>{ signOut(auth); setTimeout(()=>toast("تم تسجيل خروج هذا الجهاز من قبل المالك",5000),400); };
-  St.secName=""; if(St.role==="patient"){ try{ const sd=await getDoc(doc(db,"staffcfg","list")), em0=(u.email||"").toLowerCase(), D=sd.exists()?sd.data():{}, me0=(D.list||[]).find(x=>String(x.email||"").toLowerCase()===em0); if((D.secs||[]).includes(em0)||(me0&&me0.sec)){ St.role="secretary"; St.secName=(me0&&me0.name)||""; } }catch(e){} }
+  St.secName=""; if(St.role==="patient"){ try{ const sd=await fastGet(doc(db,"staffcfg","list"),true), em0=(u.email||"").toLowerCase(), D=sd.exists()?sd.data():{}, me0=(D.list||[]).find(x=>String(x.email||"").toLowerCase()===em0); if((D.secs||[]).includes(em0)||(me0&&me0.sec)){ St.role="secretary"; St.secName=(me0&&me0.name)||""; } }catch(e){} }
   if(St.role!=="patient"){
     logSession(u,St.ro?"viewer":St.role,"homecare",kick);
     if(St.role==="owner") St.unsub.push(onSnapshot(collection(db,"complaints"), s=>{ let seen=0; try{ seen=+localStorage.getItem("hcCompSeen")||0; }catch(e){} St.compNew=s.docs.filter(d=>(d.data().ms||0)>seen).length; renderTabs(); if(St.view==="more") render(); }, ()=>{}));
@@ -596,11 +642,11 @@ onAuthStateChanged(auth, async u=>{
     St.unsub.push(onSnapshot(collection(db,"o_asks"), s=>{ St.asks=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.ms-a.ms); ringCheck(); renderTabs(); if(["asksStaff","more"].includes(St.view)) render(); }, ()=>{}));
     St.unsub.push(onSnapshot(doc(db,"staffcfg","perms"), s=>{ St.perm=s.exists()?s.data():null; if(St.view==="employees") render(); }, ()=>{}));
     St.unsub.push(onSnapshot(doc(db,"staffcfg","list"), s=>{ St.empDoc=s.exists()?s.data():{}; St.emp=s.exists()?{emails:s.data().emails||[],list:s.data().list||[]}:{emails:[],list:[]}; if(St.role==="owner"&&!St.ro) seedEmployees(s.exists()?s.data():{}); if(["staff","more","employees"].includes(St.view)) render(); }, ()=>{}));
-    teamSub(); if(St.role==="secretary") secGuard((u.email||"").toLowerCase()); go("staff"); return;
+    teamSub(); if(St.role==="secretary") secGuard((u.email||"").toLowerCase()); accMe(u); go("staff"); return;
   }
-  try{ const e=await getDoc(doc(db,"staffcfg","list")); if(e.exists() && (e.data().emails||[]).includes((u.email||"").toLowerCase())){
+  try{ const e=await fastGet(doc(db,"staffcfg","list"),true); if(e.exists() && (e.data().emails||[]).includes((u.email||"").toLowerCase())){
     St.role="employee"; logSession(u,"employee","homecare",kick); St.me=(e.data().list||[]).find(x=>x.email===(u.email||"").toLowerCase())||{name:u.displayName||u.email,email:u.email};
-    St.empDoc=e.data(); try{ const pd=await getDoc(doc(db,"staffcfg","perms")); St.perm=pd.exists()?pd.data():null; }catch(x){ St.perm=null; } St.can=new Set(permsOf(St.me)); const CAN=St.can, em0=(u.email||"").toLowerCase();
+    St.empDoc=e.data(); try{ const pd=await fastGet(doc(db,"staffcfg","perms"),true); St.perm=pd.exists()?pd.data():null; }catch(x){ St.perm=null; } St.can=new Set(permsOf(St.me)); const CAN=St.can, em0=(u.email||"").toLowerCase();
     if(CAN.has("visits")) St.unsub.push(onSnapshot(query(collection(db,"requests"),where("nurseEmail","==",(u.email||"").toLowerCase())), s=>{ St.all=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdMs||0)-(a.createdMs||0)); if(St.view==="myVisits") render(); }, ()=>{}));
     if(St.me.dept==="pharmacy"&&CAN.has("pharmQ")) St.unsub.push(onSnapshot(query(collection(db,"o_asks"),where("kind","==","pharmacy")), s=>{ St.pharm=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.ms-a.ms); ringCheck(); renderTabs(); if(St.view==="pharmQ") render(); }, e=>{ St.pharm=[]; if(St.view==="pharmQ") render(); }));
     if(St.me.dept&&!["delivery","other","pharmacy"].includes(St.me.dept)&&CAN.has("deptReqs")) St.unsub.push(onSnapshot(query(collection(db,"requests"),where("dept","==",St.me.dept)), s=>{ St.deptReqs=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdMs||0)-(a.createdMs||0)); renderTabs(); if(St.view==="deptReqs") render(); }, ()=>{}));
@@ -610,7 +656,7 @@ onAuthStateChanged(auth, async u=>{
     if(CAN.has("chat")) St.unsub.push(onSnapshot(collection(db,"chats"), s=>{ St.chats=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.lastMs||0)-(a.lastMs||0)); renderTabs(); if(St.view==="chats") render(); }, ()=>{}));
     St.unsub.push(onSnapshot(doc(db,"staffcfg","perms"), s=>{ const x=s.exists()?s.data():null, now=x&&x.map&&Array.isArray(x.map[em0])?PK.filter(k=>x.map[em0].includes(k)):legacyPerms(St.me,St.empDoc); if(now.join()!==PK.filter(k=>St.can.has(k)).join()){ toast("تغيّرت صلاحياتك، ديتحدّث التطبيق…",3000); setTimeout(()=>location.reload(),1800); } }, ()=>{}));
     try{ const pd=await getDoc(doc(db,"users",u.uid)); St.empProf=pd.exists()?pd.data():{}; }catch(e){ St.empProf={}; }
-    go(St.empProf.phone&&St.empProf.photo&&St.empProf.dob?empHome():"empProfile"); if(CAN.has("att")) setTimeout(autoAttend,2500); return; } }catch(e){}
+    accMe(u); go(St.empProf.phone&&St.empProf.photo&&St.empProf.dob?empHome():"empProfile"); if(CAN.has("att")) setTimeout(autoAttend,2500); return; } }catch(e){}
   try{ const p=await getDoc(doc(db,"users",u.uid)); St.profile=p.exists()?p.data():null; }catch(e){ St.profile=null; }
   St.unsub.push(onSnapshot(query(collection(db,"requests"),where("uid","==",u.uid)), s=>{ St.mine=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdMs||0)-(a.createdMs||0)); if(St.view==="mine"||(St.view==="home"&&tmrwCard())) render(); }, ()=>{}));
   St.unsub.push(onSnapshot(doc(db,"users",u.uid), s=>{ if(!s.exists()) return; St.profile=s.data(); if(St.profile.consent&&!St.profile.refCode) updateDoc(doc(db,"users",u.uid),{refCode:myRefCode()}).catch(()=>{}); if(["account","points"].includes(St.view)) render(); }, ()=>{}));
@@ -619,7 +665,7 @@ onAuthStateChanged(auth, async u=>{
   St.unsub.push(onSnapshot(collection(db,"users",u.uid,"health"), s=>{ St.health=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.ms-a.ms); if(St.view==="health") render(); }, ()=>{ St.health=[]; }));
   St.unsub.push(onSnapshot(query(collection(db,"o_asks"),where("uid","==",u.uid)), s=>{ St.myAsks=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.ms-a.ms); if(["pharmacy","rental","packages","reportReq","gift"].includes(St.view)) render(); }, ()=>{}));
   St.unsub.push(onSnapshot(doc(db,"chats",u.uid), s=>{ St.chatMeta=s.exists()?s.data():null; renderTabs(); checkIncoming(u.uid,St.chatMeta?.call,"استقبال مجمع آرتو حكمت"); if(CALL.uid===u.uid&&St.chatMeta?.call?.status==="ended"&&CALL.pc&&!CALL.t0) endCall(false); }, ()=>{}));
-  go(St.profile?.consent ? "home" : "profile", {first:!St.profile?.consent});
+  accMe(u); go(St.profile?.consent ? "home" : "profile", {first:!St.profile?.consent});
 });
 
 /* ================= router ================= */
@@ -627,7 +673,7 @@ let map=null;
 const ROOTS=["login","home","staff","attend","empProfile","pharmQ"];
 window.addEventListener("popstate",()=>{ if(document.getElementById("callui")?.classList.contains("on")) { history.pushState({},""); return; } if($("sheet")&&!$("sheet").classList.contains("hide")&&typeof closeSheet==="function"){ closeSheet(); try{ history.pushState({},""); }catch(e){} return; } const h=(St.hist||[]).pop(); if(h) go(h.v,h.a,true); });
 function goBack(){ if((St.hist||[]).length) history.back(); else go(St.role==="patient"?"home":St.role==="employee"?empHome():St.role==="guest"?"login":"staff",null,true); }
-function go(v,arg,noPush){ if(isOff(v)){ toast("هاي الخدمة متوقفة حالياً"); return; } St.hist=St.hist||[]; if(!noPush&&St.view&&St.view!==v&&St.view!=="login"){ if(ROOTS.includes(v)) St.hist=[]; else { St.hist.push({v:St.view,a:St.arg}); if(St.hist.length>40) St.hist.shift(); try{ history.pushState({h:St.hist.length},""); }catch(e){} } } if(St.msgUnsub){ St.msgUnsub(); St.msgUnsub=null; } if(St.trackUnsub){ St.trackUnsub(); St.trackUnsub=null; } if(v!=="settings") St.cfgDraft=null; if(v!=="employees") St.empDraft=null; if(!["regsStaff","jobsStaff","attendStaff","salaries"].includes(v)||(St.inbox&&{regsStaff:"courseRegs",jobsStaff:"jobApps",attendStaff:"attendance",salaries:"salaries"}[v]!==St.inbox.k)) St.inbox=null; $("app").oninput=null; $("app").onchange=null; St.view=v; St.arg=arg||null; render(); window.scrollTo(0,0); }
+function go(v,arg,noPush){ bootOff(); if(isOff(v)){ toast("هاي الخدمة متوقفة حالياً"); return; } St.hist=St.hist||[]; if(!noPush&&St.view&&St.view!==v&&St.view!=="login"){ if(ROOTS.includes(v)) St.hist=[]; else { St.hist.push({v:St.view,a:St.arg}); if(St.hist.length>40) St.hist.shift(); try{ history.pushState({h:St.hist.length},""); }catch(e){} } } if(St.msgUnsub){ St.msgUnsub(); St.msgUnsub=null; } if(St.trackUnsub){ St.trackUnsub(); St.trackUnsub=null; } if(v!=="settings") St.cfgDraft=null; if(v!=="employees") St.empDraft=null; if(!["regsStaff","jobsStaff","attendStaff","salaries"].includes(v)||(St.inbox&&{regsStaff:"courseRegs",jobsStaff:"jobApps",attendStaff:"attendance",salaries:"salaries"}[v]!==St.inbox.k)) St.inbox=null; $("app").oninput=null; $("app").onchange=null; St.view=v; St.arg=arg||null; render(); window.scrollTo(0,0); }
 function render(){
   if(map){ map.remove(); map=null; }
   const V=VIEWS[St.view]; $("app").innerHTML=V(); renderTabs(); if(V.after) V.after(); hideOff();
@@ -666,7 +712,7 @@ function profMenu(){ const r=St.role, staff=["owner","secretary"].includes(r), i
   ${it("👨‍💻","التواصل مع المطوّر","devContact")}
   ${r!=="guest"?it("💡","اقترح ميزة للتطبيق","suggest"):""}
   ${it("🔄","تحديث التطبيق لآخر إصدار","appRefresh")}
-  ${r==="guest"?it("🔑","تسجيل الدخول","toLogin"):it("🚪","تسجيل الخروج","logout")}
+  ${(r!=="guest"||accList().length)?it("🔁","تبديل الحساب / إضافة حساب","accMenu"):""}${r==="guest"?it("🔑","تسجيل الدخول","toLogin"):it("🚪","تسجيل الخروج","logout")}
   </div><div style="margin:12px 0 4px;font-weight:700">🌐 اللغة · Language · زمان</div>${langBar()}
   <p class="small" style="text-align:center">الإصدار ${VERSION}</p>`); }
 const top = (title,sub) => `<div class="top">${!ROOTS.includes(St.view)&&St.role!=="guest"?`<button class="backb" data-a="back" aria-label="رجوع">${ICONS.back}</button>`:""}<button type="button" class="avb" data-a="profMenu" aria-label="القائمة"><img src="${esc(myPhoto())}" alt=""><i>☰</i></button><div><h1>${title}</h1><p>${sub||"مجمع آرتو حكمت الطبي"}</p></div></div>`;
@@ -685,6 +731,7 @@ const VIEWS = {};
 VIEWS.login = () => `<div class="login">
   <img class="lg" src="icon-512.png" alt="شعار المجمع">
   <h1>مجمع آرتو حكمت الطبي</h1><p class="s">خدماتنا الطبية توصلك لباب بيتك</p>
+  ${accBox()}
   ${WRAP==="ios"?"":`<button class="btn line" data-a="google">${ICONS.google} المتابعة بحساب Google</button>`}
   <button class="btn line" data-a="apple" style="background:#000;color:#fff;border-color:#000">${ICONS.apple} المتابعة بحساب Apple</button>
   <button class="btn line" data-a="phone">${ICONS.phone} المتابعة برقم الهاتف</button>
@@ -698,14 +745,15 @@ VIEWS.login = () => `<div class="login">
 VIEWS.email = () => { const up=St.arg?.mode==="up"; return `<div class="login">
   <img class="lg" src="icon-512.png" alt="" style="width:84px;height:84px">
   <h1>${up?"حساب جديد":"تسجيل الدخول"}</h1><p class="s">${up?"سوّي حسابك بالإيميل وكلمة مرور":"ادخل بإيميلك وكلمة المرور"}</p>
-  <form id="ef"><label>البريد الإلكتروني<input id="em" type="email" dir="ltr" autocomplete="email" required></label>
+  <form id="ef"><label>البريد الإلكتروني<input id="em" type="email" dir="ltr" autocomplete="${up?"email":"username"}" required></label>
   <label>كلمة المرور<input id="pw" type="password" dir="ltr" autocomplete="${up?"new-password":"current-password"}" minlength="6" required></label>
   ${up?`<label>تأكيد كلمة المرور<input id="pw2" type="password" dir="ltr" autocomplete="new-password" required></label>`:""}
+  <button type="button" class="pwEye" data-a="pwEye">👁 إظهار كلمة المرور</button>
   <div class="err" id="eerr"></div>
   <button class="btn" type="submit" id="ebtn">${up?"إنشاء الحساب":"دخول"}</button></form>
   ${up?"":`<button class="link" data-a="reset" style="display:block;margin:8px auto 0">نسيت كلمة المرور؟</button>`}
   <button class="link" data-a="toLogin" style="display:block;margin:4px auto 0">رجوع</button></div>`; };
-VIEWS.email.after = () => { $("ef").onsubmit=async e=>{ e.preventDefault(); const up=St.arg?.mode==="up"; $("eerr").textContent="";
+VIEWS.email.after = () => { try{ const le=localStorage.getItem("ahLastEm"); if(le&&St.arg?.mode!=="up"&&!accList().some(x=>x.slot!==ACC_SLOT)) $("em").value=le; }catch(e){} $("ef").onsubmit=async e=>{ e.preventDefault(); const up=St.arg?.mode==="up"; $("eerr").textContent="";
   if(up && $("pw").value!==$("pw2").value){ $("eerr").textContent="كلمتين المرور مو متطابقات"; return; }
   $("ebtn").disabled=true;
   try{ up ? await createUserWithEmailAndPassword(auth,val("em"),$("pw").value) : await signInWithEmailAndPassword(auth,val("em"),$("pw").value); }
@@ -1392,14 +1440,14 @@ function ddiCheck(meds,allergy,chronic){ const W=[], cls=n=>Object.keys(DRX_RE).
 
 VIEWS.home = () => { const h=VIEWS.home0(); return St.role==="patient"?h.replace('<div class="wrap">','<div class="wrap">'+tmrwCard()):h; };
 if(VIEWS.home0.after) VIEWS.home.after=VIEWS.home0.after;
-{ const bt=setInterval(()=>{ if(St.user){ clearInterval(bt); bioLock(); } },700); setTimeout(()=>clearInterval(bt),90000); }
+{ const bt=setInterval(()=>{ if(St.user){ clearInterval(bt); if(Date.now()-BOOT_ACT>3*60000) bioLock(); } },700); setTimeout(()=>clearInterval(bt),90000); }
 
 /* 🧾 السكرتيرة: الحساب ينقفل من الإدارة + البصمة أو الوجه إجبارية إذا الإدارة طلبتها */
 async function bioReg(){ if(!window.PublicKeyCredential||!navigator.credentials?.create){ toast("هذا الجهاز ما يدعم البصمة داخل التطبيق"); return false; }
   try{ if(!(await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())){ toast("فعّلي البصمة أو Face ID (أو Windows Hello باللابتوب) بإعدادات الجهاز أول",6000); return false; }
     const c=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:"مجمع آرتو حكمت"},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:St.user?.email||"user",displayName:St.user?.email||"user"},pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],authenticatorSelection:{authenticatorAttachment:"platform",userVerification:"required",residentKey:"discouraged"},timeout:60000}});
-    localStorage.setItem("ahBio",b64u(c.rawId)); toast("✔ تفعّلت البصمة / الوجه"); return true; }catch(e){ toast("ما تفعّلت: "+(e.name||e.message)); return false; } }
-function bioForce(){ if(bioId()) return bioLock(); if($("bioL")) return; if($("cin")) return setTimeout(bioForce,700); const d=document.createElement("div"); d.id="bioL"; d.style.cssText="position:fixed;inset:0;z-index:9999;background:var(--pri);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:30px;text-align:center";
+    localStorage.setItem(bioK(),b64u(c.rawId)); toast("✔ تفعّلت البصمة / الوجه"); return true; }catch(e){ toast("ما تفعّلت: "+(e.name||e.message)); return false; } }
+function bioForce(){ if(bioId()) return; if($("bioL")) return; if($("cin")) return setTimeout(bioForce,700); const d=document.createElement("div"); d.id="bioL"; d.style.cssText="position:fixed;inset:0;z-index:9999;background:var(--pri);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:30px;text-align:center";
   d.innerHTML=`<img src="icon-192.png" alt="" style="width:90px;height:90px;border-radius:22px"><h2 style="margin:0">الإدارة طلبت تفعيل البصمة أو بصمة الوجه</h2><p style="margin:0;max-width:440px;opacity:.92">بالتلفون: البصمة أو Face ID · باللابتوب: Windows Hello (الوجه أو البصمة) أو Touch ID. بعدها كل ما تفتحين التطبيق يطلبها.</p><button type="button" id="bioGo" style="font:inherit;font-weight:700;font-size:18px;padding:14px 28px;border-radius:14px;border:0;background:#fff;color:#132433">👆 فعّليها هسه</button><button type="button" id="bioOut" style="font:inherit;background:none;border:0;color:#fff;text-decoration:underline">تسجيل خروج</button>`; document.body.appendChild(d);
   $("bioGo").onclick=async()=>{ if(await bioReg()) d.remove(); }; $("bioOut").onclick=()=>{ d.remove(); signOut(auth); }; }
 async function secGuard(em){ const apply=d=>{ if((d.locked||[]).includes(em)){ toast("🔒 حسابك مقفول من الإدارة",7000); setTimeout(()=>signOut(auth),400); return; } St.secBio=(d.bio||[]).includes(em); if(St.secBio) bioForce(); };
@@ -1407,16 +1455,16 @@ async function secGuard(em){ const apply=d=>{ if((d.locked||[]).includes(em)){ t
   St.unsub.push(onSnapshot(doc(db,"staffcfg","sec"),s=>apply(s.data()||{}),()=>{})); }
 /* 🔒 قفل بالبصمة / Face ID */
 const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""), ub64=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
-const bioId=()=>{ try{ return localStorage.getItem("ahBio")||""; }catch(e){ return ""; } };
-async function bioSetup(){ if(bioId()&&St.secBio) return toast("الإدارة مخلية البصمة إجبارية، ما تنطفي"); if(bioId()){ try{ localStorage.removeItem("ahBio"); }catch(e){} toast("انطفى القفل بالبصمة"); return render(); }
+const bioK=()=>{ const u=St.user, k="ahBio:"+String(u?.email||u?.uid||"").toLowerCase(); try{ const o=localStorage.getItem("ahBio"); if(o&&u){ if(!localStorage.getItem(k)) localStorage.setItem(k,o); localStorage.removeItem("ahBio"); } }catch(e){} return k; }; const bioId=()=>{ try{ return localStorage.getItem(bioK())||""; }catch(e){ return ""; } };
+async function bioSetup(){ if(bioId()&&St.secBio) return toast("الإدارة مخلية البصمة إجبارية، ما تنطفي"); if(bioId()){ try{ localStorage.removeItem(bioK()); }catch(e){} toast("انطفى القفل بالبصمة"); return render(); }
   if(!window.PublicKeyCredential||!navigator.credentials?.create) return toast("هذا التلفون ما يدعم البصمة داخل التطبيق");
   try{ if(!(await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())) return toast("ماكو بصمة أو Face ID مفعّلة بهذا التلفون");
     const c=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:"مجمع آرتو حكمت"},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:St.user?.email||"user",displayName:St.profile?.name||St.me?.name||"مستخدم"},pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],authenticatorSelection:{authenticatorAttachment:"platform",userVerification:"required",residentKey:"discouraged"},timeout:60000}});
-    localStorage.setItem("ahBio",b64u(c.rawId)); toast("✔ تفعّل القفل بالبصمة"); render(); }catch(e){ toast("ما تفعّل: "+(e.name||e.message)); } }
+    localStorage.setItem(bioK(),b64u(c.rawId)); toast("✔ تفعّل القفل بالبصمة"); render(); }catch(e){ toast("ما تفعّل: "+(e.name||e.message)); } }
 function bioLock(){ if(!bioId()||$("bioL")) return; if($("cin")) return setTimeout(bioLock,700); const d=document.createElement("div"); d.id="bioL"; d.style.cssText="position:fixed;inset:0;z-index:500;background:var(--pri);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:30px;text-align:center";
   d.innerHTML=`<img src="icon-192.png" alt="" style="width:96px;height:96px;border-radius:24px"><h2 style="margin:0">التطبيق مقفول 🔒</h2><button type="button" id="bioGo" style="font:inherit;font-weight:700;font-size:18px;padding:14px 28px;border-radius:14px;border:0;background:#fff;color:#132433">🔓 افتح بالبصمة / Face ID</button><button type="button" id="bioOut" style="font:inherit;background:none;border:0;color:#fff;text-decoration:underline">تسجيل خروج</button>`; document.body.appendChild(d);
   $("bioGo").onclick=async()=>{ try{ await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:"public-key",id:ub64(bioId())}],userVerification:"required",timeout:60000}}); d.remove(); }catch(e){ toast("ما انفتح، جرّب مرة ثانية"); } };
-  $("bioOut").onclick=()=>{ try{ localStorage.removeItem("ahBio"); }catch(e){} d.remove(); signOut(auth); }; }
+  $("bioOut").onclick=()=>{ try{ localStorage.removeItem(bioK()); }catch(e){} d.remove(); signOut(auth); }; }
 let bioHid=0; document.addEventListener("visibilitychange",()=>{ if(document.hidden) bioHid=Date.now(); else if(bioHid&&Date.now()-bioHid>3*60000&&St.user) bioLock(); });
 const acctXtra=staff=>`<p class="hint" style="text-align:center;margin:0 0 8px"><a href="privacy.html" target="_blank" rel="noopener">الخصوصية والشروط</a> · <a href="support.html" target="_blank" rel="noopener">الدعم</a> · <a href="delete-account.html" target="_blank" rel="noopener">حذف الحساب</a></p><div class="acts" style="margin:0 0 10px"><button class="btn sm sec" data-go="look">🎨 المظهر والثيمات</button><button class="btn sm sec" data-a="bioSetup">${bioId()?"🔓 شيل القفل بالبصمة":"🔒 قفل بالبصمة / Face ID"}</button>${staff&&!St.ro?`<button class="btn sm sec" data-a="sigOpen">✍️ توقيعي وختمي</button>`:""}${staff?"":`<button class="btn sm sec" data-a="walOpen" data-id="${esc(St.user?.uid||"")}">👛 محفظتي</button>`}</div>`;
 
@@ -2157,7 +2205,7 @@ VIEWS.followup = () => { const U=St.statUsers, R=St.all; if(!U) return `${top("�
 VIEWS.followup.after = () => { if(!St.statUsers) getDocs(collection(db,"users")).then(q=>{ St.statUsers=q.docs.map(d=>({id:d.id,...d.data()})).filter(u=>u.consent); render(); }).catch(()=>{ St.statUsers=[]; render(); }); };
 
 /* --- staff idle lock (security) --- */
-const LOCK={t:0,on:false}; async function sha(t){ const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join(""); }
+const LOCK={t:BOOT_ACT||Date.now(),on:false}; async function sha(t){ const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join(""); }
 function lockCheck(){ if(St.role==="patient"||St.role==="guest"||!St.user) return; let pin=null; try{ pin=localStorage.getItem("hcPin_"+St.user.uid); }catch(e){} if(!pin) return; if(Date.now()-LOCK.t>((+localStorage.getItem("hcLockMin"))||5)*60000) showLock(); }
 function showLock(){ if(LOCK.on) return; LOCK.on=true; let u=$("lockui"); if(!u){ u=document.createElement("div"); u.id="lockui"; document.body.appendChild(u); }
   u.innerHTML=`<div>${ICONS.lock}<h2>التطبيق مقفول</h2><p>اكتب الرمز السري حتى تكمل</p><input id="lockpin" type="password" inputmode="numeric" maxlength="6" autocomplete="off"><p id="lockerr" style="color:#ffb4a8;min-height:20px"></p><button class="btn" id="lockgo">فتح</button><button class="btn line" style="color:#fff;border-color:#fff" id="lockout">تسجيل خروج</button></div>`; u.classList.add("on");
@@ -2209,6 +2257,7 @@ VIEWS.account = () => { const p=St.profile||{}, staff=St.role!=="patient"; retur
   <button class="btn sec" data-a="bigMode">🔠 ${document.body.classList.contains("big")?"رجّع الخط العادي":"خط كبير وأزرار كبيرة (لكبار السن)"}</button>
   <div style="margin:10px 0 4px;font-weight:700">🌐 اللغة · Language · زمان</div>${langBar()}
   <button class="btn line" data-a="replay">▶ شاهد المقدمة</button>
+  <button class="btn line" data-a="accMenu">🔁 تبديل الحساب / إضافة حساب</button>
   <button class="btn line" data-a="logout">تسجيل الخروج</button>
   ${staff?"":`<button class="btn red" data-a="deleteAcc">حذف حسابي وكل معلوماتي</button>`}
   <p class="small">مجمع آرتو حكمت الطبي · صانع التطبيق: الدكتور محمد جاسم الشيخلي<br>هاتف: 07880001013 · mlak73939@gmail.com<br>الإصدار ${VERSION}</p></div>`; };
@@ -2648,6 +2697,9 @@ const A = {
     if(JSON.stringify(data).length>900000) return toast("صور الأطباء كبيرة، قلل عددها");
     try{ await setDoc(doc(db,"config","app"),data,{merge:true}); St.config=normCfg({...St.config,...data}); St.cfgDraft=null; render(); toast("انحفظت الإعدادات، وصارت تبين عند المرضى"); }catch(e){ toast("ما انحفظت: "+e.code); } }
 };
+const accMe=u=>accNote(u, St.role==="owner"?(St.ro?"منار · مشاهدة":"د. محمد جاسم الشيخلي"):St.role==="secretary"?((St.secName||"")+" · سكرتارية").replace(/^ · /,""):St.role==="employee"?(St.me?.name||u.email):(St.profile?.name||u.displayName||u.email||u.phoneNumber), St.role==="employee"?(St.empProf?.photo||u.photoURL):St.role==="patient"?(St.profile?.photo||u.photoURL):"");
+Object.assign(A,{ accMenu:()=>sheet(accMenuHtml()+`<button class="btn line" data-a="close">رجوع</button>`), accGo:d=>{ if(d.s===ACC_SLOT) return closeSheet(); accGo(d.s); }, accAdd:()=>accNew(),
+  accForget:async d=>{ if(!confirm("تشيل هذا الحساب من هذا الجهاز؟ راح يطلع منه، وتكدر ترجع تضيفه بأي وقت.")) return; await accForget(d.s); toast("انشال من الجهاز"); if(St.view==="login"&&(!$("sheet")||$("sheet").classList.contains("hide"))) render(); else A.accMenu(); }, pwEye:()=>pwEye() });
 document.addEventListener("click",e=>{
   const g=e.target.closest("[data-go]"); if(g){ e.preventDefault(); go(g.dataset.go); return; }
   const s=e.target.closest("[data-svc]"); if(s){ const ct=CLINIC_ONLY[s.dataset.svc]; if(ct) go("clinic",{target:ct}); else go("request",{id:s.dataset.svc}); return; }
