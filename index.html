@@ -444,6 +444,7 @@ function toast(t,ms=2800){ const el=$("toast"); el.textContent=(typeof trS==="fu
 function sheet(html){ $("sheetIn").innerHTML=html; $("sheet").classList.remove("hide"); }
 function closeSheet(){ $("sheet").classList.add("hide"); $("sheetIn").innerHTML=""; }
 $("sheet").addEventListener("click",e=>{ if(e.target.id==="sheet") closeSheet(); });
+const CLINIC_ONLY={beauty:"عيادة التجميل",dental:"عيادة الأسنان"}; // ما عدهن زيارة منزلية: حجز موعد أو دور بالعيادة بس
 const svcList = () => (St.config.services||DEFAULT_SERVICES).filter(s=>s.on!==false);
 const svcById = id => (St.config.services||DEFAULT_SERVICES).find(s=>s.id===id);
 const fmtTime = r => { const d=r.createdMs?new Date(r.createdMs):null; return d? d.toLocaleDateString("ar-IQ",{day:"numeric",month:"long"})+" – "+d.toLocaleTimeString("ar-IQ",{hour:"numeric",minute:"2-digit"}) : ""; };
@@ -774,13 +775,13 @@ VIEWS.home0 = () => { const p=St.profile||{}; return `${top("أهلاً "+esc((p
   ${queueCard()}
   <button class="hubbtn" data-go="shop" style="background:linear-gradient(135deg,#8a6a1f,#c9a24e)">${ICONS.box}<span>متجر المجمع والصيدلية<small>منتجات العناية والمستلزمات الطبية · الروشتات · توصيل للبيت ويه تتبع المندوب</small></span></button>
   <div class="disc"><button data-go="courses">${ICONS.grad}دورات وورش</button><button data-go="album">${ICONS.img}قبل وبعد</button><button data-go="jobs">${ICONS.brief}وظائف</button></div>
-  <div class="grid"><div class="svc hl" data-go="clinic" role="button" tabindex="0"><div class="ic">${ICONS.cal}</div><b>حجز موعد بالعيادة</b><small>احجز موعدك عند الطبيب أو القسم بالمجمع</small></div>${svcList().map(s=>`<div class="svc" data-svc="${esc(s.id)}" role="button" tabindex="0"><div class="ic">${ICONS[s.icon]||ICONS.other}</div><b>${esc(s.name)}</b><small>${esc(s.desc)}</small>${priceTag(s.price)}</div>`).join("")}</div>
+  <div class="grid"><div class="svc hl" data-go="clinic" role="button" tabindex="0"><div class="ic">${ICONS.cal}</div><b>حجز موعد بالعيادة</b><small>احجز موعدك عند الطبيب أو القسم بالمجمع</small></div>${svcList().map(s=>`<div class="svc" data-svc="${esc(s.id)}" role="button" tabindex="0"><div class="ic">${ICONS[s.icon]||ICONS.other}</div><b>${esc(CLINIC_ONLY[s.id]||s.name)}</b><small>${CLINIC_ONLY[s.id]?"حجز موعد أو رقم دور بالمجمع":esc(s.desc)}</small>${CLINIC_ONLY[s.id]?"":priceTag(s.price)}</div>`).join("")}</div>
   <div style="margin-top:14px">${socialBox()}</div>
   <p class="small">الأسعار تتحدد بعد ما يشوف الكادر حالة المريض، وراح نتواصل وياك قبل الزيارة.</p>
 </div>`; };
 
 /* ---------- request ---------- */
-VIEWS.request = () => { const s=svcById(St.arg.id)||DEFAULT_SERVICES[0], p=St.profile||{}; return `${top(esc(s.name),"طلب زيارة منزلية")}
+VIEWS.request = () => { if(CLINIC_ONLY[St.arg?.id]){ const ct=CLINIC_ONLY[St.arg.id]; setTimeout(()=>go("clinic",{target:ct}),0); return ""; } const s=svcById(St.arg.id)||DEFAULT_SERVICES[0], p=St.profile||{}; return `${top(esc(s.name),"طلب زيارة منزلية")}
 <div class="wrap"><form id="rf">
   ${s.female?`<div class="banner">هاي الخدمة يقدمها كادر نسائي.</div>`:s.pref?`<div class="card"><div style="font-weight:700;margin-bottom:8px">الكادر المفضّل</div>
     <div class="chips" data-grp="pref">${["لا يهم","ممرضة / كادر نسائي","ممرض / كادر رجالي"].map((x,i)=>`<button type="button" class="chip ${i?"":"on"}" data-v="${x}">${x}</button>`).join("")}</div></div>`:""}
@@ -849,7 +850,7 @@ VIEWS.sent = () => { const r=St.arg.r; return `${top("تم استلام طلبك
 /* ---------- clinic booking ---------- */
 VIEWS.clinic = () => { const p=St.profile||{}, targets=[...(St.config.doctors||[]).map(d=>d.name+(d.spec?" – "+d.spec:"")),...CLINIC_SECTIONS];
   return `${top("حجز موعد بالعيادة","بالمجمع، مو زيارة منزلية")}<div class="wrap">${leavesCard()}<form id="cf">
-  <div class="card"><label style="margin:0">عند منو تريد الموعد؟<select id="cTarget">${targets.map(t=>`<option>${esc(t)}</option>`).join("")}</select></label></div>
+  <div class="card"><label style="margin:0">عند منو تريد الموعد؟<select id="cTarget">${(()=>{ const kw=String(St.arg?.target||"").replace("عيادة ",""), L=[...targets]; if(kw&&!L.some(t=>t.includes(kw))) L.push(St.arg.target); const sel=kw?L.find(t=>t.includes(kw)):""; return L.map(t=>`<option ${t===sel?"selected":""}>${esc(t)}</option>`).join(""); })()}</select></label><p class="hint" style="margin:8px 0 0">التجميل والأسنان بالمجمع بس (ما عدهن زيارة منزلية). تريد رقم دور بدل موعد؟ <a href="#" data-go="queueP">🎫 اسحب رقم دور</a></p></div>
   <div class="card"><div style="font-weight:700;margin-bottom:8px">الموعد لمنو؟</div>
     <div class="chips" data-grp="who"><button type="button" class="chip on" data-v="me">إلي (${esc((p.name||"").split(" ")[0])})</button>${(St.family||[]).map((f,i)=>`<button type="button" class="chip" data-v="fam${i}">${esc(f.name.split(" ")[0])} (${esc(f.relation||"")})</button>`).join("")}<button type="button" class="chip" data-v="other">لشخص ثاني</button></div>
     <div id="otherBox" class="hide"><label>اسم المريض<input id="oName"></label>
@@ -2633,11 +2634,11 @@ const A = {
 };
 document.addEventListener("click",e=>{
   const g=e.target.closest("[data-go]"); if(g){ e.preventDefault(); go(g.dataset.go); return; }
-  const s=e.target.closest("[data-svc]"); if(s){ go("request",{id:s.dataset.svc}); return; }
+  const s=e.target.closest("[data-svc]"); if(s){ const ct=CLINIC_ONLY[s.dataset.svc]; if(ct) go("clinic",{target:ct}); else go("request",{id:s.dataset.svc}); return; }
   const f=e.target.closest("[data-filter]"); if(f){ St.filter=f.dataset.filter; render(); return; }
   const a=e.target.closest("[data-a]"); if(a&&A[a.dataset.a]){ e.preventDefault(); if(St.ro&&!RO_OK.includes(a.dataset.a)) return toast("حساب منار للمشاهدة فقط"); A[a.dataset.a](a.dataset); }
 });
-document.addEventListener("keydown",e=>{ if(e.key==="Enter"){ const s=e.target.closest?.("[data-svc]"); if(s) go("request",{id:s.dataset.svc}); } });
+document.addEventListener("keydown",e=>{ if(e.key==="Enter"){ const s=e.target.closest?.("[data-svc]"); if(s){ const ct=CLINIC_ONLY[s.dataset.svc]; if(ct) go("clinic",{target:ct}); else go("request",{id:s.dataset.svc}); } } });
 if("serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 <div id="instBar" class="ib-hide" role="dialog" aria-label="تثبيت التطبيق">
