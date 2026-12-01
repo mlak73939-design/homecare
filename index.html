@@ -627,7 +627,7 @@ onAuthStateChanged(auth, async u=>{
   St.unsub.forEach(f=>f()); St.unsub=[]; St.user=u; St.mine=[]; St.all=[]; St.hist=[]; St.asks=[]; stopRing();
   await introDone;
   if(!u){ St.role="guest"; St.profile=null; St.waAuto=null; accDrop(ACC_SLOT); go("login"); return; }
-  getDoc(doc(db,"waauto","cfg")).then(d=>{ St.waAuto=d.exists()?d.data():null; }).catch(()=>{ St.waAuto=null; });
+  labLoad(); getDoc(doc(db,"waauto","cfg")).then(d=>{ St.waAuto=d.exists()?d.data():null; }).catch(()=>{ St.waAuto=null; });
   St.unsub.push(onSnapshot(doc(db,"q_queue",today()), s=>{ St.queue=s.exists()?s.data():null; if(["home","queueP","queueStaff"].includes(St.view)) render(); }, ()=>{}));
   St.role=roleOf(u); St.ro=(u.email||"").toLowerCase()===VIEWER; document.body.classList.toggle("ro",St.ro);
   const kick=()=>{ signOut(auth); setTimeout(()=>toast("تم تسجيل خروج هذا الجهاز من قبل المالك",5000),400); };
@@ -842,6 +842,7 @@ VIEWS.request = () => { if(CLINIC_ONLY[St.arg?.id]){ const ct=CLINIC_ONLY[St.arg
     <div class="chips" data-grp="who"><button type="button" class="chip on" data-v="me">إلي (${esc((p.name||"").split(" ")[0])})</button>${(St.family||[]).map((f,i)=>`<button type="button" class="chip" data-v="fam${i}">${esc(f.name.split(" ")[0])} (${esc(f.relation||"")})</button>`).join("")}<button type="button" class="chip" data-v="other">لشخص ثاني</button></div>
     <div id="otherBox" class="hide"><label>اسم المريض<input id="oName"></label>
     <div class="row"><label>العمر<input id="oAge" inputmode="numeric"></label><label>الجنس<select id="oGender"><option>أنثى</option><option>ذكر</option></select></label></div></div></div>
+  ${s.id==="lab"?testPicker("tPick"):""}
   <div class="card"><div style="font-weight:700;margin-bottom:8px">الموعد</div>
     <div class="chips" data-grp="when"><button type="button" class="chip on" data-v="asap">بأقرب وقت</button><button type="button" class="chip" data-v="pick">أحدد موعد</button></div>
     <div id="pickBox" class="hide"><div class="row"><label>اليوم<input type="date" id="rDate" min="${today()}" value="${today()}"></label>
@@ -856,6 +857,7 @@ VIEWS.request = () => { if(CLINIC_ONLY[St.arg?.id]){ const ct=CLINIC_ONLY[St.arg
   <button type="button" class="btn line" data-go="home">إلغاء</button>
 </form></div>`; };
 VIEWS.request.after = () => {
+  if($("tPick")) testPickerLive("tPick");
   const p=St.profile||{}; let pos=p.lat?{lat:p.lat,lng:p.lng}:null;
   mountMap("map",pos,np=>pos=np);
   $("gps").onclick=()=>locate(np=>{ pos=np; const b=$("map"); if(b&&b._setPos) b._setPos(np,18); else mountMap("map",pos,x=>pos=x); });
@@ -871,7 +873,7 @@ VIEWS.request.after = () => {
     const code="AH-"+Math.random().toString(36).slice(2,7).toUpperCase();
     const r={code,uid:St.user.uid,email:St.user.email||"",service:s.id,dept:DEPTS[s.id]&&s.id!=="other"?s.id:"other",serviceName:s.name,staffPref:s.female?"كادر نسائي":(pick("pref")||"لا يهم"),
       forOther:who!=="me",patientName:pName,patientAge:pAge,patientGender:pGender,accountName:p.name,phone:p.phone,
-      when:when==="pick"?`${val("rDate")} – ${val("rPeriod")}`:"بأقرب وقت",date:when==="pick"?val("rDate"):"",period:when==="pick"?val("rPeriod"):"",landmark:val("rLand")||p.landmark,lat:pos.lat,lng:pos.lng,notes:val("rNotes"),
+      when:when==="pick"?`${val("rDate")} – ${val("rPeriod")}`:"بأقرب وقت",date:when==="pick"?val("rDate"):"",period:when==="pick"?val("rPeriod"):"",landmark:val("rLand")||p.landmark,lat:pos.lat,lng:pos.lng,notes:val("rNotes"),...testsObj("tPick"),
       status:"new",createdMs:Date.now(),createdAt:serverTimestamp()};
     $("rbtn").disabled=true;
     const ref=doc(collection(db,"requests"));
@@ -885,13 +887,33 @@ VIEWS.request.after = () => {
 };
 function waLink(r,to){ to=to||waNum();
   if(r.type==="clinic"){ const m=[`📅 حجز موعد بالعيادة`,`رقم الحجز: ${r.code}`,``,`عند: ${r.target}`,`المريض: ${r.patientName} – العمر ${r.patientAge} – ${r.patientGender}`, r.forOther?`صاحب الطلب: ${r.accountName}`:null,
-    `الهاتف: ${r.phone}`,`الموعد المفضّل: ${r.when}`, r.notes?`سبب الزيارة: ${r.notes}`:null].filter(x=>x!==null).join("\n"); return `https://wa.me/${to}?text=${encodeURIComponent(m)}`; }
+    `الهاتف: ${r.phone}`,`الموعد المفضّل: ${r.when}`, waTests(r), r.notes?`سبب الزيارة: ${r.notes}`:null].filter(x=>x!==null).join("\n"); return `https://wa.me/${to}?text=${encodeURIComponent(m)}`; }
   const msg=[`🩺 طلب خدمة منزلية جديد`,`رقم الطلب: ${r.code}`,``,`الخدمة: ${r.serviceName}`,`الكادر المفضّل: ${r.staffPref}`,
     `المريض: ${r.patientName} – العمر ${r.patientAge} – ${r.patientGender}`, r.forOther?`صاحب الطلب: ${r.accountName}`:null,
     `الهاتف: ${r.phone}`,`الموعد: ${r.when}`,`العنوان: ${r.landmark}`,`الموقع (Google): https://maps.google.com/?q=${r.lat},${r.lng}\nالموقع (Waze): https://waze.com/ul?ll=${r.lat},${r.lng}&navigate=yes`,
-    r.notes?`وصف الحالة: ${r.notes}`:null].filter(x=>x!==null).join("\n");
+    waTests(r), r.notes?`وصف الحالة: ${r.notes}`:null].filter(x=>x!==null).join("\n");
   return `https://wa.me/${to}?text=${encodeURIComponent(msg)}`;
 }
+/* 🧪 التحاليل اللي يختارها المريض — الأسعار يحددها المالك بتطبيق الإدارة ← 💲 الأسعار ← المختبر الطبي (تنسخ وحدها لـ pub_labtests/list) */
+let LABT=null;
+const labT=()=>LABT||[];
+function labLoad(force){ if(LABT&&!force) return Promise.resolve(LABT); return getDoc(doc(db,"pub_labtests","list")).then(d=>{ const it=d.exists()?d.data().items:null; LABT=Array.isArray(it)?it.filter(x=>x&&x.name):[]; return LABT; }).catch(()=>{ LABT=LABT||[]; return LABT; }); }
+const IQD=v=>(+v||0).toLocaleString("en-US")+" د.ع";
+const testsTot=T=>(T||[]).reduce((t,x)=>t+(+x.price||0),0);
+const labReq=r=>r.dept==="lab"||(r.tests||[]).length>0||/تحليل|تحاليل|مختبر/.test(String(r.serviceName||"")+String(r.target||""));
+const testsLine=(r,prices,staff)=>{ const T=r.tests||[]; if(!T.length) return ""; const tot=r.testsTotal!=null?+r.testsTotal:testsTot(T);
+  return `<p class="kv">🧪 التحاليل: <b>${T.map(x=>esc(x.name)+(prices&&+x.price?` <small>(${IQD(x.price)})</small>`:"")).join(" · ")}</b></p>${prices&&tot?`<p class="kv" style="font-size:16px">💰 ${staff?"المطلوب من المريض":"المبلغ"}: <b style="color:var(--pri)">${IQD(tot)}</b>${staff&&r.testsBy?` <small style="color:var(--mut)">(حدده: ${esc(r.testsBy)})</small>`:""}</p>`:""}`; };
+function testPicker(id,pre,hidden){ const L=labT(), sel=new Set((pre||[]).map(x=>x.name)), all=[...L,...(pre||[]).filter(x=>!L.some(y=>y.name===x.name))], sp=showPrices()||id==="tPickS";
+  return `<div class="card${hidden?" hide":""}" id="${id}"><div style="font-weight:700;margin-bottom:6px">🧪 ${id==="tPickS"?"التحاليل":"شنو التحاليل اللي تريدها؟"} <small style="font-weight:400;color:var(--mut)">${id==="tPickS"?"(اضغط حتى تضيف أو تشيل)":"(اختياري، وحدة أو أكثر)"}</small></div>${all.length>8?`<input data-tq placeholder="🔍 ابحث: TSH، Vit.D…" dir="auto" style="margin-bottom:8px">`:""}<div class="chips" data-tp>${all.map(t=>`<button type="button" class="chip ${sel.has(t.name)?"on":""}" data-nm="${esc(t.name)}" data-pr="${+t.price||0}">${esc(t.name)}${sp&&+t.price?` <small>${IQD(t.price)}</small>`:""}</button>`).join("")||`<span class="hint">قائمة التحاليل بعدها مو جاهزة. اكتب اللي تريده بالملاحظات.</span>`}</div><p class="hint" data-tsum style="margin:8px 0 0"></p></div>`; }
+function testPickerWire(id,staff,onCh){ const box=$(id); if(!box||box._w) return; box._w=1;
+  const sum=()=>{ const on=[...box.querySelectorAll("[data-tp] .chip.on")], t=on.reduce((a,b)=>a+(+b.dataset.pr||0),0), e=box.querySelector("[data-tsum]"); if(e) e.innerHTML=on.length?`اخترت ${on.length} ${on.length===1?"تحليل":"تحاليل"}${(staff||showPrices())&&t?` · المجموع: <b>${IQD(t)}</b>`:""}${staff?"":" · السعر النهائي يأكده الاستقبال"}`:""; if(onCh) onCh(t); };
+  box.addEventListener("click",e=>{ const b=e.target.closest("[data-tp] .chip"); if(!b) return; b.classList.toggle("on"); sum(); });
+  const q=box.querySelector("[data-tq]"); if(q) q.addEventListener("input",()=>{ const v=q.value.trim().toLowerCase(); box.querySelectorAll("[data-tp] .chip").forEach(b=>b.style.display=(!v||b.dataset.nm.toLowerCase().includes(v)||b.classList.contains("on"))?"":"none"); });
+  sum(); }
+const testsPicked=id=>[...($(id)?.querySelectorAll("[data-tp] .chip.on")||[])].map(b=>({name:b.dataset.nm,price:+b.dataset.pr||0}));
+const testsObj=id=>{ const T=testsPicked(id); return T.length?{tests:T,testsTotal:testsTot(T)}:{}; };
+function testPickerLive(id,hidden){ testPickerWire(id); if(LABT) return; labLoad().then(()=>{ const b=$(id); if(!b) return; const keep=testsPicked(id), hid=b.classList.contains("hide"); b.outerHTML=testPicker(id,keep,hid); testPickerWire(id); }); }
+const waTests=r=>(r.tests||[]).length?`التحاليل المطلوبة: ${r.tests.map(x=>x.name).join("، ")}${testsTot(r.tests)?` (المجموع ${IQD(r.testsTotal!=null?r.testsTotal:testsTot(r.tests))})`:""}`:null;
 /* 📲 إرسال الطلب تلقائياً لواتساب المجمع (إذا الإدارة مفعّلته) */
 const waAutoMode=()=>{ const a=St.waAuto||{}; if(a.mode==="free"&&Object.values(a.keys||{}).some(Boolean)) return "free"; if(a.mode==="server") return "server"; return ""; };
 function waAutoSend(text){ const m=waAutoMode(); if(!m) return false; if(m==="free"){ const K=St.waAuto.keys||{}, L=[["sec",clinicTel()]]; if(ownerWa()) L.push(["own",ownerTel()]);
@@ -912,6 +934,7 @@ VIEWS.sent = () => { const r=St.arg.r; return `${top("تم استلام طلبك
 VIEWS.clinic = () => { const p=St.profile||{}, targets=[...(St.config.doctors||[]).map(d=>d.name+(d.spec?" – "+d.spec:"")),...CLINIC_SECTIONS];
   return `${top("حجز موعد بالعيادة","بالمجمع، مو زيارة منزلية")}<div class="wrap">${leavesCard()}<form id="cf">
   <div class="card"><label style="margin:0">عند منو تريد الموعد؟<select id="cTarget">${(()=>{ const kw=String(St.arg?.target||"").replace("عيادة ",""), L=[...targets]; if(kw&&!L.some(t=>t.includes(kw))) L.push(St.arg.target); const sel=kw?L.find(t=>t.includes(kw)):""; return L.map(t=>`<option ${t===sel?"selected":""}>${esc(t)}</option>`).join(""); })()}</select></label><p class="hint" style="margin:8px 0 0">التجميل والأسنان بالمجمع بس (ما عدهن زيارة منزلية). تريد رقم دور بدل موعد؟ <a href="#" data-go="queueP">🎫 اسحب رقم دور</a></p></div>
+  ${testPicker("tPickC",null,true)}
   <div class="card"><div style="font-weight:700;margin-bottom:8px">الموعد لمنو؟</div>
     <div class="chips" data-grp="who"><button type="button" class="chip on" data-v="me">إلي (${esc((p.name||"").split(" ")[0])})</button>${(St.family||[]).map((f,i)=>`<button type="button" class="chip" data-v="fam${i}">${esc(f.name.split(" ")[0])} (${esc(f.relation||"")})</button>`).join("")}<button type="button" class="chip" data-v="other">لشخص ثاني</button></div>
     <div id="otherBox" class="hide"><label>اسم المريض<input id="oName"></label>
@@ -924,6 +947,7 @@ VIEWS.clinic = () => { const p=St.profile||{}, targets=[...(St.config.doctors||[
   <button class="btn" type="submit" id="cbtn">تأكيد الحجز</button><button type="button" class="btn line" data-go="home">إلغاء</button>
 </form></div>`; };
 VIEWS.clinic.after = () => {
+  { const tg=()=>$("tPickC")?.classList.toggle("hide",clinicDept(val("cTarget"))!=="lab"); testPickerLive("tPickC"); tg(); $("cTarget")?.addEventListener("change",()=>setTimeout(tg,0)); }
   const p=St.profile||{}; St.slotPick=""; if(SLOT().on){ $("cPeriod").closest("label").style.display="none"; const up=()=>slotBox("slotBox",val("cDate"),val("cTarget"),St.slotPick); up(); $("cDate").addEventListener("change",up); $("cTarget").addEventListener("change",up); }
   document.querySelectorAll(".chips[data-grp]").forEach(g=>g.addEventListener("click",e=>{ const b=e.target.closest(".chip"); if(!b) return; g.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===b)); $("otherBox").classList.toggle("hide",b.dataset.v!=="other"); }));
   $("cf").onsubmit=async e=>{ e.preventDefault(); const err=$("cerr"); err.textContent="";
@@ -933,7 +957,7 @@ VIEWS.clinic.after = () => {
     const code="AH-"+Math.random().toString(36).slice(2,7).toUpperCase(), target=val("cTarget");
     const r={type:"clinic",code,uid:St.user.uid,email:St.user.email||"",service:"clinic",dept:clinicDept(target),serviceName:"موعد بالعيادة – "+target,target,staffPref:"",
       forOther:who!=="me",patientName:pName,patientAge:pAge,patientGender:pGender,accountName:p.name,phone:p.phone,
-      when:`${val("cDate")} – ${sl||val("cPeriod")}`,date:val("cDate"),period:sl?periodOf(sl):val("cPeriod"),time:sl,src:p.src||"",landmark:p.landmark||"",notes:val("cNotes"),waitlist:!!$("cWait")?.checked,status:"new",createdMs:Date.now(),createdAt:serverTimestamp()};
+      when:`${val("cDate")} – ${sl||val("cPeriod")}`,date:val("cDate"),period:sl?periodOf(sl):val("cPeriod"),time:sl,src:p.src||"",landmark:p.landmark||"",notes:val("cNotes"),...(clinicDept(target)==="lab"?testsObj("tPickC"):{}),waitlist:!!$("cWait")?.checked,status:"new",createdMs:Date.now(),createdAt:serverTimestamp()};
     $("cbtn").disabled=true; const save=setDoc(doc(collection(db,"requests")),r);
     try{ await Promise.race([save,new Promise(res=>setTimeout(res,6000))]); }catch(x){ $("cbtn").disabled=false; return err.textContent="ما انحفظ الحجز: "+x.code; }
     save.catch(x=>toast("الحجز ما انحفظ بالسحابة: "+x.code,5000)); if(sl) slotTake(r.date,target,sl);
@@ -1741,7 +1765,7 @@ VIEWS.deptReqs = () => { const L=St.deptReqs||[], t0=new Date(today()).getTime()
   <div class="filters">${[["open","المفتوحة"],["new","الجديدة"],["done","المكتملة"],["all","الكل"]].map(([k,n])=>`<button class="chip ${f===k?"on":""}" data-a="deptF" data-k="${k}">${n}</button>`).join("")}</div>
   ${F.map(r=>`<div class="req"><div class="h"><b>${esc(r.serviceName)}</b><span class="st ${esc(r.status)}">${STATUS[r.status]||""}</span></div>
     <p class="kv">المريض: <b>${esc(r.patientName)}</b> – ${esc(r.patientAge||"")} سنة · ${esc(r.patientGender||"")}</p><p class="kv">الموعد: <b>${esc(r.when||"")}</b></p>
-    ${r.type!=="clinic"?`<p class="kv">العنوان: <b>${esc(r.landmark||"")}</b></p>`:""}${r.notes?`<p class="kv">المطلوب: <b>${esc(r.notes)}</b></p>`:""}
+    ${r.type!=="clinic"?`<p class="kv">العنوان: <b>${esc(r.landmark||"")}</b></p>`:""}${r.notes?`<p class="kv">المطلوب: <b>${esc(r.notes)}</b></p>`:""}${testsLine(r,false,false)}
     ${r.nurseName?`<p class="kv">مستلمه: <b>${esc(r.nurseName)}</b></p>`:""}
     <div class="acts"><a class="btn sm" href="tel:${esc(r.phone)}">اتصال</a><a class="btn sm wa" href="${esc(waTo(r.phone))}" target="_blank" rel="noopener">${ICONS.wa} واتساب</a>
     ${r.lat?`<button type="button" class="btn sm sec" data-a="mapPick" data-lat="${+r.lat}" data-lng="${+r.lng}">${ICONS.pin} الموقع</button>`:""}
@@ -2237,7 +2261,7 @@ function tvMode(){ const w=document.documentElement; let u=$("tvui"); if(!u){ u=
 
 /* ---------- my requests ---------- */
 VIEWS.mine = () => `${top("طلباتي")}<div class="wrap">${St.mine.length? St.mine.map(r=>`<div class="req"><div class="h"><b>${esc(r.serviceName)}</b><span class="st ${esc(r.status)}">${STATUS[r.status]||""}</span></div>
-  ${cdown(r)}${sampleBar(r)}<p class="kv">رقم الطلب: <b dir="ltr">${esc(r.code)}</b></p><p class="kv">المريض: <b>${esc(r.patientName)}</b></p><p class="kv">الموعد: <b>${esc(r.when)}</b></p><p class="kv">${esc(fmtTime(r))}</p>
+  ${cdown(r)}${sampleBar(r)}<p class="kv">رقم الطلب: <b dir="ltr">${esc(r.code)}</b></p><p class="kv">المريض: <b>${esc(r.patientName)}</b></p><p class="kv">الموعد: <b>${esc(r.when)}</b></p>${testsLine(r,showPrices(),false)}<p class="kv">${esc(fmtTime(r))}</p>
   ${r.visitNote?`<div class="card" style="background:var(--pri2);margin:8px 0"><b>📝 تقرير الزيارة${r.nurseName?` – ${esc(r.nurseName)}`:""}</b><p class="kv" style="white-space:pre-wrap">${esc(r.visitNote)}</p></div>`:""}
   ${r.tracking&&r.status!=="done"&&r.status!=="cancelled"?`<div class="acts"><button class="btn sm wa" data-a="openTrack" data-id="${esc(r.id)}">📍 تابع وصول الكادر على الخريطة</button></div>`:""}
   ${r.date&&["new","contacted"].includes(r.status)?`<div class="acts"><button class="btn sm sec" data-a="reqCal" data-id="${esc(r.id)}">${ICONS.cal} أضف الموعد للتقويم</button></div>`:""}
@@ -2285,9 +2309,9 @@ VIEWS.staff = () => { const rated=St.all.filter(r=>r.rating), avg=rated.length?(
     <p class="kv">المريض: <b>${esc(r.patientName)}</b> – ${esc(r.patientAge)} سنة – ${esc(r.patientGender)}</p>
     ${r.forOther?`<p class="kv">صاحب الطلب: <b>${esc(r.accountName)}</b></p>`:""}
     <p class="kv">الهاتف: <b dir="ltr">${esc(r.phone)}</b></p><p class="kv">الكادر: <b>${esc(r.staffPref)}</b> · الموعد: <b>${esc(r.when)}</b></p>
-    ${r.type==="clinic"?"":`<p class="kv">العنوان: <b>${esc(r.landmark)}</b></p>`}${r.notes?`<p class="kv">الملاحظات: <b>${esc(r.notes)}</b></p>`:""}
+    ${r.type==="clinic"?"":`<p class="kv">العنوان: <b>${esc(r.landmark)}</b></p>`}${r.notes?`<p class="kv">الملاحظات: <b>${esc(r.notes)}</b></p>`:""}${testsLine(r,true,true)}
     ${r.rating?`<p class="kv">التقييم: ${stars(r.rating)} ${r.ratingNote?esc(r.ratingNote):""}</p>`:""}
-    <div class="acts"><a class="btn sm" href="tel:${esc(r.phone)}">اتصال</a><button type="button" class="btn sm sec" data-a="prtReq" data-id="${esc(r.id)}">🖨️ وصل</button>
+    <div class="acts"><a class="btn sm" href="tel:${esc(r.phone)}">اتصال</a><button type="button" class="btn sm sec" data-a="prtReq" data-id="${esc(r.id)}">🖨️ وصل</button>${!St.ro&&labReq(r)?`<button type="button" class="btn sm" data-a="testsEdit" data-id="${esc(r.id)}">🧪 التحاليل والمبلغ</button>`:""}
       <a class="btn sm wa" href="https://wa.me/964${esc(String(r.phone||"").replace(/^0/,""))}" target="_blank" rel="noopener">${ICONS.wa} واتساب</a>${St.ro?"":`<a class="btn sm wa" style="background:#075e54" href="${esc(waGroup(r,false))}" target="_blank" rel="noopener">${ICONS.wa} للجروب</a>`}
       ${["new","contacted"].includes(r.status)?`<a class="btn sm sec" href="${esc(remindLink(r))}" target="_blank" rel="noopener">⏰ تذكير بالموعد</a>`:""}
       ${r.lat?`<button type="button" class="btn sm sec" data-a="mapPick" data-lat="${+r.lat}" data-lng="${+r.lng}">${ICONS.pin} الموقع</button>`:""}
@@ -2522,7 +2546,7 @@ const A = {
   delInbox:async d=>{ if(!confirm("تحذفه؟")) return; try{ await deleteDoc(doc(db,d.k,d.id)); St.inbox.L=St.inbox.L.filter(x=>x.id!==d.id); render(); }catch(e){ toast("ما انحذف: "+e.code); } },
   setClinicLoc:()=>{ if(!navigator.geolocation) return; toast("ديحدد الموقع…",6000); navigator.geolocation.getCurrentPosition(p=>setDoc(doc(db,"config","app"),{clinicLat:p.coords.latitude,clinicLng:p.coords.longitude},{merge:true}).then(()=>toast("انحفظ موقع المجمع ✔")).catch(e=>toast("ما انحفظ: "+e.code)),
     ()=>toast("لازم تسمح بالموقع"),{enableHighAccuracy:true,timeout:20000,maximumAge:0}); },
-  prtReq:d=>{ const r=(St.all||[]).find(x=>x.id===d.id); if(!r) return; printPreview({title:r.type==="clinic"?"وصل حجز موعد":"وصل طلب زيارة منزلية",no:r.code,rows:[["الخدمة",r.serviceName],["المريض",r.patientName],["العمر",r.patientAge?r.patientAge+" سنة":""],["الهاتف",r.phone],["الموعد",r.when],["العنوان",r.type==="clinic"?"":r.landmark],["الكادر",r.nurseName||""],["الحالة",STATUS[r.status]||""]],note:"احتفظ بهذا الوصل لحين الزيارة"}); },
+  prtReq:d=>{ const r=(St.all||[]).find(x=>x.id===d.id); if(!r) return; printPreview({title:r.type==="clinic"?"وصل حجز موعد":"وصل طلب زيارة منزلية",no:r.code,rows:[["الخدمة",r.serviceName],["المريض",r.patientName],["العمر",r.patientAge?r.patientAge+" سنة":""],["الهاتف",r.phone],["الموعد",r.when],["العنوان",r.type==="clinic"?"":r.landmark],...((r.tests||[]).length?[["التحاليل",r.tests.map(x=>x.name).join("، ")],["المبلغ",IQD(r.testsTotal!=null?r.testsTotal:testsTot(r.tests))]]:[]),["الكادر",r.nurseName||""],["الحالة",STATUS[r.status]||""]],note:"احتفظ بهذا الوصل لحين الزيارة"}); },
   prtTicket:d=>printPreview({title:"تذكرة دور",big:String(d.n||""),rows:[["العيادة",d.s]],note:"تابع دورك من تطبيق المجمع ← الدور بالعيادات"}),
   prtRec:async d=>{ const r=recFind(d.id); if(!r) return; const debt=(+r.amount||0)-(+r.paid||0), T=REC_TYPES[r.type]||REC_TYPES.report; let svg="";
     try{ await loadJs("https://unpkg.com/qrcode-generator@1.4.4/qrcode.js"); const q=qrcode(0,"M"); q.addData("AHR:"+r.id); q.make(); svg=q.createSvgTag({cellSize:3,margin:1,scalable:true}); }catch(e){}
@@ -2713,6 +2737,11 @@ const A = {
     try{ await setDoc(doc(db,"config","app"),data,{merge:true}); St.config=normCfg({...St.config,...data}); St.cfgDraft=null; render(); toast("انحفظت الإعدادات، وصارت تبين عند المرضى"); }catch(e){ toast("ما انحفظت: "+e.code); } }
 };
 const accMe=u=>accNote(u, St.role==="owner"?(St.ro?"منار · مشاهدة":"د. محمد جاسم الشيخلي"):St.role==="secretary"?((St.secName||"")+" · سكرتارية").replace(/^ · /,""):St.role==="employee"?(St.me?.name||u.email):(St.profile?.name||u.displayName||u.email||u.phoneNumber), St.role==="employee"?(St.empProf?.photo||u.photoURL):St.role==="patient"?(St.profile?.photo||u.photoURL):"");
+Object.assign(A,{ testsEdit:async d=>{ const r=(St.all||[]).find(x=>x.id===d.id); if(!r||St.ro) return; await labLoad(true);
+    sheet(`<h2>🧪 التحاليل والمبلغ</h2><p class="kv">${esc(r.patientName||"")} · <span dir="ltr">${esc(r.code||"")}</span></p>${testPicker("tPickS",r.tests||[])}<div class="card"><label style="margin:0">💰 المبلغ اللي تاخذه من المريض (د.ع)<input id="tTot" inputmode="numeric" dir="ltr" value="${r.testsTotal!=null?+r.testsTotal:testsTot(r.tests)}"></label><p class="hint" style="margin:6px 0 0">ينحسب وحده من أسعار التحاليل، وتكدر تعدّله (خصم مثلاً).</p></div><button class="btn" data-a="testsSave" data-id="${esc(r.id)}">حفظ</button><button class="btn line" data-a="close">رجوع</button>`);
+    testPickerWire("tPickS",true,t=>{ const i=$("tTot"); if(i&&i._init) i.value=t; if(i) i._init=1; }); },
+  testsSave:async d=>{ if(St.ro) return; const T=testsPicked("tPickS"), tot=+digits($("tTot")?.value||"")||0;
+    try{ await updateDoc(doc(db,"requests",d.id),{tests:T,testsTotal:tot,testsBy:St.role==="owner"?"المالك":((St.secName||"")+" · السكرتارية").replace(/^ · /,""),testsMs:Date.now()}); closeSheet(); toast("انحفظ ✔ المطلوب من المريض "+IQD(tot),4000); }catch(e){ toast("ما انحفظ: "+e.code); } } });
 Object.assign(A,{ accMenu:()=>sheet(accMenuHtml()+`<button class="btn line" data-a="close">رجوع</button>`), accGo:d=>{ if(d.s===ACC_SLOT) return closeSheet(); accGo(d.s); }, accAdd:()=>accNew(),
   accForget:async d=>{ if(!confirm("تشيل هذا الحساب من هذا الجهاز؟ راح يطلع منه، وتكدر ترجع تضيفه بأي وقت.")) return; await accForget(d.s); toast("انشال من الجهاز"); if(St.view==="login"&&(!$("sheet")||$("sheet").classList.contains("hide"))) render(); else A.accMenu(); }, pwEye:()=>pwEye() });
 document.addEventListener("click",e=>{
