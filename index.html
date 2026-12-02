@@ -898,10 +898,21 @@ function waLink(r,to){ to=to||waNum();
     waTests(r), r.notes?`وصف الحالة: ${r.notes}`:null].filter(x=>x!==null).join("\n");
   return `https://wa.me/${to}?text=${encodeURIComponent(msg)}`;
 }
+/* 💵 كل المبالغ بالألف: الرقم الصغير (أقل من 1000) ينفهم ألف — 15 = 15,000 · 369 = 369,000 · 2.5 = 2,500 */
+const k1000=v=>{ const n=+v||0; return n>0&&n<1000?Math.round(n*1000):n; };
+const MONEY_RX=/د\.ع|دينار|المبلغ|السعر|سعر|المدفوع|المسدد|راتب|سلفة|الدين|كلفة|مكافأة/, NOT_MONEY_RX=/%|نسبة|عدد|كمية|الكمية|العمر|نقاط|رقم|كود|يوم|ساعة|دقيقة|كم وحدة/, NOT_MONEY_IDS=["rVal","cp_value","tTot0"];
+function isMoneyInp(el){ if(!el||el.tagName!=="INPUT"||/^(date|time|checkbox|radio|file|email|tel)$/.test(el.type)||el.dataset.iqd==="0"||NOT_MONEY_IDS.includes(el.id)) return false; if(el.dataset.iqd==="1") return true;
+  const lab=el.closest("label"), t=((lab?lab.textContent:"")+" "+(el.placeholder||"")).replace(/\(د\.ع\)/g," د.ع "); return MONEY_RX.test(t)&&!NOT_MONEY_RX.test(t); }
+let K1000_TIP=false;
+document.addEventListener("focusout",e=>{ const el=e.target; if(!isMoneyInp(el)) return; const raw=String(el.value||"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[,،\s]/g,"");
+  if(!/^\d+(\.\d+)?$/.test(raw)) return; const n=parseFloat(raw); if(!(n>0&&n<1000)) return; el.value=String(Math.round(n*1000)); el.dispatchEvent(new Event("input",{bubbles:true}));
+  if(!K1000_TIP){ K1000_TIP=true; toast(`💵 ${raw} صارت ${Math.round(n*1000).toLocaleString("en-US")} (الأرقام تنكتب بالألف)`,3500); } },true);
 /* 🧪 التحاليل اللي يختارها المريض — الأسعار يحددها المالك بتطبيق الإدارة ← 💲 الأسعار ← المختبر الطبي (تنسخ وحدها لـ pub_labtests/list) */
 let LABT=null;
 const labT=()=>LABT||[];
-function labLoad(force){ if(LABT&&!force) return Promise.resolve(LABT); return getDoc(doc(db,"pub_labtests","list")).then(d=>{ const it=d.exists()?d.data().items:null; LABT=Array.isArray(it)?it.filter(x=>x&&x.name):[]; return LABT; }).catch(()=>{ LABT=LABT||[]; return LABT; }); }
+let PUBFEES={};
+function labLoad(force){ if(LABT&&!force) return Promise.resolve(LABT); return getDoc(doc(db,"pub_labtests","list")).then(d=>{ const it=d.exists()?d.data().items:null; LABT=Array.isArray(it)?it.filter(x=>x&&x.name):[]; PUBFEES=(d.exists()&&d.data().fees)||{}; return LABT; }).catch(()=>{ LABT=LABT||[]; return LABT; }); }
+const feeFor=t=>{ const s=String(t||""); for(const [k,v] of Object.entries(PUBFEES||{})) if(k&&s.includes(k)&&+v) return +v; return 0; };
 const IQD=v=>(+v||0).toLocaleString("en-US")+" د.ع";
 const testsTot=T=>(T||[]).reduce((t,x)=>t+(+x.price||0),0);
 const labReq=r=>r.dept==="lab"||(r.tests||[]).length>0||/تحليل|تحاليل|مختبر/.test(String(r.serviceName||"")+String(r.target||""));
@@ -1001,7 +1012,7 @@ VIEWS.sent = () => { const r=St.arg.r; return `${top("تم استلام طلبك
 /* ---------- clinic booking ---------- */
 VIEWS.clinic = () => { const p=St.profile||{}, targets=[...(St.config.doctors||[]).map(d=>d.name+(d.spec?" – "+d.spec:"")),...CLINIC_SECTIONS];
   return `${top("حجز موعد بالعيادة","بالمجمع، مو زيارة منزلية")}<div class="wrap">${leavesCard()}<form id="cf">
-  <div class="card"><label style="margin:0">عند منو تريد الموعد؟<select id="cTarget">${(()=>{ const kw=String(St.arg?.target||"").replace("عيادة ",""), L=[...targets]; if(kw&&!L.some(t=>t.includes(kw))) L.push(St.arg.target); const sel=kw?L.find(t=>t.includes(kw)):""; return L.map(t=>`<option ${t===sel?"selected":""}>${esc(t)}</option>`).join(""); })()}</select></label><p class="hint" style="margin:8px 0 0">التجميل والأسنان بالمجمع بس (ما عدهن زيارة منزلية). تريد رقم دور بدل موعد؟ <a href="#" data-go="queueP">🎫 اسحب رقم دور</a></p></div>
+  <div class="card"><label style="margin:0">عند منو تريد الموعد؟<select id="cTarget">${(()=>{ const kw=String(St.arg?.target||"").replace("عيادة ",""), L=[...targets]; if(kw&&!L.some(t=>t.includes(kw))) L.push(St.arg.target); const sel=kw?L.find(t=>t.includes(kw)):""; return L.map(t=>`<option ${t===sel?"selected":""}>${esc(t)}</option>`).join(""); })()}</select></label><p class="hint" id="cFee" style="margin:8px 0 0;font-weight:700"></p><p class="hint" style="margin:8px 0 0">التجميل والأسنان بالمجمع بس (ما عدهن زيارة منزلية). تريد رقم دور بدل موعد؟ <a href="#" data-go="queueP">🎫 اسحب رقم دور</a></p></div>
   ${testPicker("tPickC",null,true)}
   <div class="card"><div style="font-weight:700;margin-bottom:8px">الموعد لمنو؟</div>
     <div class="chips" data-grp="who"><button type="button" class="chip on" data-v="me">إلي (${esc((p.name||"").split(" ")[0])})</button>${(St.family||[]).map((f,i)=>`<button type="button" class="chip" data-v="fam${i}">${esc(f.name.split(" ")[0])} (${esc(f.relation||"")})</button>`).join("")}<button type="button" class="chip" data-v="other">لشخص ثاني</button></div>
@@ -1015,6 +1026,7 @@ VIEWS.clinic = () => { const p=St.profile||{}, targets=[...(St.config.doctors||[
   <button class="btn" type="submit" id="cbtn">تأكيد الحجز</button><button type="button" class="btn line" data-go="home">إلغاء</button>
 </form></div>`; };
 VIEWS.clinic.after = () => {
+  { const fe=()=>{ const f=feeFor(val("cTarget")), e=$("cFee"); if(e) e.textContent=showPrices()&&f?"💰 الكشفية: "+IQD(f):""; }; fe(); $("cTarget")?.addEventListener("change",fe); labLoad().then(fe); }
   { const tg=()=>$("tPickC")?.classList.toggle("hide",clinicDept(val("cTarget"))!=="lab"); testPickerLive("tPickC"); tg(); $("cTarget")?.addEventListener("change",()=>setTimeout(tg,0)); }
   const p=St.profile||{}; St.slotPick=""; if(SLOT().on){ $("cPeriod").closest("label").style.display="none"; const up=()=>slotBox("slotBox",val("cDate"),val("cTarget"),St.slotPick); up(); $("cDate").addEventListener("change",up); $("cTarget").addEventListener("change",up); }
   document.querySelectorAll(".chips[data-grp]").forEach(g=>g.addEventListener("click",e=>{ const b=e.target.closest(".chip"); if(!b) return; g.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===b)); $("otherBox").classList.toggle("hide",b.dataset.v!=="other"); }));
@@ -2105,14 +2117,14 @@ VIEWS.cart.after = () => { if(!St.products) return loadProducts(); const f=$("co
   if(await sendAsk("shop",{title:items.map(x=>`${x.name} ×${x.qty}`).join("، ").slice(0,120),items,text:items.map(x=>`• ${x.name} × ${x.qty}`).join("\n")+(val("coN")?"\nملاحظة: "+val("coN"):""),address:val("coA"),when:val("coW")},e.submitter)){ setCart({}); go("shop",null,true); } }; };
 VIEWS.shopEdit = () => { const P=St.products, D=St.prodDraft||(St.prodDraft={}); return `${top("منتجات المتجر","تطلع للمرضى بقسم «متجر المجمع»")}<div class="wrap">
   <form id="pef" class="card"><b>${D.id?"تعديل منتج":"إضافة منتج"}</b><div class="row" style="margin-top:8px"><label>الاسم<input id="peN" value="${esc(D.name||"")}"></label><label>القسم<input id="peC" list="peCL" value="${esc(D.cat||"")}" placeholder="مثال: عناية بالبشرة"><datalist id="peCL">${[...new Set([...(P||[]).map(x=>x.cat),"عناية بالبشرة","مستلزمات طبية","أجهزة قياس","فيتامينات ومكملات","أم وطفل"].filter(Boolean))].map(c=>`<option>${esc(c)}</option>`).join("")}</datalist></label></div>
-    <div class="row"><label>السعر بالدينار (اختياري)<input id="peP" inputmode="numeric" dir="ltr" value="${esc(D.price||"")}" placeholder="مثال: 15000"></label><label>السعر قبل الخصم (اختياري)<input id="peO2" inputmode="numeric" dir="ltr" value="${esc(D.oldPrice||"")}"></label></div>
+    <div class="row"><label>السعر (اختياري، بالألف: 15 = 15,000)<input id="peP" inputmode="numeric" dir="ltr" value="${esc(D.price||"")}" placeholder="مثال: 15000"></label><label>السعر قبل الخصم (اختياري)<input id="peO2" inputmode="numeric" dir="ltr" value="${esc(D.oldPrice||"")}"></label></div>
     ${St.config.showPrices?"":`<p class="hint">الأسعار حالياً مخفية عن المرضى. تشغّلها من الإعدادات ← 💰 الأسعار.</p>`}
     <label>وصف مختصر<textarea id="peD" rows="2">${esc(D.desc||"")}</textarea></label><label>صورة المنتج<input id="peF" type="file" accept="image/*"></label>${D.photo?`<img src="${D.photo}" style="width:120px;border-radius:12px">`:""}
     <label class="check"><input type="checkbox" id="peO" ${D.on===false?"":"checked"}><span>متوفر ويطلع للمرضى</span></label><div class="err" id="peerr"></div>
     <button class="btn" type="submit">${D.id?"حفظ التعديل":"إضافة"}</button>${D.id?`<button type="button" class="btn line" data-a="peNew">منتج جديد بدل التعديل</button>`:""}</form>
   ${P?P.map(x=>`<div class="rec" style="display:flex;gap:12px;align-items:center;${x.on===false?"opacity:.5":""}">${x.photo?`<img src="${x.photo}" style="width:64px;height:64px;object-fit:cover;border-radius:12px">`:"🛍️"}<div style="flex:1"><b>${esc(x.name)}</b><small style="display:block;color:var(--mut)">${esc(x.cat||"")}${x.price?` · ${(+x.price).toLocaleString("en-US")} د.ع`:" · بدون سعر"}${x.on===false?" · مخفي":""}</small></div><button class="btn sm sec" data-a="peEdit" data-id="${esc(x.id)}">تعديل</button><button class="btn sm red" data-a="peDel" data-id="${esc(x.id)}">حذف</button></div>`).join(""):`<div class="empty">ديحمّل…</div>`}
   <button class="btn line" data-go="more">رجوع</button></div>`; };
-VIEWS.shopEdit.after = () => { if(!St.products) return loadProducts(); const D=St.prodDraft, keep=()=>{ D.name=val("peN"); D.cat=val("peC"); D.desc=val("peD"); D.on=$("peO").checked; D.price=+digits(val("peP"))||""; D.oldPrice=+digits(val("peO2"))||""; };
+VIEWS.shopEdit.after = () => { if(!St.products) return loadProducts(); const D=St.prodDraft, keep=()=>{ D.name=val("peN"); D.cat=val("peC"); D.desc=val("peD"); D.on=$("peO").checked; D.price=k1000(+digits(val("peP")))||""; D.oldPrice=k1000(+digits(val("peO2")))||""; };
   $("peF").onchange=()=>shrinkImg($("peF").files[0],700,180000).then(x=>{ keep(); D.photo=x; render(); }).catch(()=>$("peerr").textContent="ما كدرت أقرأ الصورة");
   $("pef").onsubmit=async e=>{ e.preventDefault(); keep(); if(D.name.length<2) return $("peerr").textContent="اكتب اسم المنتج";
     const data={name:D.name,cat:D.cat,desc:D.desc,on:D.on,photo:D.photo||"",price:D.price||"",oldPrice:D.oldPrice||"",ms:D.ms||Date.now()};
@@ -2378,7 +2390,7 @@ VIEWS.staff = () => { const rated=St.all.filter(r=>r.rating), avg=rated.length?(
     <p class="kv">المريض: <b>${esc(r.patientName)}</b> – ${esc(r.patientAge)} سنة – ${esc(r.patientGender)}</p>
     ${r.forOther?`<p class="kv">صاحب الطلب: <b>${esc(r.accountName)}</b></p>`:""}
     <p class="kv">الهاتف: <b dir="ltr">${esc(r.phone)}</b></p><p class="kv">الكادر: <b>${esc(r.staffPref)}</b> · الموعد: <b>${esc(r.when)}</b></p>
-    ${r.type==="clinic"?"":`<p class="kv">العنوان: <b>${esc(r.landmark)}</b></p>`}${r.notes?`<p class="kv">الملاحظات: <b>${esc(r.notes)}</b></p>`:""}${testsLine(r,true,true)}
+    ${r.type==="clinic"?"":`<p class="kv">العنوان: <b>${esc(r.landmark)}</b></p>`}${r.notes?`<p class="kv">الملاحظات: <b>${esc(r.notes)}</b></p>`:""}${testsLine(r,true,true)}${r.type==="clinic"&&!(r.tests||[]).length&&feeFor(r.target)?`<p class="kv" style="font-size:16px">💰 الكشفية: <b style="color:var(--pri)">${IQD(feeFor(r.target))}</b></p>`:""}
     ${r.rating?`<p class="kv">التقييم: ${stars(r.rating)} ${r.ratingNote?esc(r.ratingNote):""}</p>`:""}
     <div class="acts"><a class="btn sm" href="tel:${esc(r.phone)}">اتصال</a><button type="button" class="btn sm sec" data-a="prtReq" data-id="${esc(r.id)}">🖨️ وصل</button>${!St.ro&&labReq(r)?`<button type="button" class="btn sm" data-a="testsEdit" data-id="${esc(r.id)}">🧪 التحاليل والمبلغ</button>`:""}
       <a class="btn sm wa" href="https://wa.me/964${esc(String(r.phone||"").replace(/^0/,""))}" target="_blank" rel="noopener">${ICONS.wa} واتساب</a>${St.ro?"":`<a class="btn sm wa" style="background:#075e54" href="${esc(waGroup(r,false))}" target="_blank" rel="noopener">${ICONS.wa} للجروب</a>`}
@@ -2454,7 +2466,7 @@ VIEWS.settings = () => { if(!St.cfgDraft) St.cfgDraft=JSON.parse(JSON.stringify(
     <div class="ph">${avatar(d)}<label class="btn sm sec" style="margin:0;cursor:pointer">📷 صورة<input type="file" accept="image/*" data-photo="${i}" style="display:none"></label></div></div>`).join("")}
   <button class="btn sec" data-a="cfgAdd" data-k="doctors">+ إضافة طبيب</button></div>
   <div class="card"><div style="font-weight:700;margin-bottom:4px">الخدمات المنزلية</div><p class="hint" style="margin:0 0 6px">أشّر على الخدمة حتى تظهر للمرضى، وتكدر تعدّل اسمها ووصفها.</p>
-  ${D.services.map((x,i)=>`<div class="svcedit"><input type="checkbox" data-f="services.${i}.on" ${x.on!==false?"checked":""} aria-label="تفعيل"><div><input data-f="services.${i}.name" value="${esc(x.name)}" style="margin-bottom:6px"><input data-f="services.${i}.desc" value="${esc(x.desc)}"><input data-f="services.${i}.price" value="${esc(x.price||"")}" inputmode="numeric" dir="ltr" placeholder="السعر بالدينار (اختياري)" style="margin-top:6px"></div></div>`).join("")}
+  ${D.services.map((x,i)=>`<div class="svcedit"><input type="checkbox" data-f="services.${i}.on" ${x.on!==false?"checked":""} aria-label="تفعيل"><div><input data-f="services.${i}.name" value="${esc(x.name)}" style="margin-bottom:6px"><input data-f="services.${i}.desc" value="${esc(x.desc)}"><input data-f="services.${i}.price" value="${esc(x.price||"")}" inputmode="numeric" dir="ltr" placeholder="السعر (اختياري، بالألف: 15 = 15,000)" style="margin-top:6px"></div></div>`).join("")}
   <button class="btn sec" data-a="cfgAdd" data-k="services" style="margin-top:12px">+ إضافة خدمة</button></div>
   <div class="card"><div style="font-weight:700;margin-bottom:4px">حسابات الانستغرام</div><p class="hint" style="margin:0 0 6px">اكتب اسم الحساب (اليوزر) بدون @. اترك الخانة فارغة حتى ما يطلع.</p>
   ${D.social.map((x,i)=>`<div class="svcedit" style="grid-template-columns:1fr"><div><input data-f="social.${i}.name" value="${esc(x.name)}" style="margin-bottom:6px"><input data-f="social.${i}.handle" value="${esc(x.handle)}" dir="ltr" placeholder="instagram username"></div></div>`).join("")}</div>
@@ -2836,7 +2848,7 @@ const accMe=u=>accNote(u, St.role==="owner"?(St.ro?"منار · مشاهدة":"�
 Object.assign(A,{ testsEdit:async d=>{ const r=(St.all||[]).find(x=>x.id===d.id); if(!r||St.ro) return; await labLoad(true);
     sheet(`<h2>🧪 التحاليل والمبلغ</h2><p class="kv">${esc(r.patientName||"")} · <span dir="ltr">${esc(r.code||"")}</span></p>${testPicker("tPickS",r.tests||[])}<div class="card"><label style="margin:0">💰 المبلغ اللي تاخذه من المريض (د.ع)<input id="tTot" inputmode="numeric" dir="ltr" value="${r.testsTotal!=null?+r.testsTotal:testsTot(r.tests)}"></label><p class="hint" style="margin:6px 0 0">ينحسب وحده من أسعار التحاليل، وتكدر تعدّله (خصم مثلاً).</p></div><button class="btn" data-a="testsSave" data-id="${esc(r.id)}">حفظ</button><button class="btn line" data-a="close">رجوع</button>`);
     testPickerWire("tPickS",true,t=>{ const i=$("tTot"); if(i&&i._init) i.value=t; if(i) i._init=1; }); },
-  testsSave:async d=>{ if(St.ro) return; const T=testsPicked("tPickS"), tot=+digits($("tTot")?.value||"")||0;
+  testsSave:async d=>{ if(St.ro) return; const T=testsPicked("tPickS"), tot=k1000(parseFloat(String($("tTot")?.value||"").replace(/[^\d.]/g,""))||0);
     try{ await updateDoc(doc(db,"requests",d.id),{tests:T,testsTotal:tot,testsBy:St.role==="owner"?"المالك":((St.secName||"")+" · السكرتارية").replace(/^ · /,""),testsMs:Date.now()}); closeSheet(); toast("انحفظ ✔ المطلوب من المريض "+IQD(tot),4000); }catch(e){ toast("ما انحفظ: "+e.code); } } });
 Object.assign(A,{ lfFor:()=>go("labForms",{u:St.arg?.u}), lfOpen:d=>go("labForm",{fid:d.id,u:St.arg?.u}),
   lfPrint:()=>{ const o=lfCollect(); if(!o.name) return $("lferr").textContent="اكتب اسم المريض"; if(!o.form.rows.some(r=>!r.h)) return $("lferr").textContent="اكتب نتيجة وحدة على الأقل"; lfPrint(o); },
