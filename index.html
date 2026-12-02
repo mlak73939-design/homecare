@@ -274,6 +274,10 @@ body.big{zoom:1.2}body.big .btn{min-height:52px}
 .accX{background:none;border:0;font-size:17px;padding:10px 14px;color:var(--mut,#889);cursor:pointer}
 .pwEye{display:block;margin:0 auto;background:none;border:0;color:var(--pri,#1d4e7e);font:inherit;font-size:13px;cursor:pointer;padding:4px}
 .btn.wa.sent{opacity:.7}.btn.wa.sent::after{content:" ✔"}.btn.wa.wa2:not(.sent){box-shadow:0 0 0 3px rgba(37,211,102,.35);animation:waP 1.4s ease-in-out infinite alternate}@keyframes waP{to{box-shadow:0 0 0 7px rgba(37,211,102,.12)}}
+.nmk .chips{gap:6px}.nmk .chip small{color:var(--mut);font-weight:400}
+.lfgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:12px}.lfb{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 8px;border:1px solid var(--line);border-radius:16px;background:var(--card,#fff);font:inherit;cursor:pointer;text-align:center;color:inherit}.lfb span{font-size:28px}.lfb b{font-size:13px;direction:ltr}.lfb small{color:var(--mut);font-size:12px}
+.lfin{width:100%;border-collapse:collapse;margin:10px 0}.lfin td,.lfin th{padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:middle}.lfin th{font-size:13px;color:var(--mut);text-align:right}.lfin td:first-child{text-align:left}.lfin input{min-height:40px;padding:6px 8px;margin:0}.lfin .lfs td,.lfmini .lfs td{background:var(--pri2);color:var(--pri);font-weight:700;text-align:left}.lfin .lfrg{color:var(--mut);white-space:nowrap}.lfv.lfbad{border-color:#c0392b!important;color:#c0392b;font-weight:700;background:#fff3f2}
+.lfmini{width:100%;border-collapse:collapse;margin:6px 0;font-size:14px}.lfmini td{padding:4px;border-bottom:1px solid var(--line)}.lfmini .lfa td{color:#c0392b}
 </style>
 </head>
 <body>
@@ -914,6 +918,70 @@ const testsPicked=id=>[...($(id)?.querySelectorAll("[data-tp] .chip.on")||[])].m
 const testsObj=id=>{ const T=testsPicked(id); return T.length?{tests:T,testsTotal:testsTot(T)}:{}; };
 function testPickerLive(id,hidden){ testPickerWire(id); if(LABT) return; labLoad().then(()=>{ const b=$(id); if(!b) return; const keep=testsPicked(id), hid=b.classList.contains("hide"); b.outerHTML=testPicker(id,keep,hid); testPickerWire(id); }); }
 const waTests=r=>(r.tests||[]).length?`التحاليل المطلوبة: ${r.tests.map(x=>x.name).join("، ")}${testsTot(r.tests)?` (المجموع ${IQD(r.testsTotal!=null?r.testsTotal:testsTot(r.tests))})`:""}`:null;
+/* 🧾 فورمات المختبر (السايد لاب): يختار التحليل ← يكتب النتائج ← تنطبع، وتنحفظ بملف المريض. الفورمات تتعدّل وتنحفظ بـ labforms */
+const LFD=[
+ {id:"cbc",ic:"🩸",t:"CBC — Complete Blood Count",rows:[{n:"WBC",u:"×10³/µL",r:"4.0 - 11.0"},{n:"RBC",u:"×10⁶/µL",r:"4.5 - 5.9",rf:"4.0 - 5.2"},{n:"Hemoglobin (Hb)",u:"g/dL",r:"13.5 - 17.5",rf:"12.0 - 15.5"},{n:"Hematocrit (PCV)",u:"%",r:"41 - 53",rf:"36 - 46"},{n:"MCV",u:"fL",r:"80 - 100"},{n:"MCH",u:"pg",r:"27 - 33"},{n:"MCHC",u:"g/dL",r:"32 - 36"},{n:"RDW-CV",u:"%",r:"11.5 - 14.5"},{n:"Platelets",u:"×10³/µL",r:"150 - 450"},{h:"Differential count"},{n:"Neutrophils",u:"%",r:"40 - 75"},{n:"Lymphocytes",u:"%",r:"20 - 45"},{n:"Monocytes",u:"%",r:"2 - 10"},{n:"Eosinophils",u:"%",r:"1 - 6"},{n:"Basophils",u:"%",r:"0 - 1"}]},
+ {id:"coag",ic:"⏱️",t:"ESR & Coagulation",rows:[{n:"ESR",u:"mm/1st hr",r:"0 - 15",rf:"0 - 20"},{n:"Prothrombin time (PT)",u:"sec",r:"11 - 13.5"},{n:"INR",u:"",r:"0.8 - 1.2"},{n:"PTT",u:"sec",r:"25 - 35"},{n:"Bleeding time",u:"min",r:"1 - 6"},{n:"Clotting time",u:"min",r:"4 - 10"}]},
+ {id:"sugar",ic:"🍬",t:"Blood Sugar & HbA1c",rows:[{n:"Fasting blood sugar (FBS)",u:"mg/dL",r:"70 - 100"},{n:"Random blood sugar (RBS)",u:"mg/dL",r:"< 140"},{n:"2 hr post-prandial",u:"mg/dL",r:"< 140"},{n:"HbA1c",u:"%",r:"4.0 - 5.6"}],note:"HbA1c: 5.7 - 6.4 % prediabetes · ≥ 6.5 % diabetes"},
+ {id:"renal",ic:"🫘",t:"Renal Function Tests",rows:[{n:"Blood urea",u:"mg/dL",r:"15 - 45"},{n:"S. Creatinine",u:"mg/dL",r:"0.7 - 1.3",rf:"0.6 - 1.1"},{n:"S. Uric acid",u:"mg/dL",r:"3.4 - 7.0",rf:"2.4 - 6.0"},{n:"Sodium (Na)",u:"mmol/L",r:"135 - 145"},{n:"Potassium (K)",u:"mmol/L",r:"3.5 - 5.1"},{n:"Calcium (Ca)",u:"mg/dL",r:"8.6 - 10.3"}]},
+ {id:"lipid",ic:"🫀",t:"Lipid Profile",rows:[{n:"Total cholesterol",u:"mg/dL",r:"< 200"},{n:"Triglycerides",u:"mg/dL",r:"< 150"},{n:"HDL",u:"mg/dL",r:"> 40",rf:"> 50"},{n:"LDL",u:"mg/dL",r:"< 100"},{n:"VLDL",u:"mg/dL",r:"5 - 40"}]},
+ {id:"liver",ic:"🧪",t:"Liver Function Tests",rows:[{n:"AST (GOT)",u:"U/L",r:"< 40"},{n:"ALT (GPT)",u:"U/L",r:"< 41"},{n:"Alkaline phosphatase (ALP)",u:"U/L",r:"40 - 129"},{n:"GGT",u:"U/L",r:"8 - 61",rf:"5 - 36"},{n:"Total bilirubin",u:"mg/dL",r:"0.1 - 1.2"},{n:"Direct bilirubin",u:"mg/dL",r:"< 0.3"},{n:"Total protein",u:"g/dL",r:"6.4 - 8.3"},{n:"Albumin",u:"g/dL",r:"3.5 - 5.2"}]},
+ {id:"thyroid",ic:"🦋",t:"Thyroid Function Tests",rows:[{n:"TSH",u:"µIU/mL",r:"0.27 - 4.2"},{n:"T3",u:"ng/mL",r:"0.8 - 2.0"},{n:"T4",u:"µg/dL",r:"5.1 - 14.1"},{n:"Free T3",u:"pg/mL",r:"2.0 - 4.4"},{n:"Free T4",u:"ng/dL",r:"0.93 - 1.7"}]},
+ {id:"female",ic:"♀️",t:"Female Hormones & Fertility",rows:[{n:"FSH",u:"mIU/mL",r:"Follicular 3.5 - 12.5"},{n:"LH",u:"mIU/mL",r:"Follicular 2.4 - 12.6"},{n:"Prolactin",u:"ng/mL",r:"4.8 - 23.3"},{n:"Estradiol (E2)",u:"pg/mL",r:"Follicular 12.5 - 166"},{n:"Progesterone",u:"ng/mL",r:"Luteal 1.7 - 27"},{n:"AMH",u:"ng/mL",r:"1.0 - 4.0"},{n:"Testosterone",u:"ng/mL",r:"0.08 - 0.6"},{n:"β-hCG",u:"mIU/mL",r:"< 5"}],note:"FSH, LH, E2 and progesterone depend on the cycle day."},
+ {id:"male",ic:"♂️",t:"Male Hormones",rows:[{n:"Testosterone (total)",u:"ng/mL",r:"2.5 - 8.4"},{n:"FSH",u:"mIU/mL",r:"1.5 - 12.4"},{n:"LH",u:"mIU/mL",r:"1.7 - 8.6"},{n:"Prolactin",u:"ng/mL",r:"4.0 - 15.2"},{n:"PSA (total)",u:"ng/mL",r:"< 4"}]},
+ {id:"vit",ic:"☀️",t:"Vitamins & Iron",rows:[{n:"Vitamin D (25-OH)",u:"ng/mL",r:"30 - 100"},{n:"Vitamin B12",u:"pg/mL",r:"197 - 771"},{n:"Ferritin",u:"ng/mL",r:"30 - 400",rf:"13 - 150"},{n:"S. Iron",u:"µg/dL",r:"65 - 175",rf:"50 - 170"},{n:"TIBC",u:"µg/dL",r:"250 - 450"},{n:"Folate",u:"ng/mL",r:"> 3.9"}],note:"Vitamin D: < 20 deficiency · 20 - 29 insufficiency"},
+ {id:"gue",ic:"🧫",t:"GUE — General Urine Examination",rows:[{h:"Physical"},{n:"Color",o:"Yellow|Pale yellow|Dark yellow|Amber|Red",r:"Yellow"},{n:"Appearance",o:"Clear|Slightly turbid|Turbid",r:"Clear"},{n:"pH",u:"",r:"5.0 - 8.0"},{n:"Specific gravity",u:"",r:"1.005 - 1.030"},{h:"Chemical"},{n:"Protein",o:"Nil|Trace|+|++|+++",r:"Nil"},{n:"Glucose",o:"Nil|Trace|+|++|+++",r:"Nil"},{n:"Ketones",o:"Nil|+|++|+++",r:"Nil"},{n:"Bilirubin",o:"Nil|+|++",r:"Nil"},{n:"Blood",o:"Nil|Trace|+|++|+++",r:"Nil"},{h:"Microscopic"},{n:"Pus cells",u:"/HPF",r:"0 - 5"},{n:"RBCs",u:"/HPF",r:"0 - 2"},{n:"Epithelial cells",o:"Few|+|++|+++",r:"Few"},{n:"Crystals",o:"Nil|Ca. oxalate +|Ca. oxalate ++|Uric acid +|Amorphous +",r:"Nil"},{n:"Casts",o:"Nil|Hyaline|Granular",r:"Nil"},{n:"Bacteria",o:"Nil|+|++|+++",r:"Nil"}]},
+ {id:"gse",ic:"🦠",t:"GSE — General Stool Examination",rows:[{n:"Color",o:"Brown|Yellow|Green|Black|Red",r:"Brown"},{n:"Consistency",o:"Formed|Semi-formed|Soft|Watery",r:"Formed"},{n:"Mucus",o:"Nil|+|++",r:"Nil"},{n:"Blood",o:"Nil|+|++",r:"Nil"},{n:"Pus cells",u:"/HPF",r:"0 - 2"},{n:"RBCs",u:"/HPF",r:"Nil"},{n:"Ova",o:"Nil|Seen",r:"Nil"},{n:"E. histolytica",o:"Nil|Cyst|Trophozoite",r:"Nil"},{n:"Giardia lamblia",o:"Nil|Cyst|Trophozoite",r:"Nil"},{n:"Undigested food",o:"Nil|+|++",r:"Nil"}]},
+ {id:"sero",ic:"🛡️",t:"Serology & Immunology",rows:[{n:"CRP",u:"mg/L",r:"< 6"},{n:"RF",u:"IU/mL",r:"< 8"},{n:"ASO",u:"IU/mL",r:"< 200"},{n:"Widal O",o:"Negative|1/80|1/160|1/320|1/640",r:"< 1/80"},{n:"Widal H",o:"Negative|1/80|1/160|1/320|1/640",r:"< 1/80"},{n:"Brucella",o:"Negative|1/80|1/160|1/320|1/640",r:"< 1/80"},{n:"H. pylori Ab",o:"Negative|Positive",r:"Negative"},{n:"Toxoplasma IgG",o:"Negative|Positive",r:"Negative"},{n:"Toxoplasma IgM",o:"Negative|Positive",r:"Negative"},{n:"Blood group",o:"A|B|AB|O"},{n:"Rh",o:"Positive|Negative"},{n:"Pregnancy test (urine)",o:"Negative|Positive",r:"Negative"}]}
+];
+let LFC=null;
+const lfEditor=()=>St.role==="owner"&&!St.ro||St.role==="secretary"||(St.role==="employee"&&St.me?.dept==="lab");
+function lfLoad(force){ if(LFC&&!force) return Promise.resolve(LFC); return getDocs(collection(db,"labforms")).then(q=>{ LFC={}; q.docs.forEach(d=>LFC[d.id]={id:d.id,...d.data()}); return LFC; }).catch(()=>{ LFC=LFC||{}; return LFC; }); }
+const lfAll=()=>{ const C=LFC||{}, L=LFD.map(f=>C[f.id]&&!C[f.id].del?{...f,...C[f.id],dflt:1,edited:1}:(C[f.id]?.del?null:{...f,dflt:1})).filter(Boolean); Object.values(C).filter(c=>!LFD.some(f=>f.id===c.id)&&!c.del).forEach(c=>L.push(c)); return L; };
+const lfGet=id=>lfAll().find(f=>f.id===id);
+const lfRange=(row,g)=>/أنث|female|^f/i.test(String(g||""))&&row.rf?row.rf:(row.r||"");
+function lfFlag(v,rg){ const s=String(v??"").trim(); if(!s) return ""; const x=parseFloat(s.replace(",",".")), R=String(rg||"");
+  if(isFinite(x)&&/^[<>]?\s*-?[\d.]/.test(s)){ let m=R.match(/(-?\d+(?:\.\d+)?)\s*[-–]\s*(-?\d+(?:\.\d+)?)/); if(m){ if(x<+m[1]) return "L"; if(x>+m[2]) return "H"; return ""; }
+    m=R.match(/<\s*=?\s*(\d+(?:\.\d+)?)/); if(m&&!/\//.test(R)) return x>=+m[1]?"H":""; m=R.match(/>\s*=?\s*(\d+(?:\.\d+)?)/); if(m) return x<=+m[1]?"L":""; return ""; }
+  if(/^(nil|negative|clear|few|formed|brown|yellow)$/i.test(R.trim())&&s.toLowerCase()!==R.trim().toLowerCase()&&!/^(nil|negative)$/i.test(s)) return "*";
+  if(/<\s*1\/80/.test(R)&&/1\/(160|320|640)/.test(s)) return "H"; return ""; }
+function lfReportHtml(o){ const F=o.form, rows=F.rows||[], who=[["Name / الاسم",o.name],["Age / العمر",o.age],["Sex / الجنس",o.gender],["Date / التاريخ",o.date],["Ref. by / الطبيب",o.ref],["Lab No.",o.no]];
+  return `<div class="lfr"><img class="lfw" src="icon-512.png" alt=""><div class="lfh"><img src="icon-192.png" alt=""><div><b>مجمع آرتو حكمت الطبي — المختبر</b><br><span>ARTO HIKMAT MEDICAL COMPLEX — Medical Laboratory</span><br><small>📞 ${esc(clinicTel())}</small></div></div>
+  <table class="lfp">${[0,2,4].map(i=>`<tr>${who.slice(i,i+2).map(([k,v])=>`<td><small>${k}</small><br><b>${esc(v||"—")}</b></td>`).join("")}</tr>`).join("")}</table>
+  <h3 class="lft">${esc(F.title)}</h3><table class="lfx"><thead><tr><th>Test</th><th>Result</th><th>Unit</th><th>Normal range</th></tr></thead><tbody>
+  ${rows.map(r=>r.h?`<tr class="lfs"><td colspan="4">${esc(r.h)}</td></tr>`:`<tr${r.f?' class="lfa"':""}><td>${esc(r.n)}</td><td><b>${esc(r.v||"")}</b>${r.f&&r.f!=="*"?` <b>${r.f}</b>`:r.f?" *":""}</td><td>${esc(r.u||"")}</td><td>${esc(r.r||"")}</td></tr>`).join("")}</tbody></table>
+  ${o.notes?`<p class="lfn"><b>Notes / ملاحظات:</b> ${esc(o.notes)}</p>`:""}${F.note?`<p class="lfn"><small>${esc(F.note)}</small></p>`:""}
+  <div class="lfg"><span>Lab technician / المحلل: <b>${esc(o.tech||"")}</b></span><span>Signature / التوقيع: ________</span></div><p class="lff">H = High (عالي) · L = Low (واطي) · * = غير طبيعي</p></div>`; }
+const LF_CSS=`.lfr{position:relative;font-family:Arial,Tahoma,sans-serif;color:#111;direction:ltr;font-size:12.5px}.lfw{position:absolute;left:50%;top:45%;width:55%;transform:translate(-50%,-50%);opacity:.06;pointer-events:none}.lfh{display:flex;gap:12px;align-items:center;border-bottom:3px solid #1d4e7e;padding-bottom:8px;margin-bottom:8px;direction:rtl}.lfh img{width:62px;height:62px;border-radius:12px}.lfh b{font-size:17px;color:#1d4e7e}.lfp{width:100%;border-collapse:collapse;margin-bottom:6px}.lfp td{border:1px solid #ccd;padding:4px 8px;width:50%}.lft{text-align:center;margin:10px 0 6px;font-size:16px;color:#1d4e7e;text-transform:uppercase}.lfx{width:100%;border-collapse:collapse}.lfx th{background:#1d4e7e;color:#fff;padding:6px;text-align:left}.lfx td{border-bottom:1px solid #dde;padding:5px 6px}.lfx .lfs td{background:#eef3f8;font-weight:700;color:#1d4e7e}.lfx .lfa td{color:#b00020}.lfn{margin:8px 0}.lfg{display:flex;justify-content:space-between;margin-top:28px}.lff{font-size:10px;color:#667;text-align:center;margin-top:14px}`;
+function lfPrint(o){ let st=document.getElementById("prtStyle"); if(!st){ st=document.createElement("style"); st.id="prtStyle"; document.head.appendChild(st); }
+  st.textContent=LF_CSS+`#prtArea{display:none}@media print{@page{size:A4;margin:12mm}html,body{background:#fff!important}body>*:not(#prtArea){display:none!important}#prtArea{display:block!important}}`;
+  let a=document.getElementById("prtArea"); if(!a){ a=document.createElement("div"); a.id="prtArea"; document.body.appendChild(a); } a.innerHTML=lfReportHtml(o);
+  const imgs=[...a.querySelectorAll("img")]; Promise.all(imgs.map(i=>i.complete?1:new Promise(r=>{ i.onload=i.onerror=r; setTimeout(r,1500); }))).then(()=>setTimeout(()=>{ try{ window.print(); }catch(e){ toast("ما كدرت أطبع من هذا الجهاز"); } },150)); }
+const lfReqs=()=>[...(St.deptReqs||[]),...(St.all||[])].filter((r,i,A)=>labReq(r)&&A.findIndex(x=>x.id===r.id)===i).sort((a,b)=>(b.createdMs||0)-(a.createdMs||0)).slice(0,40);
+VIEWS.labForms = () => { const L=lfAll(), u=St.arg?.u; if(!LFC) lfLoad().then(()=>{ if(St.view==="labForms") render(); });
+  return `${top("🧾 فورمات التحاليل","اختار التحليل ← اكتب النتائج ← اطبع")}<div class="wrap">
+  ${u?`<div class="card">👤 للمريض: <b>${esc(u.name||"")}</b> · ${esc(u.age||"")} · ${esc(u.gender||"")}</div>`:""}
+  <div class="lfgrid">${L.map(f=>`<button type="button" class="lfb" data-a="lfOpen" data-id="${esc(f.id)}"><span>${esc(f.ic||"🧪")}</span><b>${esc(f.t)}</b><small>${(f.rows||[]).filter(r=>!r.h).length} فحص${f.edited?" · معدّلة":""}</small></button>`).join("")}</div>
+  ${lfEditor()?`<button class="btn sec" data-a="lfNew">➕ فورمة جديدة</button>`:""}<p class="hint">القيم الطبيعية حسب الكتات المستعملة، وتكدرون تعدّلونها من «✏️ تعديل الفورمة» داخل أي فورمة.</p></div>`; };
+VIEWS.labForm = () => { const a=St.arg||{}, F=lfGet(a.fid); if(!F) return `${top("فورمة")}<div class="wrap"><div class="empty">ما لكيت الفورمة</div></div>`; const u=a.u||{}, g=u.gender||"";
+  return `${top(esc(F.ic||"🧪")+" "+esc(F.t),"اكتب النتائج، الغلط يطلع أحمر وحده")}<div class="wrap"><form id="lff" class="card">
+  ${!u.id?`<label>من طلبات المختبر (اختياري)<select id="lfReq"><option value="">— اكتب بيانات المريض بإيدك —</option>${lfReqs().map(r=>`<option value="${esc(r.id)}">${esc(r.patientName||"")} · ${esc(r.code||"")} · ${esc(String(r.when||"").slice(0,16))}</option>`).join("")}</select></label>`:""}
+  <div class="row"><label>اسم المريض<input id="lfN" value="${esc(u.name||"")}" ${u.id?"readonly":""}></label><label>العمر<input id="lfA" inputmode="numeric" value="${esc(u.age||"")}"></label></div>
+  <div class="row"><label>الجنس<select id="lfG"><option ${/أنث/.test(g)?"selected":""}>أنثى</option><option ${/ذكر/.test(g)?"selected":""}>ذكر</option></select></label><label>التاريخ<input id="lfD" type="date" value="${today()}"></label></div>
+  <div class="row"><label>الطبيب المحيل (اختياري)<input id="lfR" list="docL2"><datalist id="docL2">${(St.config.doctors||[]).map(x=>`<option>${esc(x.name)}</option>`).join("")}</datalist></label><label>رقم العينة<input id="lfNo" dir="ltr" value="${esc("L"+today().replace(/-/g,"").slice(2)+"-"+String(Date.now()).slice(-3))}"></label></div>
+  <table class="lfin"><thead><tr><th>الفحص</th><th>النتيجة</th><th>الطبيعي</th></tr></thead><tbody>${(F.rows||[]).map((r,i)=>r.h?`<tr class="lfs"><td colspan="3">${esc(r.h)}</td></tr>`:`<tr data-i="${i}"><td dir="ltr"><b>${esc(r.n)}</b>${r.u?` <small>${esc(r.u)}</small>`:""}</td><td><input class="lfv" data-i="${i}" dir="ltr" ${r.o?`list="lfo${i}"`:`inputmode="decimal"`} autocomplete="off">${r.o?`<datalist id="lfo${i}">${String(r.o).split("|").map(x=>`<option value="${esc(x)}">`).join("")}</datalist>`:""}</td><td dir="ltr" class="lfrg" data-i="${i}"><small>${esc(lfRange(r,g))}</small></td></tr>`).join("")}</tbody></table>
+  <label>ملاحظات (تطلع بالطباعة)<textarea id="lfNotes" rows="2"></textarea></label>
+  <div class="err" id="lferr"></div>
+  <div class="acts"><button type="button" class="btn" data-a="lfPrint">🖨️ اطبع</button><button type="button" class="btn sec" data-a="lfSave">💾 حفظ بملف المريض${u.id||a.uid?"":" (إذا عنده حساب)"}</button>${lfEditor()?`<button type="button" class="btn line" data-a="lfEdit" data-id="${esc(F.id)}">✏️ تعديل الفورمة</button>`:""}<button type="button" class="btn line" data-go="labForms">رجوع</button></div></form></div>`; };
+VIEWS.labForm.after = () => { const a=St.arg||{}, F=lfGet(a.fid); if(!F) return;
+  const paint=()=>{ const g=val("lfG"); document.querySelectorAll(".lfrg").forEach(td=>{ const r=F.rows[+td.dataset.i]; td.innerHTML=`<small>${esc(lfRange(r,g))}</small>`; });
+    document.querySelectorAll(".lfv").forEach(inp=>{ const r=F.rows[+inp.dataset.i], f=lfFlag(inp.value,lfRange(r,g)); inp.classList.toggle("lfbad",!!f); inp.title=f==="H"?"عالي":f==="L"?"واطي":f?"غير طبيعي":""; }); };
+  $("lff").addEventListener("input",paint); $("lfG").addEventListener("change",paint);
+  $("lfReq")?.addEventListener("change",()=>{ const r=lfReqs().find(x=>x.id===val("lfReq")); if(!r) return; $("lfN").value=r.patientName||""; $("lfA").value=r.patientAge||""; if(r.patientGender) $("lfG").value=/ذكر/.test(r.patientGender)?"ذكر":"أنثى"; a.uid=r.uid||""; a.req=r.id; paint(); });
+  paint(); };
+const lfCollect=()=>{ const a=St.arg||{}, F=lfGet(a.fid), g=val("lfG"); const rows=(F.rows||[]).map((r,i)=>r.h?{h:r.h}:(()=>{ const v=String(document.querySelector(`.lfv[data-i="${i}"]`)?.value||"").trim(), rg=lfRange(r,g); return {n:r.n,v,u:r.u||"",r:rg,f:lfFlag(v,rg)}; })());
+  const used=[]; rows.forEach((r,i)=>{ if(r.h){ let j=i+1, any=false; while(j<rows.length&&!rows[j].h){ if(rows[j].v) any=true; j++; } if(any) used.push(r); } else if(r.v) used.push(r); });
+  return {form:{fid:F.id,title:F.t,note:F.note||"",rows:used},name:val("lfN"),age:val("lfA"),gender:g,date:val("lfD"),ref:val("lfR"),no:val("lfNo"),notes:val("lfNotes"),tech:St.me?.name||(St.role==="owner"?"":St.secName||"")}; };
 /* 📲 إرسال الطلب تلقائياً لواتساب المجمع (إذا الإدارة مفعّلته) */
 const waAutoMode=()=>{ const a=St.waAuto||{}; if(a.mode==="free"&&Object.values(a.keys||{}).some(Boolean)) return "free"; if(a.mode==="server") return "server"; return ""; };
 function waAutoSend(text){ const m=waAutoMode(); if(!m) return false; if(m==="free"){ const K=St.waAuto.keys||{}, L=[["sec",clinicTel()]]; if(ownerWa()) L.push(["own",ownerTel()]);
@@ -1133,6 +1201,7 @@ const money = n => (+n||0).toLocaleString("en-US")+" د.ع";
 function recCard(r,staff){ const T=REC_TYPES[r.type]||REC_TYPES.report; const debt=(+r.amount||0)-(+r.paid||0);
   return `<div class="rec"><div class="h"><b>${T[1]} ${esc(r.title||T[0])}</b><small>${esc(r.date||"")}</small></div>
   ${r.test?`<p class="kv">${esc(r.test)}: <b dir="ltr">${esc(r.value)} ${esc(r.unit||"")}</b> ${labFlag(r.test,r.value,staff)}</p>`:""}${r.next?`<p class="kv">📅 الجلسة الجاية: <b>${esc(r.next)}</b> ${staff?"":`<button class="btn sm line" data-a="sessCal" data-d="${esc(r.next)}" data-t="${esc(r.title||"جلسة")}">${ICONS.bell} ذكّرني</button>`}</p>`:""}
+  ${r.form?`<table class="lfmini">${(r.form.rows||[]).map(x=>x.h?`<tr class="lfs"><td colspan="3">${esc(x.h)}</td></tr>`:`<tr class="${x.f?"lfa":""}"><td dir="ltr">${esc(x.n)}</td><td dir="ltr"><b>${esc(x.v)}</b> ${esc(x.u||"")} ${x.f&&x.f!=="*"?`<b>${x.f==="H"?"↑":"↓"}</b>`:x.f?"*":""}</td><td dir="ltr"><small>${esc(x.r||"")}</small></td></tr>`).join("")}</table>`:""}
   ${r.section?`<p class="kv">القسم: <b>${esc(r.section)}</b></p>`:""}${r.doctor?`<p class="kv">الطبيب: <b>${esc(r.doctor)}</b></p>`:""}
   ${r.notes?`<p class="kv" style="white-space:pre-wrap">${esc(r.notes)}</p>`:""}
   ${staff&&(r.ddiWarn||[]).length?`<p class="kv" style="color:var(--bad);font-size:13px">${r.ddiWarn.map(esc).join("<br>")}</p>`:""}${r.type==="rx"&&(r.meds||[]).length?`<ul class="rxl">${r.meds.map((m,i)=>`<li><span><b>${esc(m.name)}</b>${m.dose?` – ${esc(m.dose)}`:""}<small style="display:block;color:var(--mut)">${+m.count||1} مرات باليوم · ${+m.days||7} يوم</small></span>${staff?"":`<button class="btn sm sec" data-a="rxToMeds" data-id="${esc(r.id)}" data-i="${i}">${ICONS.bell} ذكّرني</button>`}</li>`).join("")}</ul>`:""}
@@ -1180,7 +1249,7 @@ VIEWS.pfile = () => { const a=St.arg||{}, u=a.u||{}, R=a.recs, d=St.recDraft||{t
     <div class="acts"><a class="btn sm" href="tel:${esc(u.phone||"")}">اتصال</a>${St.role!=="employee"||St.can?.has("chat")?`<button class="btn sm sec" data-a="openChat" data-id="${esc(u.id)}">${ICONS.chat} محادثة</button>`:""}<button class="btn sm line" data-go="patients">رجوع</button></div></div>
   <form id="rf" class="card"><b>إضافة للملف الطبي</b>
     <label style="margin-top:8px">النوع<select id="rType">${opt("lab","🧪 نتيجة تحليل")}${opt("rx","💊 وصفة")}${St.role==="employee"?"":opt("invoice","🧾 فاتورة")}${opt("session","💆 جلسة تجميل")}${opt("report","📄 تقرير أو صورة")}${opt("xray","🩻 أشعة / سونار")}${opt("ba","📸 قبل وبعد")}</select></label>
-    ${d.type==="lab"?`<div class="row"><label>اسم الفحص للمقارنة (اختياري)<input id="rTest" list="testL" value="${esc(d.test||"")}" placeholder="مثال: HbA1c"><datalist id="testL">${["HbA1c","سكر صائم","كوليسترول","هيموغلوبين","فيتامين D","TSH","كرياتينين","حديد"].map(x=>`<option>${x}</option>`).join("")}</datalist></label><label>القيمة<input id="rVal" inputmode="decimal" dir="ltr" value="${esc(d.value||"")}"></label><label>الوحدة<input id="rUnit" dir="ltr" value="${esc(d.unit||"")}" placeholder="%"></label></div>`:""}
+    ${d.type==="lab"?`<button type="button" class="btn sec" data-a="lfFor" style="margin:8px 0">🧾 عبّي فورمة تحليل كاملة واطبعها</button>`:""}${d.type==="lab"?`<div class="row"><label>اسم الفحص للمقارنة (اختياري)<input id="rTest" list="testL" value="${esc(d.test||"")}" placeholder="مثال: HbA1c"><datalist id="testL">${["HbA1c","سكر صائم","كوليسترول","هيموغلوبين","فيتامين D","TSH","كرياتينين","حديد"].map(x=>`<option>${x}</option>`).join("")}</datalist></label><label>القيمة<input id="rVal" inputmode="decimal" dir="ltr" value="${esc(d.value||"")}"></label><label>الوحدة<input id="rUnit" dir="ltr" value="${esc(d.unit||"")}" placeholder="%"></label></div>`:""}
     ${d.type==="session"?`<label>موعد الجلسة الجاية (اختياري)<input id="rNext" type="date" value="${esc(d.next||"")}"></label>`:""}
     <div class="row"><label>العنوان<input id="rTitle" value="${esc(d.title||"")}" placeholder="${d.type==="lab"?"مثال: تحليل دم شامل":d.type==="rx"?"مثال: وصفة د. أشواق":d.type==="invoice"?"مثال: فاتورة زيارة":"مثال: سونار"}"></label><label>التاريخ<input id="rDate" type="date" value="${esc(d.date||today())}"></label></div>
     <div class="row"><label>القسم (اختياري)<input id="rSec" value="${esc(d.section||"")}" list="secL"><datalist id="secL">${CLINIC_SECTIONS.map(x=>`<option>${esc(x)}</option>`).join("")}</datalist></label><label>الطبيب (اختياري)<input id="rDoc" value="${esc(d.doctor||"")}" list="docL"><datalist id="docL">${(St.config.doctors||[]).map(x=>`<option>${esc(x.name)}</option>`).join("")}</datalist></label></div>
@@ -1761,7 +1830,7 @@ async function phMark(id,data){ try{ await updateDoc(doc(db,"o_asks",id),{...dat
 
 /* ---------- employee: department requests ---------- */
 VIEWS.deptReqs = () => { const L=St.deptReqs||[], t0=new Date(today()).getTime(), f=St.arg?.f||"open", F=L.filter(r=>f==="all"||(f==="open"?!["done","cancelled"].includes(r.status):r.status===f));
-  return `${top("طلبات قسمي",esc(DEPTS[St.me?.dept]||""))}<div class="wrap"><div class="kpis"><div><b>${L.filter(r=>(r.createdMs||0)>=t0).length}</b><small>طلبات اليوم</small></div><div><b>${L.filter(r=>r.status==="new").length}</b><small>جديدة</small></div><div><b>${L.filter(r=>!["done","cancelled"].includes(r.status)).length}</b><small>مفتوحة</small></div><div><b>${L.filter(r=>r.status==="done"&&(r.updatedMs||0)>=t0).length}</b><small>خلصت اليوم</small></div></div>
+  return `${top("طلبات قسمي",esc(DEPTS[St.me?.dept]||""))}<div class="wrap">${St.me?.dept==="lab"?`<button class="btn" data-go="labForms" style="margin-bottom:10px">🧾 فورمات التحاليل (السايد لاب)</button>`:""}<div class="kpis"><div><b>${L.filter(r=>(r.createdMs||0)>=t0).length}</b><small>طلبات اليوم</small></div><div><b>${L.filter(r=>r.status==="new").length}</b><small>جديدة</small></div><div><b>${L.filter(r=>!["done","cancelled"].includes(r.status)).length}</b><small>مفتوحة</small></div><div><b>${L.filter(r=>r.status==="done"&&(r.updatedMs||0)>=t0).length}</b><small>خلصت اليوم</small></div></div>
   <div class="filters">${[["open","المفتوحة"],["new","الجديدة"],["done","المكتملة"],["all","الكل"]].map(([k,n])=>`<button class="chip ${f===k?"on":""}" data-a="deptF" data-k="${k}">${n}</button>`).join("")}</div>
   ${F.map(r=>`<div class="req"><div class="h"><b>${esc(r.serviceName)}</b><span class="st ${esc(r.status)}">${STATUS[r.status]||""}</span></div>
     <p class="kv">المريض: <b>${esc(r.patientName)}</b> – ${esc(r.patientAge||"")} سنة · ${esc(r.patientGender||"")}</p><p class="kv">الموعد: <b>${esc(r.when||"")}</b></p>
@@ -1785,7 +1854,7 @@ VIEWS.more = () => { const o=St.role==="owner", tu=tcUnread(); return `${top("ا
   <button data-go="team" class="${tu?"hot":""}">${ICONS.users}دردشة الفريق${tu?` (${tu} جديدة)`:""}</button>
   <button data-go="remind">${ICONS.bell}تذكيرات مواعيد باجر</button><button data-go="noshows">${ICONS.list}اللي يحجزون وما يجون</button>
   <button data-go="asksStaff" class="${(St.asks||[]).some(a=>a.status==="new")?"hot":""}">${ICONS.box}الصيدلية والطلبات الأخرى (${(St.asks||[]).filter(a=>a.status==="new").length})</button>
-  <button data-go="queueStaff">${ICONS.queue}الدور بالعيادات</button><button data-a="tvMode">${ICONS.tv}شاشة الدور للتلفزيون</button>
+  <button data-go="queueStaff">${ICONS.queue}الدور بالعيادات</button><button data-go="labForms">🧾فورمات التحاليل</button><button data-a="tvMode">${ICONS.tv}شاشة الدور للتلفزيون</button>
   <button data-go="followup">${ICONS.cake}المتابعة وأعياد الميلاد</button><button data-a="scanCard">${ICONS.qr}مسح بطاقة مريض</button>
   ${o?`<button data-go="complaints" class="${St.compNew?"hot":""}">${ICONS.mail}الاقتراحات والشكاوى${St.compNew?` (${St.compNew} جديد)`:""}</button>`:""}<button data-a="ntfyHelp">${ICONS.bell}إشعارات الطلبات (ntfy)</button><button data-go="guide">${ICONS.help}دليل الاستخدام</button><button data-a="pinSet">${ICONS.lock}قفل التطبيق برمز</button><button data-a="suggest">${ICONS.bulb}اقترح ميزة</button>
   <button data-go="attendStaff">${ICONS.clock}الحضور والانصراف</button><button data-go="regsStaff">${ICONS.grad}تسجيلات الدورات</button>
@@ -2404,8 +2473,8 @@ function mountMap(id,pos,onPick){
   const box=$(id); if(!box) return;
   const addr=$("pLand")&&box.closest("form")?.contains($("pLand"))?$("pLand"):$("rLand");
   // search bar (built once per render)
-  if(!$(id+"Srch")){ box.insertAdjacentHTML("beforebegin",`<div class="psrch" id="${id}Srch"><input id="${id}Q" type="search" placeholder="🔍 ابحث عن منطقتك، شارعك، أو مكان قريب (مثل: المنصور، جامع، مول…)" autocomplete="off"><div class="pres" id="${id}Res"></div></div>`);
-    box.insertAdjacentHTML("afterend",`<p class="hint pinfo" id="${id}Info">${pos?"📍 موقعك محدد. اسحب الدبوس إذا تريد تعدّله.":"ابحث فوك، أو اضغط «موقعي الحالي»، وبعدها اسحب الدبوس الأحمر لباب البيت بالضبط."}</p>`); }
+  if(!$(id+"Srch")){ box.insertAdjacentHTML("beforebegin",`<div class="psrch" id="${id}Srch"><input id="${id}Q" type="search" placeholder="🔍 ابحث: منطقتك، شارعك، أو نقطة دالة (جامع، مدرسة، صيدلية، مول…)" autocomplete="off"><div class="pres" id="${id}Res"></div></div>`);
+    box.insertAdjacentHTML("afterend",`<p class="hint pinfo" id="${id}Info">${pos?"📍 موقعك محدد. اسحب الدبوس إذا تريد تعدّله.":"اضغط «موقعي الحالي» (الأدق)، أو ابحث فوك، وبعدها اسحب الدبوس الأحمر لباب البيت بالضبط."}</p><div class="nmk" id="${id}Nm"></div>`); }
   if(!window.L){ box.innerHTML=`<p class="empty" style="padding:20px">الخريطة ما اشتغلت. اضغط «استخدم موقعي الحالي».</p>`; return; }
   const c=pos||{lat:33.3152,lng:44.3661};
   map=L.map(id,{zoomControl:true,attributionControl:true}).setView([c.lat,c.lng],pos?17:11);
@@ -2418,10 +2487,10 @@ function mountMap(id,pos,onPick){
     if(mk) mk.setLatLng([p.lat,p.lng]); else { mk=L.marker([p.lat,p.lng],{icon:pin,draggable:true,autoPan:true}).addTo(map); mk.on("dragend",()=>{ const q=mk.getLatLng(); setPos(q,null); }); }
     if(zoom) map.setView([p.lat,p.lng],zoom); onPick(p);
     const inf=$(id+"Info"); if(inf) inf.innerHTML="📍 انحدد. اسحب الدبوس إذا تريد تضبطه على باب البيت.";
-    if(label) fillAddr(label); else revGeo(p).then(t=>t&&fillAddr(t)); };
+    if(label){ AREA_TXT=label; fillAddr(label); } else revGeo(p).then(t=>{ if(t){ AREA_TXT=t; fillAddr(t); } }); showMarks(id,p,addr); };
   const fillAddr=t=>{ if(addr&&(!addr.value.trim()||addr.dataset.auto==="1")){ addr.value=t; addr.dataset.auto="1"; } const inf=$(id+"Info"); if(inf&&t) inf.innerHTML=`📍 ${esc(t)}<br><small>اسحب الدبوس إذا تريد تضبطه على باب البيت.</small>`; };
   if(addr) addr.addEventListener("input",()=>addr.dataset.auto="0",{once:true});
-  if(pos){ mk=L.marker([c.lat,c.lng],{icon:pin,draggable:true,autoPan:true}).addTo(map); mk.on("dragend",()=>setPos(mk.getLatLng(),null)); }
+  if(pos){ mk=L.marker([c.lat,c.lng],{icon:pin,draggable:true,autoPan:true}).addTo(map); mk.on("dragend",()=>setPos(mk.getLatLng(),null)); showMarks(id,c,addr); }
   map.on("click",e=>setPos(e.latlng,null));
   // search with suggestions
   const q=$(id+"Q"), res=$(id+"Res"); let tm=null, seq=0;
@@ -2433,20 +2502,47 @@ function mountMap(id,pos,onPick){
   setTimeout(()=>map&&map.invalidateSize(),200);
   box._setPos=setPos;
 }
-const GEO_CACHE={};
-async function geoSearch(q,center){ const k=q+"|"+Math.round(center.lat*10)+","+Math.round(center.lng*10); if(GEO_CACHE[k]) return GEO_CACHE[k]; let out=[];
-  try{ const r=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=7&countrycodes=iq&accept-language=ar&q=${encodeURIComponent(q)}&viewbox=${center.lng-1.2},${center.lat+1},${center.lng+1.2},${center.lat-1}`); const j=await r.json();
-    out=j.map(x=>{ const a=x.address||{}; return {name:x.name||(x.display_name||"").split("،")[0].split(",")[0],sub:[a.road,a.suburb||a.neighbourhood||a.quarter,a.city_district,a.city||a.town||a.village||a.state].filter(Boolean).filter((v,i,A)=>A.indexOf(v)===i&&v!==x.name).slice(0,3).join("، "),lat:+x.lat,lng:+x.lon,zoom:x.type==="house"||x.type==="building"?18:x.addresstype==="road"?17:x.importance>0.5?13:16}; }); }catch(e){}
-  if(!out.length){ try{ const r=await fetch(`https://photon.komoot.io/api/?limit=7&lat=${center.lat}&lon=${center.lng}&q=${encodeURIComponent(q)}`); const j=await r.json();
-    out=(j.features||[]).filter(f=>(f.properties.countrycode||"").toUpperCase()==="IQ").map(f=>{ const P=f.properties; return {name:P.name||P.street||"",sub:[P.street,P.district,P.city||P.county,P.state].filter(Boolean).slice(0,3).join("، "),lat:f.geometry.coordinates[1],lng:f.geometry.coordinates[0],zoom:16}; }); }catch(e){} }
-  GEO_CACHE[k]=out; return out; }
+const GEO_CACHE={}; let AREA_TXT="";
+const distLL=(a,b)=>{ const R=6371000, r=x=>x*Math.PI/180, dLa=r(b.lat-a.lat), dLo=r(b.lng-a.lng), h=Math.sin(dLa/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dLo/2)**2; return 2*R*Math.asin(Math.sqrt(h)); };
+const arNorm=t=>String(t||"").replace(/[ً-ْـ]/g,"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").trim();
+const arRx=t=>arNorm(t).replace(/[.*+?^${}()|[\]\\"]/g," ").replace(/\s+/g," ").trim().split("").map(ch=>ch==="ا"?"[اأإآ]":ch==="ه"?"[هة]":ch==="ي"?"[يى]":ch===" "?".?":ch).join("");
+const OVP=["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter"];
+async function ovp(q,ms){ for(const u of OVP){ try{ const ctl=new AbortController(), t=setTimeout(()=>ctl.abort(),ms||9000); const r=await fetch(u,{method:"POST",body:"data="+encodeURIComponent(q),headers:{"Content-Type":"application/x-www-form-urlencoded"},signal:ctl.signal}); clearTimeout(t); if(r.ok) return await r.json(); }catch(e){} } return null; }
+const LM_KIND=t=>t.amenity==="place_of_worship"?"🕌":/hospital|clinic|doctors/.test(t.amenity||"")?"🏥":/school|college|university|kindergarten/.test(t.amenity||"")?"🏫":t.amenity==="pharmacy"?"💊":t.amenity==="police"?"🚓":t.amenity==="bank"?"🏦":t.amenity==="fuel"?"⛽":(t.amenity==="marketplace"||/mall|supermarket/.test(t.shop||""))?"🛒":/restaurant|cafe|fast_food/.test(t.amenity||"")?"🍽️":t.leisure==="park"?"🌳":"📍";
+async function nearMarks(p){ const k="nm"+(+p.lat).toFixed(3)+","+(+p.lng).toFixed(3); if(GEO_CACHE[k]) return GEO_CACHE[k];
+  const a=`(around:800,${p.lat},${p.lng})`, j=await ovp(`[out:json][timeout:8];(nwr${a}["amenity"~"place_of_worship|hospital|clinic|doctors|school|college|university|kindergarten|pharmacy|police|bank|fuel|marketplace|restaurant|cafe|post_office|townhall"][name];nwr${a}["shop"~"mall|supermarket"][name];nwr${a}["leisure"="park"][name];);out center 80;`);
+  const seen=new Set(), out=((j&&j.elements)||[]).map(e=>{ const t=e.tags||{}, la=e.lat??e.center?.lat, lo=e.lon??e.center?.lon; return {name:t["name:ar"]||t.name,kind:LM_KIND(t),lat:la,lng:lo,d:la?distLL(p,{lat:la,lng:lo}):1e9}; })
+    .filter(x=>x.name&&x.lat).sort((a,b)=>a.d-b.d).filter(x=>{ const kk=arNorm(x.name); if(seen.has(kk)) return false; seen.add(kk); return true; }).slice(0,10);
+  if(j) GEO_CACHE[k]=out; return j?out:null; }
+let NM_SEQ=0;
+async function showMarks(id,p,addr){ const box=$(id+"Nm"); if(!box) return; const my=++NM_SEQ; box.innerHTML=`<div class="hint" style="margin:6px 0">📌 ديدوّر أقرب نقاط دالة لموقعك…</div>`;
+  const L=await nearMarks(p); if(my!==NM_SEQ||!$(id+"Nm")) return;
+  if(!L||!L.length){ box.innerHTML=`<div class="hint" style="margin:6px 0">📌 ${L?"ما لكينا نقاط دالة مسجّلة قريبة. اكتب أقرب نقطة دالة بإيدك.":"ما كدرنا نجيب النقاط الدالة هسه. اكتبها بإيدك."}</div>`; return; }
+  box.innerHTML=`<div style="font-weight:700;margin:8px 0 6px">📌 اختار أقرب نقطة دالة لبيتك:</div><div class="chips">${L.map((m,i)=>`<button type="button" class="chip" data-nmi="${i}">${m.kind} ${esc(m.name)} <small>${m.d<1000?Math.max(10,Math.round(m.d/10)*10)+" م":(m.d/1000).toFixed(1)+" كم"}</small></button>`).join("")}</div>`;
+  box.querySelectorAll("[data-nmi]").forEach(b=>b.onclick=()=>{ const m=L[+b.dataset.nmi]; box.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===b));
+    if(addr){ const area=String(AREA_TXT||"").split("،").map(x=>x.trim()).filter(Boolean).slice(0,3).join("، "); addr.value=[area,"قرب "+m.name].filter(Boolean).join("، "); addr.dataset.auto="0"; addr.dispatchEvent(new Event("input")); }
+    toast("✔ انكتبت: قرب "+m.name); }); }
+async function geoSearch(q,center){ const k=q+"|"+Math.round(center.lat*10)+","+Math.round(center.lng*10); if(GEO_CACHE[k]) return GEO_CACHE[k];
+  const nomi=(async()=>{ try{ const r=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=8&countrycodes=iq&accept-language=ar&q=${encodeURIComponent(q)}&viewbox=${center.lng-1.2},${center.lat+1},${center.lng+1.2},${center.lat-1}`); const j=await r.json();
+    return j.map(x=>{ const a=x.address||{}; return {name:x.name||(x.display_name||"").split("،")[0].split(",")[0],sub:[a.road,a.suburb||a.neighbourhood||a.quarter,a.city_district,a.city||a.town||a.village||a.state].filter(Boolean).filter((v,i,A)=>A.indexOf(v)===i&&v!==x.name).slice(0,3).join("، "),lat:+x.lat,lng:+x.lon,zoom:x.type==="house"||x.type==="building"?18:x.addresstype==="road"?17:x.importance>0.5?13:16}; }); }catch(e){ return []; } })();
+  const pho=(async()=>{ try{ const r=await fetch(`https://photon.komoot.io/api/?limit=8&lat=${center.lat}&lon=${center.lng}&q=${encodeURIComponent(q)}`); const j=await r.json();
+    return (j.features||[]).filter(f=>(f.properties.countrycode||"").toUpperCase()==="IQ").map(f=>{ const P=f.properties; return {name:P.name||P.street||"",sub:[P.street,P.district,P.city||P.county,P.state].filter(Boolean).slice(0,3).join("، "),lat:f.geometry.coordinates[1],lng:f.geometry.coordinates[0],zoom:17}; }); }catch(e){ return []; } })();
+  const ovs=(async()=>{ const rx=arRx(q); if(rx.length<3) return []; const j=await ovp(`[out:json][timeout:8];nwr(around:25000,${center.lat},${center.lng})["name"~"${rx}",i];out center 25;`,8000);
+    return ((j&&j.elements)||[]).map(e=>{ const t=e.tags||{}; return {name:t["name:ar"]||t.name,sub:[LM_KIND(t),t["addr:street"],t["addr:suburb"]||t["addr:city"]].filter(Boolean).join(" "),lat:e.lat??e.center?.lat,lng:e.lon??e.center?.lon,zoom:18}; }).filter(x=>x.name&&x.lat); })();
+  const [a,b,c]=await Promise.all([nomi,pho,ovs]), seen=new Set();
+  const out=[...c,...a,...b].filter(x=>x.name&&isFinite(x.lat)).map(x=>({...x,d:distLL(center,x)})).filter(x=>{ const kk=arNorm(x.name)+"|"+x.lat.toFixed(3)+","+x.lng.toFixed(3); if(seen.has(kk)) return false; seen.add(kk); return true; })
+    .sort((x,y)=>x.d-y.d).slice(0,9).map(x=>({...x,sub:[x.sub,x.d<50000?(x.d<1000?Math.round(x.d)+" م":(x.d/1000).toFixed(1)+" كم"):""].filter(Boolean).join(" · ")}));
+  if(out.length) GEO_CACHE[k]=out; return out; }
 async function revGeo(p){ try{ const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=17&accept-language=ar&lat=${p.lat}&lon=${p.lng}`); const j=await r.json(); const a=j.address||{};
   return [a.city||a.town||a.state,a.city_district,a.suburb||a.neighbourhood||a.quarter,a.road].filter(Boolean).filter((v,i,A)=>A.indexOf(v)===i).join("، "); }catch(e){ return ""; } }
 function locate(cb){
   if(!navigator.geolocation) return toast("جهازك ما يدعم تحديد الموقع، حدده على الخريطة");
-  toast("ديحدد موقعك…");
-  navigator.geolocation.getCurrentPosition(p=>{ cb({lat:+p.coords.latitude.toFixed(6),lng:+p.coords.longitude.toFixed(6)}); toast("انحدد موقعك ✅"); },
-    e=>toast(e.code===1?"ما سمحت بالموقع. تكدر تحدده بالضغط على الخريطة":"ما كدرت أحدد موقعك، حدده على الخريطة"),{enableHighAccuracy:true,timeout:15000});
+  toast("ديحدد موقعك بالـ GPS… ثواني",4000); let best=null, done=false, w=null, t=null;
+  const fin=()=>{ if(done) return; done=true; try{ navigator.geolocation.clearWatch(w); }catch(e){} clearTimeout(t); if(!best) return toast("ما كدرت أحدد موقعك. شغّل الـ GPS، أو ابحث، أو اضغط على الخريطة",5000); const a=Math.round(best.coords.accuracy||0);
+    cb({lat:+best.coords.latitude.toFixed(6),lng:+best.coords.longitude.toFixed(6)}); toast(a>60?`انحدد تقريبياً (±${a} م). اسحب الدبوس لباب البيت بالضبط`:"انحدد موقعك ✅ (±"+a+" م)",5000); };
+  w=navigator.geolocation.watchPosition(p=>{ if(!best||p.coords.accuracy<best.coords.accuracy) best=p; if(p.coords.accuracy<=20) fin(); },
+    e=>{ if(best) return fin(); done=true; try{ navigator.geolocation.clearWatch(w); }catch(x){} clearTimeout(t); toast(e.code===1?"ما سمحت بالموقع. اسمحله من إعدادات الموبايل، أو حدده بالضغط على الخريطة":"ما كدرت أحدد موقعك، حدده على الخريطة",5000); },{enableHighAccuracy:true,maximumAge:0,timeout:20000});
+  t=setTimeout(fin,10000);
 }
 
 /* ---------- actions ---------- */
@@ -2548,7 +2644,7 @@ const A = {
     ()=>toast("لازم تسمح بالموقع"),{enableHighAccuracy:true,timeout:20000,maximumAge:0}); },
   prtReq:d=>{ const r=(St.all||[]).find(x=>x.id===d.id); if(!r) return; printPreview({title:r.type==="clinic"?"وصل حجز موعد":"وصل طلب زيارة منزلية",no:r.code,rows:[["الخدمة",r.serviceName],["المريض",r.patientName],["العمر",r.patientAge?r.patientAge+" سنة":""],["الهاتف",r.phone],["الموعد",r.when],["العنوان",r.type==="clinic"?"":r.landmark],...((r.tests||[]).length?[["التحاليل",r.tests.map(x=>x.name).join("، ")],["المبلغ",IQD(r.testsTotal!=null?r.testsTotal:testsTot(r.tests))]]:[]),["الكادر",r.nurseName||""],["الحالة",STATUS[r.status]||""]],note:"احتفظ بهذا الوصل لحين الزيارة"}); },
   prtTicket:d=>printPreview({title:"تذكرة دور",big:String(d.n||""),rows:[["العيادة",d.s]],note:"تابع دورك من تطبيق المجمع ← الدور بالعيادات"}),
-  prtRec:async d=>{ const r=recFind(d.id); if(!r) return; const debt=(+r.amount||0)-(+r.paid||0), T=REC_TYPES[r.type]||REC_TYPES.report; let svg="";
+  prtRec:async d=>{ const r=recFind(d.id); if(!r) return; if(r.form){ const P=(St.view==="pfile"&&St.arg?.u)||St.profile||{}; return lfPrint({form:r.form,name:r.patientName||P.name||"",age:P.age||"",gender:P.gender||"",date:r.date,ref:r.doctor,no:r.labNo||"",notes:r.notes,tech:r.tech||""}); } const debt=(+r.amount||0)-(+r.paid||0), T=REC_TYPES[r.type]||REC_TYPES.report; let svg="";
     try{ await loadJs("https://unpkg.com/qrcode-generator@1.4.4/qrcode.js"); const q=qrcode(0,"M"); q.addData("AHR:"+r.id); q.make(); svg=q.createSvgTag({cellSize:3,margin:1,scalable:true}); }catch(e){}
     const rows=[["المريض",r.patientName||St.profile?.name||""],["القسم",r.section],["الطبيب",r.doctor]]; if(r.test) rows.push([r.test,`${r.value} ${r.unit||""}`]);
     (r.meds||[]).forEach(m=>rows.push([m.name,[m.dose,`${+m.count||1} مرات باليوم`,`${+m.days||7} يوم`].filter(Boolean).join(" · ")])); (r.items||[]).forEach(it=>rows.push([it.name,money(it.price)])); if(r.next) rows.push(["الجلسة الجاية",r.next]);
@@ -2742,6 +2838,33 @@ Object.assign(A,{ testsEdit:async d=>{ const r=(St.all||[]).find(x=>x.id===d.id)
     testPickerWire("tPickS",true,t=>{ const i=$("tTot"); if(i&&i._init) i.value=t; if(i) i._init=1; }); },
   testsSave:async d=>{ if(St.ro) return; const T=testsPicked("tPickS"), tot=+digits($("tTot")?.value||"")||0;
     try{ await updateDoc(doc(db,"requests",d.id),{tests:T,testsTotal:tot,testsBy:St.role==="owner"?"المالك":((St.secName||"")+" · السكرتارية").replace(/^ · /,""),testsMs:Date.now()}); closeSheet(); toast("انحفظ ✔ المطلوب من المريض "+IQD(tot),4000); }catch(e){ toast("ما انحفظ: "+e.code); } } });
+Object.assign(A,{ lfFor:()=>go("labForms",{u:St.arg?.u}), lfOpen:d=>go("labForm",{fid:d.id,u:St.arg?.u}),
+  lfPrint:()=>{ const o=lfCollect(); if(!o.name) return $("lferr").textContent="اكتب اسم المريض"; if(!o.form.rows.some(r=>!r.h)) return $("lferr").textContent="اكتب نتيجة وحدة على الأقل"; lfPrint(o); },
+  lfSave:async()=>{ const a=St.arg||{}, o=lfCollect(), uid=a.u?.id||a.uid; $("lferr").textContent=""; if(!o.form.rows.some(r=>!r.h)) return $("lferr").textContent="اكتب نتيجة وحدة على الأقل";
+    if(!uid) return $("lferr").textContent="هذا المريض ما عنده حساب بالتطبيق. اختاره من «طلبات المختبر» فوق، أو اطبع بس.";
+    const ab=o.form.rows.filter(r=>r.f).map(r=>r.n);
+    try{ await addDoc(collection(db,"records"),{uid,patientName:o.name,type:"lab",title:o.form.title,date:o.date||today(),section:"المختبر الطبي",doctor:o.ref||"",notes:o.notes||"",form:o.form,labNo:o.no,tech:o.tech||"",...(ab.length?{abn:ab}:{}),ms:Date.now(),by:St.user.email}); toast("انحفظت النتيجة بملف المريض ✔ يشوفها بالتطبيق",4000); }
+    catch(e){ $("lferr").textContent=e.code==="permission-denied"?"ما عندك صلاحية «ملفات المرضى». تكدر تطبع، والمالك يفعّلها من الصلاحيات.":"ما انحفظت: "+e.code; } },
+  lfEdit:d=>go("labFormEdit",{fid:d.id}), lfNew:()=>go("labFormEdit",{fid:"",nw:1}) });
+VIEWS.labFormEdit = () => { const a=St.arg||{}, F0=a.nw?{id:"",ic:"🧪",t:"",rows:[{n:"",u:"",r:""}]}:lfGet(a.fid); if(!F0) return `${top("تعديل")}<div class="wrap"></div>`; const F=a.draft||(a.draft=JSON.parse(JSON.stringify(F0)));
+  return `${top("✏️ "+(a.nw?"فورمة جديدة":"تعديل الفورمة"),"الأسماء والوحدات والقيم الطبيعية")}<div class="wrap"><div class="card">
+  <div class="row"><label style="flex:0 0 70px">رمز<input id="lfeI" value="${esc(F.ic||"")}"></label><label>اسم الفورمة<input id="lfeT" dir="auto" value="${esc(F.t||"")}"></label></div>
+  <label>ملاحظة تطلع أسفل التقرير (اختياري)<input id="lfeNote" dir="auto" value="${esc(F.note||"")}"></label></div>
+  ${F.rows.map((r,i)=>`<div class="card lfer" data-i="${i}">${r.h!==undefined?`<label>عنوان قسم<input data-k="h" dir="ltr" value="${esc(r.h)}"></label>`:`<div class="row"><label>الفحص<input data-k="n" dir="ltr" value="${esc(r.n||"")}"></label><label style="flex:0 0 110px">الوحدة<input data-k="u" dir="ltr" value="${esc(r.u||"")}"></label></div>
+    <div class="row"><label>الطبيعي (رجال/للكل)<input data-k="r" dir="ltr" value="${esc(r.r||"")}" placeholder="مثل 4.0 - 11.0 أو < 200"></label><label>الطبيعي للنساء (إذا يختلف)<input data-k="rf" dir="ltr" value="${esc(r.rf||"")}"></label></div>
+    <label>اختيارات جاهزة (افصل بـ |) إذا النتيجة كلام<input data-k="o" dir="ltr" value="${esc(r.o||"")}" placeholder="Nil|+|++"></label>`}
+    <div class="acts"><button type="button" class="btn sm sec" data-a="lfeMv" data-i="${i}" data-d="-1">⬆️</button><button type="button" class="btn sm sec" data-a="lfeMv" data-i="${i}" data-d="1">⬇️</button><button type="button" class="btn sm red" data-a="lfeDel" data-i="${i}">حذف</button></div></div>`).join("")}
+  <div class="acts"><button type="button" class="btn sec" data-a="lfeAdd">+ فحص</button><button type="button" class="btn sec" data-a="lfeAdd" data-h="1">+ عنوان قسم</button></div>
+  <div class="err" id="lfeErr"></div><div class="acts"><button type="button" class="btn" data-a="lfeSave">💾 حفظ الفورمة</button>${!a.nw&&F0.dflt&&F0.edited?`<button type="button" class="btn line" data-a="lfeReset">↩️ رجّع الأصلية</button>`:""}${!a.nw?`<button type="button" class="btn red" data-a="lfeRemove">🗑️ احذف الفورمة</button>`:""}<button type="button" class="btn line" data-go="labForms">رجوع</button></div></div>`; };
+const lfeKeep=()=>{ const a=St.arg, F=a.draft; F.ic=val("lfeI")||"🧪"; F.t=val("lfeT"); F.note=val("lfeNote"); document.querySelectorAll(".lfer").forEach(c=>{ const r=F.rows[+c.dataset.i]; c.querySelectorAll("[data-k]").forEach(x=>{ const v=x.value.trim(); if(v||x.dataset.k==="h") r[x.dataset.k]=v; else delete r[x.dataset.k]; }); }); };
+Object.assign(A,{ lfeAdd:d=>{ lfeKeep(); St.arg.draft.rows.push(d.h?{h:""}:{n:"",u:"",r:""}); render(); window.scrollTo(0,document.body.scrollHeight); },
+  lfeDel:d=>{ lfeKeep(); St.arg.draft.rows.splice(+d.i,1); render(); },
+  lfeMv:d=>{ lfeKeep(); const R=St.arg.draft.rows, i=+d.i, j=i+(+d.d); if(j<0||j>=R.length) return; [R[i],R[j]]=[R[j],R[i]]; render(); },
+  lfeSave:async()=>{ if(!lfEditor()) return; lfeKeep(); const a=St.arg, F=a.draft; F.rows=F.rows.filter(r=>r.h!==undefined?r.h:r.n); if(!F.t) return $("lfeErr").textContent="اكتب اسم الفورمة"; if(!F.rows.some(r=>r.n)) return $("lfeErr").textContent="ضيف فحص واحد على الأقل";
+    const id=a.nw?("c"+Date.now().toString(36)):F.id, data={ic:F.ic,t:F.t,note:F.note||"",rows:F.rows,del:false,updMs:Date.now(),by:St.user.email};
+    try{ await setDoc(doc(db,"labforms",id),data); LFC=LFC||{}; LFC[id]={id,...data}; toast("انحفظت الفورمة ✔"); go("labForm",{fid:id},true); }catch(e){ $("lfeErr").textContent=e.code==="permission-denied"?"لازم المالك ينشر ملف قواعد Firebase الجديد أول":"ما انحفظت: "+e.code; } },
+  lfeReset:async()=>{ if(!confirm("ترجّع الفورمة الأصلية وتنمسح تعديلاتك؟")) return; const id=St.arg.draft.id; try{ await deleteDoc(doc(db,"labforms",id)); if(LFC) delete LFC[id]; toast("رجعت الأصلية"); go("labForm",{fid:id},true); }catch(e){ toast("ما رجعت: "+e.code); } },
+  lfeRemove:async()=>{ if(!confirm("تحذف هاي الفورمة من القائمة؟")) return; const id=St.arg.draft.id, isD=LFD.some(f=>f.id===id); try{ if(isD) await setDoc(doc(db,"labforms",id),{del:true,updMs:Date.now(),by:St.user.email}); else await deleteDoc(doc(db,"labforms",id)); if(LFC){ if(isD) LFC[id]={id,del:true}; else delete LFC[id]; } toast("انحذفت"); go("labForms",null,true); }catch(e){ toast("ما انحذفت: "+e.code); } } });
 Object.assign(A,{ accMenu:()=>sheet(accMenuHtml()+`<button class="btn line" data-a="close">رجوع</button>`), accGo:d=>{ if(d.s===ACC_SLOT) return closeSheet(); accGo(d.s); }, accAdd:()=>accNew(),
   accForget:async d=>{ if(!confirm("تشيل هذا الحساب من هذا الجهاز؟ راح يطلع منه، وتكدر ترجع تضيفه بأي وقت.")) return; await accForget(d.s); toast("انشال من الجهاز"); if(St.view==="login"&&(!$("sheet")||$("sheet").classList.contains("hide"))) render(); else A.accMenu(); }, pwEye:()=>pwEye() });
 document.addEventListener("click",e=>{

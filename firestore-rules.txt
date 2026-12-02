@@ -146,6 +146,8 @@ service cloud.firestore {
     }
     // keys of paid services (WhatsApp, SMS, AI): the owner writes, owner and secretary use them
     // 📲 auto-forward of requests to the clinic WhatsApp: everyone signed in reads the setting (the patient phone sends), only the owner changes it. status is written by the server.
+    // 🧾 lab report forms (side lab): staff and lab employees read and edit them
+    match /labforms/{id} { allow read: if isStaff() || isEmployee(); allow write: if isStaff() || (isEmployee() && myDept() == 'lab'); }
     match /waauto/{id} { allow read: if signedIn(); allow write: if isOwner(); }
     match /secrets/{id} {
       allow read: if isStaff();
