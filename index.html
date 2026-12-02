@@ -161,7 +161,7 @@ a.btn{text-decoration:none}
 .bar{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:14px}.bar span:first-child{width:38%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bar i{display:block;height:14px;border-radius:7px;background:linear-gradient(90deg,#2b78c2,#1d4e7e);min-width:3px}.bar b{min-width:28px}
 .kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}.kpis div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}.kpis b{display:block;font-size:26px;color:var(--pri)}.kpis small{color:var(--mut)}
 #tmap{height:62vh;border-radius:16px;border:1px solid var(--line)}
-body.ro [data-a]:not([data-a=close]):not([data-a=shareRec]):not([data-a=sayRec]):not([data-a=bigMode]):not([data-a=prtReq]):not([data-a=prtTicket]):not([data-a=prtRec]):not([data-a=prtGo]):not([data-a=logout]):not([data-a=profMenu]):not([data-a=pmGo]):not([data-a=appRefresh]):not([data-a=devContact]):not([data-a=openChat]):not([data-a=openP]):not([data-a=openTrack]):not([data-a=viewFile]):not([data-a=recF]):not([data-a=reloadP]):not([data-a=replay]):not([data-a=trackAsk]):not([data-a=setLang]):not([data-a=shopCat]):not([data-a=back]):not([data-a=askF]):not([data-a=accMenu]):not([data-a=accGo]):not([data-a=accAdd]):not([data-a=accForget]):not([data-a=pwEye]):not([data-a=wnShow]){display:none!important}
+body.ro [data-a]:not([data-a=close]):not([data-a=shareRec]):not([data-a=sayRec]):not([data-a=bigMode]):not([data-a=prtReq]):not([data-a=prtTicket]):not([data-a=prtRec]):not([data-a=prtGo]):not([data-a=logout]):not([data-a=profMenu]):not([data-a=pmGo]):not([data-a=appRefresh]):not([data-a=devContact]):not([data-a=openChat]):not([data-a=openP]):not([data-a=openTrack]):not([data-a=viewFile]):not([data-a=recF]):not([data-a=reloadP]):not([data-a=replay]):not([data-a=trackAsk]):not([data-a=setLang]):not([data-a=shopCat]):not([data-a=back]):not([data-a=askF]):not([data-a=accMenu]):not([data-a=accGo]):not([data-a=accAdd]):not([data-a=accForget]):not([data-a=pwEye]):not([data-a=wnShow]):not([data-a=kpiX]){display:none!important}
 body.ro form,body.ro .cbar,body.ro select[data-status],body.ro select[data-nurse],body.ro select[data-xfer],body.ro [data-a=empSave]{display:none!important}
 body.ro .top>div::after{content:"👁️ مشاهدة فقط";display:inline-block;margin-top:4px;background:#fff6e0;color:#7a5a17;border-radius:10px;padding:1px 10px;font-size:12px;font-weight:700}
 html.dark{filter:invert(.9) hue-rotate(180deg);background:#111}html.dark img,html.dark .leaflet-tile,html.dark video,html.dark canvas.sig{filter:invert(1) hue-rotate(180deg)}
@@ -279,6 +279,7 @@ body.big{zoom:1.2}body.big .btn{min-height:52px}
 .lfin{width:100%;border-collapse:collapse;margin:10px 0}.lfin td,.lfin th{padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:middle}.lfin th{font-size:13px;color:var(--mut);text-align:right}.lfin td:first-child{text-align:left}.lfin input{min-height:40px;padding:6px 8px;margin:0}.lfin .lfs td,.lfmini .lfs td{background:var(--pri2);color:var(--pri);font-weight:700;text-align:left}.lfin .lfrg{color:var(--mut);white-space:nowrap}.lfv.lfbad{border-color:#c0392b!important;color:#c0392b;font-weight:700;background:#fff3f2}
 .lfmini{width:100%;border-collapse:collapse;margin:6px 0;font-size:14px}.lfmini td{padding:4px;border-bottom:1px solid var(--line)}.lfmini .lfa td{color:#c0392b}
 #verBan{position:fixed;inset-inline:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:9990;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#1d4e7e;color:#fff;border-radius:16px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-weight:700}#verBan button{background:#fff;color:#1d4e7e;border:0;border-radius:12px;padding:8px 14px;font:inherit;font-weight:800;cursor:pointer}
+.kpis>div[data-a],.kpis>div[data-go]{cursor:pointer;position:relative;transition:transform .12s}.kpis>div[data-a]:active,.kpis>div[data-go]:active{transform:scale(.97)}.kpis>div[data-a]::after,.kpis>div[data-go]::after{content:"🔍";position:absolute;top:5px;inset-inline-end:7px;font-size:10px;opacity:.35}.kpis>div.on{outline:2px solid var(--pri);background:#f2f7fc}
 </style>
 </head>
 <body>
@@ -334,7 +335,7 @@ const OWNER = "mlak73939@gmail.com";
 const SECRETARY = "secretary@artohikmat.com"; const SECRETARIES=[SECRETARY], SEC_NAMES={}; const SECS_OF=L=>(L||[]).filter(e=>e&&e.sec&&e.email).map(e=>String(e.email).toLowerCase()); // أي موظف ينعلّم «سكرتارية» بملفه ياخذ شغل الاستقبال كامل
 const APPLE_ENABLED = false;   // يتفعل بعد فتح حساب مطوّر آبل
 const PHONE_ENABLED = false;   // يتفعل بعد تفعيل الخطة المدفوعة لرسائل الرمز
-const VERSION = "5.1";
+const VERSION = "5.2";
 
 const ICONS = {
   nurse:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2l4 4M17 7l3-3M19 9l-8.7 8.7a2 2 0 0 1-2.8 0l-1.2-1.2a2 2 0 0 1 0-2.8L15 5M9 11l4 4M5 19l-3 3M14 4l6 6"/></svg>',
@@ -501,7 +502,7 @@ const CLINIC_ONLY={beauty:"عيادة التجميل",dental:"عيادة الأ�
 const svcList = () => (St.config.services||DEFAULT_SERVICES).filter(s=>s.on!==false);
 const svcById = id => (St.config.services||DEFAULT_SERVICES).find(s=>s.id===id);
 const fmtTime = r => { const d=r.createdMs?new Date(r.createdMs):null; return d? d.toLocaleDateString("ar-IQ",{day:"numeric",month:"long"})+" – "+d.toLocaleTimeString("ar-IQ",{hour:"numeric",minute:"2-digit"}) : ""; };
-const VIEWER="manar@artohikmat.com", RO_OK=["wnShow","accMenu","accGo","accAdd","accForget","pwEye","pdfRec","dentOpen","planOpen","walOpen","dentKid","dentBack","lkTheme","lkReset","tcRoom","smpLabel","exCat","wCal","shareRec","sayRec","bigMode","prtReq","prtTicket","prtRec","prtGo","close","logout","tvMode","botAsk","copyTopic","mapPick","profMenu","pmGo","appRefresh","devContact","setLang","openChat","openP","openTrack","viewFile","recF","reloadP","replay","toLogin","trackAsk","shopCat","back","askF","hT","peEdit"];
+const VIEWER="manar@artohikmat.com", RO_OK=["kpiX","wnShow","accMenu","accGo","accAdd","accForget","pwEye","pdfRec","dentOpen","planOpen","walOpen","dentKid","dentBack","lkTheme","lkReset","tcRoom","smpLabel","exCat","wCal","shareRec","sayRec","bigMode","prtReq","prtTicket","prtRec","prtGo","close","logout","tvMode","botAsk","copyTopic","mapPick","profMenu","pmGo","appRefresh","devContact","setLang","openChat","openP","openTrack","viewFile","recF","reloadP","replay","toLogin","trackAsk","shopCat","back","askF","hT","peEdit"];
 const roleOf = u => { const e=(u?.email||"").toLowerCase(); return e===OWNER||e===VIEWER?"owner":SECRETARIES.includes(e)?"secretary":"patient"; };
 /* ---------- login devices log ---------- */
 async function deviceName(){
@@ -996,6 +997,7 @@ const lfCollect=()=>{ const a=St.arg||{}, F=lfGet(a.fid), g=val("lfG"); const ro
   return {form:{fid:F.id,title:F.t,note:F.note||"",rows:used},name:val("lfN"),age:val("lfA"),gender:g,date:val("lfD"),ref:val("lfR"),no:val("lfNo"),notes:val("lfNotes"),tech:St.me?.name||(St.role==="owner"?"":St.secName||"")}; };
 /* 📢 «شنو الجديد»: لمن ينزل تحديث، كل واحد يشوف مميزاته أول ما يفتح، والكادر يوصلهم إشعار ntfy ({s:1} = للكادر بس) */
 const CHANGES=[
+ {v:"5.2",d:"2026-12-02",items:[{t:"🔍 مربعات الأرقام تنضغط وتطلّع تفاصيلها: طلبات القسم، الأجهزة، الإحصائيات، التقييمات",s:1}]},
  {v:"5.1",d:"2026-12-02",items:["🧪 تختار التحاليل اللي تريدها وإنت تطلب","📌 تحديد الموقع صار أدق، ويطلعلك أقرب نقاط دالة لبيتك تختار منها","📞 رقم المجمع الجديد 07701112711 (اتصال وواتساب)","🔁 تبديل الحسابات من صورتك، والتطبيق ما يطلب تسجيل دخول كل مرة",{t:"🧾 فورمات التحاليل للمختبر: نتائج، تلوين الغير طبيعي، طباعة، وحفظ بملف المريض",s:1},{t:"💰 «التحاليل والمبلغ»: المطلوب من المريض يطلع بكل طلب",s:1},{t:"🩺 الكشفية تطلع بحجوزات الأطباء",s:1},{t:"💵 المبالغ تنكتب بالألف: 15 = 15,000",s:1}]}
 ];
 const APP_V=CHANGES[0].v, APP_K="homecare", WN_NAME="تطبيق المرضى";
@@ -1008,7 +1010,7 @@ let WN_DONE=false;
 function whatsNew(force){ if(!force&&WN_DONE) return; if(!force&&WN_BUSY()) return setTimeout(()=>whatsNew(),900);
   let seen=""; try{ seen=localStorage.getItem("ahSeen_"+APP_K)||""; localStorage.setItem("ahSeen_"+APP_K,APP_V); }catch(e){} WN_DONE=true;
   if(!seen&&!force) seen=BOOT_ACT?"0":APP_V;
-  const L=force?CHANGES.slice(0,3):CHANGES.filter(c=>vNum(c.v)>vNum(seen)).slice(0,4); if(L.length) WN_OPEN(wnHtml(L)); }
+  const L=(force?CHANGES.slice(0,3):CHANGES.filter(c=>vNum(c.v)>vNum(seen)).slice(0,4)).filter(c=>wnList(c).length); if(L.length) WN_OPEN(wnHtml(L)); }
 let VER_W=false;
 function verWatch(){ if(VER_W) return; VER_W=true; try{ onSnapshot(doc(db,"pub_ver",APP_K),s=>{ const d=s.data(); if(!d||vNum(d.v)<=vNum(APP_V)||document.getElementById("verBan")) return;
     const b=document.createElement("div"); b.id="verBan"; b.innerHTML=`<span>🎉 نزل تحديث جديد (${esc(d.v)})</span><button type="button">حدّث هسه</button>`; b.querySelector("button").onclick=()=>{ try{ window.refreshApp?window.refreshApp():location.reload(); }catch(e){ location.reload(); } }; document.body.appendChild(b);
@@ -1019,6 +1021,16 @@ async function verAnnounce(){ if(!WN_OWNER()||VER_A) return; VER_A=true; try{ co
   [...new Set(WN_TOPICS().filter(Boolean))].forEach(tp=>WN_PUSH(tp,"📢 نزل تحديث جديد — "+WN_NAME+" "+APP_V,msg)); }catch(e){} }
 const afterLogin=()=>{ setTimeout(()=>{ whatsNew(); verWatch(); },1500); setTimeout(verAnnounce,8000); };
 function whenFree(f){ const t=()=>WN_BUSY()?setTimeout(t,1200):f(); t(); }
+/* 🔍 مربعات الأرقام تنضغط وتطلّع تفاصيلها */
+const KPR=new Map();
+const kp=(k,t,f)=>{ KPR.set(k,{t,f}); return `data-a="kpiX" data-k="${esc(k)}"`; };
+const kpE=t=>`<div class="empty"><p>${t||"ماكو شي"}</p></div>`;
+const kpReq=L=>L.length?L.slice().sort((a,b)=>(b.createdMs||0)-(a.createdMs||0)).slice(0,120).map(r=>`<div class="rec"><div class="h"><b>${esc(r.serviceName||"")}</b><span class="st ${esc(r.status)}">${STATUS[r.status]||""}</span></div><p class="kv">👤 ${esc(r.patientName||"")}${r.nurseName?` · 🧑‍⚕️ ${esc(r.nurseName)}`:""}</p><p class="kv"><small>${esc(fmtTime(r))}</small></p></div>`).join(""):kpE("ماكو طلبات");
+const kpCnt=(L,f)=>{ const o={}; L.forEach(x=>{ const k=f(x)||"—"; o[k]=(o[k]||0)+1; }); return Object.entries(o).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="rd"><span>${esc(k)}</span><b>${v}</b></div>`).join(""); };
+const kpUsers=U=>!U?kpE("ديحمّل…"):U.length?`<p class="kv">${U.length} مريض</p>`+U.slice().sort((a,b)=>String(b.consentAt||"").localeCompare(String(a.consentAt||""))).slice(0,200).map(u=>`<div class="rd"><span>${esc(u.name||"بدون اسم")}<small style="display:block;color:var(--mut)" dir="ltr">${esc(u.phone||"")}</small></span><small>${esc(String(u.consentAt||"").slice(0,10))}</small></div>`).join(""):kpE("ماكو مرضى");
+const kpRate=R=>R.length?R.slice().sort((a,b)=>(b.ratedMs||b.createdMs||0)-(a.ratedMs||a.createdMs||0)).slice(0,120).map(r=>`<div class="rec"><div class="h"><b>${esc(r.patientName||"")}</b>${stars(Math.round(r.rating))}</div><p class="kv">${esc(r.serviceName||"")}${r.nurseName?` · 🧑‍⚕️ ${esc(r.nurseName)}`:""}</p>${r.ratingNote?`<p class="kv">💬 ${esc(r.ratingNote)}</p>`:""}</div>`).join(""):kpE("ماكو تقييمات بعد");
+const kpDev=L=>L.length?L.map(x=>`<div class="rd"><span><b>${esc(ROLE_AR[x.role]||x.role)}</b><small style="display:block;color:var(--mut)">📱 ${esc(x.device||"")} · ${esc(APP_AR[x.app]||x.app||"")}</small></span><small>${agoAr(x.lastMs)}</small></div>`).join(""):kpE("ماكو أجهزة");
+const kpiX=d=>{ const r=KPR.get(d.k); if(!r) return; let h; try{ h=r.f(); }catch(e){ h=kpE("ما كدرت أطلع التفاصيل"); } sheet(`<h2>${r.t}</h2>${h}<button class="btn line" data-a="close" style="margin-top:10px">إغلاق</button>`); };
 /* 📲 إرسال الطلب تلقائياً لواتساب المجمع (إذا الإدارة مفعّلته) */
 const waAutoMode=()=>{ const a=St.waAuto||{}; if(a.mode==="free"&&Object.values(a.keys||{}).some(Boolean)) return "free"; if(a.mode==="server") return "server"; return ""; };
 function waAutoSend(text){ const m=waAutoMode(); if(!m) return false; if(m==="free"){ const K=St.waAuto.keys||{}, L=[["sec",clinicTel()]]; if(ownerWa()) L.push(["own",ownerTel()]);
@@ -1867,8 +1879,8 @@ VIEWS.pharmQ.after = () => { document.querySelectorAll("[data-phvid]").forEach(i
 async function phMark(id,data){ try{ await updateDoc(doc(db,"o_asks",id),{...data,phBy:(St.user.email||"").toLowerCase(),phMs:Date.now(),updMs:Date.now()}); return true; }catch(e){ toast("ما تم: "+e.code,4500); return false; } }
 
 /* ---------- employee: department requests ---------- */
-VIEWS.deptReqs = () => { const L=St.deptReqs||[], t0=new Date(today()).getTime(), f=St.arg?.f||"open", F=L.filter(r=>f==="all"||(f==="open"?!["done","cancelled"].includes(r.status):r.status===f));
-  return `${top("طلبات قسمي",esc(DEPTS[St.me?.dept]||""))}<div class="wrap">${St.me?.dept==="lab"?`<button class="btn" data-go="labForms" style="margin-bottom:10px">🧾 فورمات التحاليل (السايد لاب)</button>`:""}<div class="kpis"><div><b>${L.filter(r=>(r.createdMs||0)>=t0).length}</b><small>طلبات اليوم</small></div><div><b>${L.filter(r=>r.status==="new").length}</b><small>جديدة</small></div><div><b>${L.filter(r=>!["done","cancelled"].includes(r.status)).length}</b><small>مفتوحة</small></div><div><b>${L.filter(r=>r.status==="done"&&(r.updatedMs||0)>=t0).length}</b><small>خلصت اليوم</small></div></div>
+VIEWS.deptReqs = () => { const L=St.deptReqs||[], t0=new Date(today()).getTime(), f=St.arg?.f||"open", F=L.filter(r=>f==="all"||(f==="today"?(r.createdMs||0)>=t0:f==="doneT"?(r.status==="done"&&(r.updatedMs||0)>=t0):f==="open"?!["done","cancelled"].includes(r.status):r.status===f));
+  return `${top("طلبات قسمي",esc(DEPTS[St.me?.dept]||""))}<div class="wrap">${St.me?.dept==="lab"?`<button class="btn" data-go="labForms" style="margin-bottom:10px">🧾 فورمات التحاليل (السايد لاب)</button>`:""}<div class="kpis">${[["today","طلبات اليوم",L.filter(r=>(r.createdMs||0)>=t0).length],["new","جديدة",L.filter(r=>r.status==="new").length],["open","مفتوحة",L.filter(r=>!["done","cancelled"].includes(r.status)).length],["doneT","خلصت اليوم",L.filter(r=>r.status==="done"&&(r.updatedMs||0)>=t0).length]].map(([k,n,v])=>`<div data-a="deptF" data-k="${k}" class="${f===k?"on":""}"><b>${v}</b><small>${n}</small></div>`).join("")}</div>${f==="today"||f==="doneT"?`<p class="kv" style="margin:-4px 0 8px">📋 ${f==="today"?"طلبات اليوم":"اللي خلصت اليوم"} (${F.length})</p>`:""}
   <div class="filters">${[["open","المفتوحة"],["new","الجديدة"],["done","المكتملة"],["all","الكل"]].map(([k,n])=>`<button class="chip ${f===k?"on":""}" data-a="deptF" data-k="${k}">${n}</button>`).join("")}</div>
   ${F.map(r=>`<div class="req"><div class="h"><b>${esc(r.serviceName)}</b><span class="st ${esc(r.status)}">${STATUS[r.status]||""}</span></div>
     <p class="kv">المريض: <b>${esc(r.patientName)}</b> – ${esc(r.patientAge||"")} سنة · ${esc(r.patientGender||"")}</p><p class="kv">الموعد: <b>${esc(r.when||"")}</b></p>
@@ -1882,7 +1894,7 @@ VIEWS.deptReqs = () => { const L=St.deptReqs||[], t0=new Date(today()).getTime()
 /* ---------- staff: more menu ---------- */
 VIEWS.devices = () => { const me=curSid("homecare",St.user), L=St.sess||[], act=L.filter(x=>!x.revoked);
   return `${top("الأجهزة الداخلة","منو دخل بحساب المالك والسكرتارية ومنار والموظفين")}<div class="wrap">
-  <div class="kpis"><div><b>${act.length}</b><small>جهاز داخل هسة</small></div><div><b>${act.filter(x=>x.role==="secretary").length} / ${act.filter(x=>x.role==="viewer").length}</b><small>السكرتارية / منار</small></div></div>
+  <div class="kpis"><div ${kp("dv.a","📱 الأجهزة الداخلة هسة",()=>kpDev(act))}><b>${act.length}</b><small>جهاز داخل هسة</small></div><div ${kp("dv.s","📱 أجهزة السكرتارية ومنار",()=>kpDev(act.filter(x=>x.role==="secretary"||x.role==="viewer")))}><b>${act.filter(x=>x.role==="secretary").length} / ${act.filter(x=>x.role==="viewer").length}</b><small>السكرتارية / منار</small></div></div>
   ${L.map(x=>`<div class="rec" style="${x.revoked?"opacity:.55":""}"><div class="h"><b>${esc(ROLE_AR[x.role]||x.role)}</b><small>${agoAr(x.lastMs)}</small></div>
     <p class="kv">📱 ${esc(x.device)}${x.id===me?` <span class="lk">هذا الجهاز</span>`:""}</p><p class="kv">${esc(APP_AR[x.app]||x.app)} · <span dir="ltr">${esc(x.email)}</span></p>
     <p class="kv">أول دخول: ${new Date(x.firstMs).toLocaleString("ar-IQ",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})}</p>
@@ -1979,9 +1991,9 @@ VIEWS.stats = () => { const R=St.all, U=St.statUsers;
   const bars=L=>{ const mx=Math.max(1,...L.map(x=>x[1])); return L.map(([n,v])=>`<div class="bar"><span>${esc(n)}</span><i style="width:${Math.round(v/mx*50)}%"></i><b>${v}</b></div>`).join("")||`<p class="kv">ماكو بيانات بعد.</p>`; };
   const rated=R.filter(r=>r.rating), avg=rated.length?rated.reduce((t,r)=>t+r.rating,0)/rated.length:0, done=R.filter(r=>r.status==="done").length, mth=today().slice(0,7);
   return `${top("التقارير والإحصائيات","تطبيق المرضى")}<div class="wrap"><div class="kpis">
-    <div><b>${U?U.length:"…"}</b><small>مريض مسجّل</small></div><div><b>${U?U.filter(u=>String(u.consentAt||"").slice(0,7)===mth).length:"…"}</b><small>مريض جديد هذا الشهر</small></div>
-    <div><b>${R.length}</b><small>كل الطلبات</small></div><div><b>${R.length?Math.round(done/R.length*100):0}%</b><small>نسبة الطلبات المكتملة</small></div>
-    <div><b>${avg?avg.toFixed(1):"–"}</b><small>متوسط التقييم (${rated.length})</small></div><div><b>${St.chats.length}</b><small>محادثة</small></div></div>
+    <div ${kp("st.u","👥 المرضى المسجّلين",()=>kpUsers(U))}><b>${U?U.length:"…"}</b><small>مريض مسجّل</small></div><div ${kp("st.n","🆕 مرضى جدد هذا الشهر",()=>kpUsers(U&&U.filter(u=>String(u.consentAt||"").slice(0,7)===mth)))}><b>${U?U.filter(u=>String(u.consentAt||"").slice(0,7)===mth).length:"…"}</b><small>مريض جديد هذا الشهر</small></div>
+    <div ${kp("st.r","📋 كل الطلبات",()=>`<div class="card"><b>حسب الحالة</b>${kpCnt(R,r=>STATUS[r.status])}</div><div class="card"><b>حسب الخدمة</b>${kpCnt(R,r=>r.serviceName)}</div><h3 style="margin:10px 0 6px">آخر الطلبات</h3>`+kpReq(R))}><b>${R.length}</b><small>كل الطلبات</small></div><div ${kp("st.d","✅ الطلبات المكتملة",()=>`<p class="kv">${done} من ${R.length} طلب خلصت = ${R.length?Math.round(done/R.length*100):0}%</p><div class="card">${kpCnt(R,r=>STATUS[r.status])}</div>`+kpReq(R.filter(r=>r.status==="done")))}><b>${R.length?Math.round(done/R.length*100):0}%</b><small>نسبة الطلبات المكتملة</small></div>
+    <div ${kp("st.t","⭐ تقييمات المرضى",()=>(rated.length?`<p class="kv">المتوسط ${avg.toFixed(1)} من ${rated.length} تقييم</p>`:"")+kpRate(rated))}><b>${avg?avg.toFixed(1):"–"}</b><small>متوسط التقييم (${rated.length})</small></div><div data-go="chats"><b>${St.chats.length}</b><small>محادثة</small></div></div>
     <div class="card"><b>الطلبات آخر 6 أشهر</b>${bars(byM)}</div>
     <div class="card"><b>أكثر الخدمات طلباً</b>${bars(cnt(r=>String(r.serviceName||"").replace("موعد بالعيادة – ","🏥 ")))}</div>
     <div class="card"><b>حالة الطلبات</b>${bars(cnt(r=>STATUS[r.status]))}</div>
@@ -2409,7 +2421,7 @@ VIEWS.account = () => { const p=St.profile||{}, staff=St.role!=="patient"; retur
 /* ---------- staff ---------- */
 VIEWS.staff = () => { const rated=St.all.filter(r=>r.rating), avg=rated.length?(rated.reduce((t,r)=>t+r.rating,0)/rated.length):0; const f=St.filter, c=k=>St.all.filter(r=>r.status===k).length, list=St.all.filter(r=>f==="all"||r.status===f);
   return `${top("الطلبات والمواعيد",St.role==="owner"?"لوحة المالك":"لوحة السكرتارية")}<div class="wrap">
-  ${rated.length?`<div class="card" style="display:flex;align-items:center;gap:10px">متوسط تقييم المرضى: ${stars(Math.round(avg))} <b>${avg.toFixed(1)}</b> <small style="color:var(--mut)">(${rated.length} تقييم)</small></div>`:""}
+  ${rated.length?`<div class="card" ${kp("sf.r","⭐ تقييمات المرضى",()=>kpRate(rated))} style="display:flex;align-items:center;gap:10px;cursor:pointer">متوسط تقييم المرضى: ${stars(Math.round(avg))} <b>${avg.toFixed(1)}</b> <small style="color:var(--mut)">(${rated.length} تقييم)</small></div>`:""}
   <div class="filters">${[["new","جديد"],["contacted","تم التواصل"],["done","تمت الزيارة"],["cancelled","ملغي"],["all","الكل"]].map(([k,n])=>`<button class="chip ${f===k?"on":""}" data-filter="${k}">${n} (${k==="all"?St.all.length:c(k)})</button>`).join("")}</div>
   ${list.length? list.map(r=>`<div class="req"><div class="h"><b>${esc(r.serviceName)}<span class="tg">${r.type==="clinic"?"بالعيادة":"منزلية"}</span></b><span class="st ${esc(r.status)}">${STATUS[r.status]||""}</span></div>
     <p class="kv">رقم الطلب: <b dir="ltr">${esc(r.code)}</b> · ${esc(fmtTime(r))}${r.dept&&r.dept!=="other"?` · القسم: <b>${esc(DEPTS[r.dept]||r.dept)}</b>`:""}${r.xferFrom!==undefined&&r.xferMs?` <span class="lk">🔀 محوّل</span>`:""}</p>
@@ -2871,7 +2883,7 @@ const A = {
     try{ await setDoc(doc(db,"config","app"),data,{merge:true}); St.config=normCfg({...St.config,...data}); St.cfgDraft=null; render(); toast("انحفظت الإعدادات، وصارت تبين عند المرضى"); }catch(e){ toast("ما انحفظت: "+e.code); } }
 };
 const accMe=u=>{ afterLogin(); return accNote(u, St.role==="owner"?(St.ro?"منار · مشاهدة":"د. محمد جاسم الشيخلي"):St.role==="secretary"?((St.secName||"")+" · سكرتارية").replace(/^ · /,""):St.role==="employee"?(St.me?.name||u.email):(St.profile?.name||u.displayName||u.email||u.phoneNumber), St.role==="employee"?(St.empProf?.photo||u.photoURL):St.role==="patient"?(St.profile?.photo||u.photoURL):""); };
-Object.assign(A,{ wnShow:()=>whatsNew(true), testsEdit:async d=>{ const r=(St.all||[]).find(x=>x.id===d.id); if(!r||St.ro) return; await labLoad(true);
+Object.assign(A,{ kpiX, wnShow:()=>whatsNew(true), testsEdit:async d=>{ const r=(St.all||[]).find(x=>x.id===d.id); if(!r||St.ro) return; await labLoad(true);
     sheet(`<h2>🧪 التحاليل والمبلغ</h2><p class="kv">${esc(r.patientName||"")} · <span dir="ltr">${esc(r.code||"")}</span></p>${testPicker("tPickS",r.tests||[])}<div class="card"><label style="margin:0">💰 المبلغ اللي تاخذه من المريض (د.ع)<input id="tTot" inputmode="numeric" dir="ltr" value="${r.testsTotal!=null?+r.testsTotal:testsTot(r.tests)}"></label><p class="hint" style="margin:6px 0 0">ينحسب وحده من أسعار التحاليل، وتكدر تعدّله (خصم مثلاً).</p></div><button class="btn" data-a="testsSave" data-id="${esc(r.id)}">حفظ</button><button class="btn line" data-a="close">رجوع</button>`);
     testPickerWire("tPickS",true,t=>{ const i=$("tTot"); if(i&&i._init) i.value=t; if(i) i._init=1; }); },
   testsSave:async d=>{ if(St.ro) return; const T=testsPicked("tPickS"), tot=k1000(parseFloat(String($("tTot")?.value||"").replace(/[^\d.]/g,""))||0);
