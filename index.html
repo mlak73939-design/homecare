@@ -161,7 +161,7 @@ a.btn{text-decoration:none}
 .bar{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:14px}.bar span:first-child{width:38%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bar i{display:block;height:14px;border-radius:7px;background:linear-gradient(90deg,#2b78c2,#1d4e7e);min-width:3px}.bar b{min-width:28px}
 .kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}.kpis div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}.kpis b{display:block;font-size:26px;color:var(--pri)}.kpis small{color:var(--mut)}
 #tmap{height:62vh;border-radius:16px;border:1px solid var(--line)}
-body.ro [data-a]:not([data-a=close]):not([data-a=shareRec]):not([data-a=sayRec]):not([data-a=bigMode]):not([data-a=prtReq]):not([data-a=prtTicket]):not([data-a=prtRec]):not([data-a=prtGo]):not([data-a=logout]):not([data-a=profMenu]):not([data-a=pmGo]):not([data-a=appRefresh]):not([data-a=devContact]):not([data-a=openChat]):not([data-a=openP]):not([data-a=openTrack]):not([data-a=viewFile]):not([data-a=recF]):not([data-a=reloadP]):not([data-a=replay]):not([data-a=trackAsk]):not([data-a=setLang]):not([data-a=shopCat]):not([data-a=back]):not([data-a=askF]):not([data-a=accMenu]):not([data-a=accGo]):not([data-a=accAdd]):not([data-a=accForget]):not([data-a=pwEye]){display:none!important}
+body.ro [data-a]:not([data-a=close]):not([data-a=shareRec]):not([data-a=sayRec]):not([data-a=bigMode]):not([data-a=prtReq]):not([data-a=prtTicket]):not([data-a=prtRec]):not([data-a=prtGo]):not([data-a=logout]):not([data-a=profMenu]):not([data-a=pmGo]):not([data-a=appRefresh]):not([data-a=devContact]):not([data-a=openChat]):not([data-a=openP]):not([data-a=openTrack]):not([data-a=viewFile]):not([data-a=recF]):not([data-a=reloadP]):not([data-a=replay]):not([data-a=trackAsk]):not([data-a=setLang]):not([data-a=shopCat]):not([data-a=back]):not([data-a=askF]):not([data-a=accMenu]):not([data-a=accGo]):not([data-a=accAdd]):not([data-a=accForget]):not([data-a=pwEye]):not([data-a=wnShow]){display:none!important}
 body.ro form,body.ro .cbar,body.ro select[data-status],body.ro select[data-nurse],body.ro select[data-xfer],body.ro [data-a=empSave]{display:none!important}
 body.ro .top>div::after{content:"👁️ مشاهدة فقط";display:inline-block;margin-top:4px;background:#fff6e0;color:#7a5a17;border-radius:10px;padding:1px 10px;font-size:12px;font-weight:700}
 html.dark{filter:invert(.9) hue-rotate(180deg);background:#111}html.dark img,html.dark .leaflet-tile,html.dark video,html.dark canvas.sig{filter:invert(1) hue-rotate(180deg)}
@@ -278,6 +278,7 @@ body.big{zoom:1.2}body.big .btn{min-height:52px}
 .lfgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:12px}.lfb{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 8px;border:1px solid var(--line);border-radius:16px;background:var(--card,#fff);font:inherit;cursor:pointer;text-align:center;color:inherit}.lfb span{font-size:28px}.lfb b{font-size:13px;direction:ltr}.lfb small{color:var(--mut);font-size:12px}
 .lfin{width:100%;border-collapse:collapse;margin:10px 0}.lfin td,.lfin th{padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:middle}.lfin th{font-size:13px;color:var(--mut);text-align:right}.lfin td:first-child{text-align:left}.lfin input{min-height:40px;padding:6px 8px;margin:0}.lfin .lfs td,.lfmini .lfs td{background:var(--pri2);color:var(--pri);font-weight:700;text-align:left}.lfin .lfrg{color:var(--mut);white-space:nowrap}.lfv.lfbad{border-color:#c0392b!important;color:#c0392b;font-weight:700;background:#fff3f2}
 .lfmini{width:100%;border-collapse:collapse;margin:6px 0;font-size:14px}.lfmini td{padding:4px;border-bottom:1px solid var(--line)}.lfmini .lfa td{color:#c0392b}
+#verBan{position:fixed;inset-inline:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:9990;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#1d4e7e;color:#fff;border-radius:16px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-weight:700}#verBan button{background:#fff;color:#1d4e7e;border:0;border-radius:12px;padding:8px 14px;font:inherit;font-weight:800;cursor:pointer}
 </style>
 </head>
 <body>
@@ -333,7 +334,7 @@ const OWNER = "mlak73939@gmail.com";
 const SECRETARY = "secretary@artohikmat.com"; const SECRETARIES=[SECRETARY], SEC_NAMES={}; const SECS_OF=L=>(L||[]).filter(e=>e&&e.sec&&e.email).map(e=>String(e.email).toLowerCase()); // أي موظف ينعلّم «سكرتارية» بملفه ياخذ شغل الاستقبال كامل
 const APPLE_ENABLED = false;   // يتفعل بعد فتح حساب مطوّر آبل
 const PHONE_ENABLED = false;   // يتفعل بعد تفعيل الخطة المدفوعة لرسائل الرمز
-const VERSION = "5.0";
+const VERSION = "5.1";
 
 const ICONS = {
   nurse:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2l4 4M17 7l3-3M19 9l-8.7 8.7a2 2 0 0 1-2.8 0l-1.2-1.2a2 2 0 0 1 0-2.8L15 5M9 11l4 4M5 19l-3 3M14 4l6 6"/></svg>',
@@ -500,7 +501,7 @@ const CLINIC_ONLY={beauty:"عيادة التجميل",dental:"عيادة الأ�
 const svcList = () => (St.config.services||DEFAULT_SERVICES).filter(s=>s.on!==false);
 const svcById = id => (St.config.services||DEFAULT_SERVICES).find(s=>s.id===id);
 const fmtTime = r => { const d=r.createdMs?new Date(r.createdMs):null; return d? d.toLocaleDateString("ar-IQ",{day:"numeric",month:"long"})+" – "+d.toLocaleTimeString("ar-IQ",{hour:"numeric",minute:"2-digit"}) : ""; };
-const VIEWER="manar@artohikmat.com", RO_OK=["accMenu","accGo","accAdd","accForget","pwEye","pdfRec","dentOpen","planOpen","walOpen","dentKid","dentBack","lkTheme","lkReset","tcRoom","smpLabel","exCat","wCal","shareRec","sayRec","bigMode","prtReq","prtTicket","prtRec","prtGo","close","logout","tvMode","botAsk","copyTopic","mapPick","profMenu","pmGo","appRefresh","devContact","setLang","openChat","openP","openTrack","viewFile","recF","reloadP","replay","toLogin","trackAsk","shopCat","back","askF","hT","peEdit"];
+const VIEWER="manar@artohikmat.com", RO_OK=["wnShow","accMenu","accGo","accAdd","accForget","pwEye","pdfRec","dentOpen","planOpen","walOpen","dentKid","dentBack","lkTheme","lkReset","tcRoom","smpLabel","exCat","wCal","shareRec","sayRec","bigMode","prtReq","prtTicket","prtRec","prtGo","close","logout","tvMode","botAsk","copyTopic","mapPick","profMenu","pmGo","appRefresh","devContact","setLang","openChat","openP","openTrack","viewFile","recF","reloadP","replay","toLogin","trackAsk","shopCat","back","askF","hT","peEdit"];
 const roleOf = u => { const e=(u?.email||"").toLowerCase(); return e===OWNER||e===VIEWER?"owner":SECRETARIES.includes(e)?"secretary":"patient"; };
 /* ---------- login devices log ---------- */
 async function deviceName(){
@@ -720,7 +721,7 @@ function profMenu(){ const r=St.role, staff=["owner","secretary"].includes(r), i
   ${it("👨‍💻","التواصل مع المطوّر","devContact")}
   ${r!=="guest"?it("💡","اقترح ميزة للتطبيق","suggest"):""}
   ${it("🔄","تحديث التطبيق لآخر إصدار","appRefresh")}
-  ${(r!=="guest"||accList().length)?it("🔁","تبديل الحساب / إضافة حساب","accMenu"):""}${r==="guest"?it("🔑","تسجيل الدخول","toLogin"):it("🚪","تسجيل الخروج","logout")}
+  ${it("🎉","شنو الجديد بالتحديث","wnShow")}${(r!=="guest"||accList().length)?it("🔁","تبديل الحساب / إضافة حساب","accMenu"):""}${r==="guest"?it("🔑","تسجيل الدخول","toLogin"):it("🚪","تسجيل الخروج","logout")}
   </div><div style="margin:12px 0 4px;font-weight:700">🌐 اللغة · Language · زمان</div>${langBar()}
   <p class="small" style="text-align:center">الإصدار ${VERSION}</p>`); }
 const top = (title,sub) => `<div class="top">${!ROOTS.includes(St.view)&&St.role!=="guest"?`<button class="backb" data-a="back" aria-label="رجوع">${ICONS.back}</button>`:""}<button type="button" class="avb" data-a="profMenu" aria-label="القائمة"><img src="${esc(myPhoto())}" alt=""><i>☰</i></button><div><h1>${title}</h1><p>${sub||"مجمع آرتو حكمت الطبي"}</p></div></div>`;
@@ -993,6 +994,31 @@ VIEWS.labForm.after = () => { const a=St.arg||{}, F=lfGet(a.fid); if(!F) return;
 const lfCollect=()=>{ const a=St.arg||{}, F=lfGet(a.fid), g=val("lfG"); const rows=(F.rows||[]).map((r,i)=>r.h?{h:r.h}:(()=>{ const v=String(document.querySelector(`.lfv[data-i="${i}"]`)?.value||"").trim(), rg=lfRange(r,g); return {n:r.n,v,u:r.u||"",r:rg,f:lfFlag(v,rg)}; })());
   const used=[]; rows.forEach((r,i)=>{ if(r.h){ let j=i+1, any=false; while(j<rows.length&&!rows[j].h){ if(rows[j].v) any=true; j++; } if(any) used.push(r); } else if(r.v) used.push(r); });
   return {form:{fid:F.id,title:F.t,note:F.note||"",rows:used},name:val("lfN"),age:val("lfA"),gender:g,date:val("lfD"),ref:val("lfR"),no:val("lfNo"),notes:val("lfNotes"),tech:St.me?.name||(St.role==="owner"?"":St.secName||"")}; };
+/* 📢 «شنو الجديد»: لمن ينزل تحديث، كل واحد يشوف مميزاته أول ما يفتح، والكادر يوصلهم إشعار ntfy ({s:1} = للكادر بس) */
+const CHANGES=[
+ {v:"5.1",d:"2026-12-02",items:["🧪 تختار التحاليل اللي تريدها وإنت تطلب","📌 تحديد الموقع صار أدق، ويطلعلك أقرب نقاط دالة لبيتك تختار منها","📞 رقم المجمع الجديد 07701112711 (اتصال وواتساب)","🔁 تبديل الحسابات من صورتك، والتطبيق ما يطلب تسجيل دخول كل مرة",{t:"🧾 فورمات التحاليل للمختبر: نتائج، تلوين الغير طبيعي، طباعة، وحفظ بملف المريض",s:1},{t:"💰 «التحاليل والمبلغ»: المطلوب من المريض يطلع بكل طلب",s:1},{t:"🩺 الكشفية تطلع بحجوزات الأطباء",s:1},{t:"💵 المبالغ تنكتب بالألف: 15 = 15,000",s:1}]}
+];
+const APP_V=CHANGES[0].v, APP_K="homecare", WN_NAME="تطبيق المرضى";
+const WN_PATIENT=()=>!["owner","secretary","employee"].includes(St.role), WN_OWNER=()=>St.role==="owner"&&!St.ro, WN_BUSY=()=>!!(document.getElementById("cin")||document.getElementById("bioL")||(document.getElementById("sheet")&&!document.getElementById("sheet").classList.contains("hide")));
+const WN_OPEN=h=>sheet(h+`<button class="btn" data-a="close">تمام 👍</button>`), WN_TOPICS=()=>[St.config.ntfyStaff,St.config.ntfyViewer,...((St.emp&&St.emp.list)||[]).map(e=>e.ntfy)], WN_PUSH=(tp,t,m)=>ntfy(tp,t,m,{prio:3,click:APP_URL,tags:"tada"});
+const vNum=v=>String(v||"0").split(".").reduce((t,x,i)=>t+(+x||0)/Math.pow(1000,i),0);
+const wnList=c=>(c.items||[]).filter(i=>typeof i==="string"||!i.s||!WN_PATIENT()).map(i=>typeof i==="string"?i:i.t);
+const wnHtml=L=>`<h2>🎉 شنو الجديد بالتحديث</h2>${L.map(c=>`<div style="border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0"><b>الإصدار ${esc(c.v)}</b> <small style="color:var(--mut)">${esc(c.d||"")}</small><ul style="margin:6px 0 0;padding-inline-start:20px;line-height:1.9">${wnList(c).map(i=>`<li>${esc(i)}</li>`).join("")}</ul></div>`).join("")}`;
+let WN_DONE=false;
+function whatsNew(force){ if(!force&&WN_DONE) return; if(!force&&WN_BUSY()) return setTimeout(()=>whatsNew(),900);
+  let seen=""; try{ seen=localStorage.getItem("ahSeen_"+APP_K)||""; localStorage.setItem("ahSeen_"+APP_K,APP_V); }catch(e){} WN_DONE=true;
+  if(!seen&&!force) seen=BOOT_ACT?"0":APP_V;
+  const L=force?CHANGES.slice(0,3):CHANGES.filter(c=>vNum(c.v)>vNum(seen)).slice(0,4); if(L.length) WN_OPEN(wnHtml(L)); }
+let VER_W=false;
+function verWatch(){ if(VER_W) return; VER_W=true; try{ onSnapshot(doc(db,"pub_ver",APP_K),s=>{ const d=s.data(); if(!d||vNum(d.v)<=vNum(APP_V)||document.getElementById("verBan")) return;
+    const b=document.createElement("div"); b.id="verBan"; b.innerHTML=`<span>🎉 نزل تحديث جديد (${esc(d.v)})</span><button type="button">حدّث هسه</button>`; b.querySelector("button").onclick=()=>{ try{ window.refreshApp?window.refreshApp():location.reload(); }catch(e){ location.reload(); } }; document.body.appendChild(b);
+    if(document.hidden&&"Notification" in window&&Notification.permission==="granted") navigator.serviceWorker?.ready.then(r=>r.showNotification("📢 تحديث جديد للتطبيق",{body:(d.items||[]).map(i=>typeof i==="string"?i:i.t).slice(0,3).join("\n"),icon:"icon-192.png",tag:"ver-"+APP_K})).catch(()=>{}); },()=>{}); }catch(e){} }
+let VER_A=false;
+async function verAnnounce(){ if(!WN_OWNER()||VER_A) return; VER_A=true; try{ const r=doc(db,"pub_ver",APP_K), d=await getDoc(r); if(d.exists()&&vNum(d.data().v)>=vNum(APP_V)) return; const c=CHANGES[0];
+  await setDoc(r,{v:APP_V,d:c.d,items:c.items,ms:Date.now()}); const msg=c.items.map(i=>typeof i==="string"?i:i.t).slice(0,5).map(x=>"• "+x).join("\n");
+  [...new Set(WN_TOPICS().filter(Boolean))].forEach(tp=>WN_PUSH(tp,"📢 نزل تحديث جديد — "+WN_NAME+" "+APP_V,msg)); }catch(e){} }
+const afterLogin=()=>{ setTimeout(()=>{ whatsNew(); verWatch(); },1500); setTimeout(verAnnounce,8000); };
+function whenFree(f){ const t=()=>WN_BUSY()?setTimeout(t,1200):f(); t(); }
 /* 📲 إرسال الطلب تلقائياً لواتساب المجمع (إذا الإدارة مفعّلته) */
 const waAutoMode=()=>{ const a=St.waAuto||{}; if(a.mode==="free"&&Object.values(a.keys||{}).some(Boolean)) return "free"; if(a.mode==="server") return "server"; return ""; };
 function waAutoSend(text){ const m=waAutoMode(); if(!m) return false; if(m==="free"){ const K=St.waAuto.keys||{}, L=[["sec",clinicTel()]]; if(ownerWa()) L.push(["own",ownerTel()]);
@@ -2844,8 +2870,8 @@ const A = {
     if(JSON.stringify(data).length>900000) return toast("صور الأطباء كبيرة، قلل عددها");
     try{ await setDoc(doc(db,"config","app"),data,{merge:true}); St.config=normCfg({...St.config,...data}); St.cfgDraft=null; render(); toast("انحفظت الإعدادات، وصارت تبين عند المرضى"); }catch(e){ toast("ما انحفظت: "+e.code); } }
 };
-const accMe=u=>accNote(u, St.role==="owner"?(St.ro?"منار · مشاهدة":"د. محمد جاسم الشيخلي"):St.role==="secretary"?((St.secName||"")+" · سكرتارية").replace(/^ · /,""):St.role==="employee"?(St.me?.name||u.email):(St.profile?.name||u.displayName||u.email||u.phoneNumber), St.role==="employee"?(St.empProf?.photo||u.photoURL):St.role==="patient"?(St.profile?.photo||u.photoURL):"");
-Object.assign(A,{ testsEdit:async d=>{ const r=(St.all||[]).find(x=>x.id===d.id); if(!r||St.ro) return; await labLoad(true);
+const accMe=u=>{ afterLogin(); return accNote(u, St.role==="owner"?(St.ro?"منار · مشاهدة":"د. محمد جاسم الشيخلي"):St.role==="secretary"?((St.secName||"")+" · سكرتارية").replace(/^ · /,""):St.role==="employee"?(St.me?.name||u.email):(St.profile?.name||u.displayName||u.email||u.phoneNumber), St.role==="employee"?(St.empProf?.photo||u.photoURL):St.role==="patient"?(St.profile?.photo||u.photoURL):""); };
+Object.assign(A,{ wnShow:()=>whatsNew(true), testsEdit:async d=>{ const r=(St.all||[]).find(x=>x.id===d.id); if(!r||St.ro) return; await labLoad(true);
     sheet(`<h2>🧪 التحاليل والمبلغ</h2><p class="kv">${esc(r.patientName||"")} · <span dir="ltr">${esc(r.code||"")}</span></p>${testPicker("tPickS",r.tests||[])}<div class="card"><label style="margin:0">💰 المبلغ اللي تاخذه من المريض (د.ع)<input id="tTot" inputmode="numeric" dir="ltr" value="${r.testsTotal!=null?+r.testsTotal:testsTot(r.tests)}"></label><p class="hint" style="margin:6px 0 0">ينحسب وحده من أسعار التحاليل، وتكدر تعدّله (خصم مثلاً).</p></div><button class="btn" data-a="testsSave" data-id="${esc(r.id)}">حفظ</button><button class="btn line" data-a="close">رجوع</button>`);
     testPickerWire("tPickS",true,t=>{ const i=$("tTot"); if(i&&i._init) i.value=t; if(i) i._init=1; }); },
   testsSave:async d=>{ if(St.ro) return; const T=testsPicked("tPickS"), tot=k1000(parseFloat(String($("tTot")?.value||"").replace(/[^\d.]/g,""))||0);
